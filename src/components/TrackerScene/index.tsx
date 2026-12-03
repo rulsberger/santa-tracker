@@ -44,7 +44,11 @@ const TrackerScene = ({ route, stops, annotation, others = [], showAll }: Tracke
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
-      scene.destroy();
+      // Destroying a map under a live SceneView breaks its render loop. When the element is being removed the
+      // view disposes of its map itself, so only destroy the map when this same view has moved on to a new one.
+      setTimeout(() => {
+        if (el.map !== scene) scene.destroy();
+      }, 1000);
     };
   }, [route, stops, annotation, others, showAll]);
 

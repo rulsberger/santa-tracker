@@ -51,7 +51,11 @@ export const TrackerMap = ({ route, stops, annotation, others = [], showAll }: T
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
-      map.destroy();
+      // Destroying a map under a live view breaks its render loop. When the element is removed the view disposes
+      // of its map itself, so only destroy the map once this same view has moved on to a new one.
+      setTimeout(() => {
+        if (el.map !== map) map.destroy();
+      }, 1000);
     };
   }, [route, stops, annotation, others, showAll]);
 
