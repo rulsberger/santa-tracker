@@ -1,0 +1,45 @@
+.section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #dfe8e3;
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: #14452f;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #2d6a4f;
+  border-radius: 20px;
+  background: #fff;
+  color: #14452f;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: #14452f;
+  color: #fff;
+}
+
+.chip:focus-visible {
+  outline: 3px solid #d99b26;
+  outline-offset: 2px;
+}
+
+.result {
+  margin: 12px 0 0;
+  line-height: 1.5;
+}

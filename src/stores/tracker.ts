@@ -10,6 +10,7 @@ const REFRESH_MS = 1000;
 export class TrackerStore {
   snapshot: TrackerSnapshot | undefined = undefined;
   sourceStatus: SourceStatus = 'idle';
+  selectedStopId: string | undefined = undefined;
 
   private tracker?: RouteTracker;
   private source?: PositionSource;
@@ -20,8 +21,10 @@ export class TrackerStore {
     makeObservable<TrackerStore, 'setSnapshot'>(this, {
       snapshot: observable,
       sourceStatus: observable,
+      selectedStopId: observable,
       setSnapshot: action,
-      setSourceStatus: action
+      setSourceStatus: action,
+      selectStop: action
     });
   }
 
@@ -54,6 +57,10 @@ export class TrackerStore {
     this.tracker = undefined;
     this.setSnapshot(undefined);
     this.setSourceStatus('idle');
+  }
+
+  selectStop(id: string | undefined) {
+    this.selectedStopId = id;
   }
 
   setSourceStatus(status: SourceStatus) {

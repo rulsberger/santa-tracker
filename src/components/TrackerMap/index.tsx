@@ -62,18 +62,19 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
         outline: { color: '#ffffff', width: 3 }
       }
     });
+    const stopSymbol = (selected: boolean) => ({
+      type: 'simple-marker' as const,
+      style: 'circle' as const,
+      size: selected ? 16 : 10,
+      color: selected ? GOLD : '#ffffff',
+      outline: { color: EVERGREEN, width: 2 }
+    });
     const stopGraphics = stops.map(
       (s) =>
         new Graphic({
           geometry: toPoint(route.lonLatAt(s.m)),
           attributes: { id: s.id, label: s.label },
-          symbol: {
-            type: 'simple-marker',
-            style: 'circle',
-            size: 10,
-            color: '#ffffff',
-            outline: { color: EVERGREEN, width: 2 }
-          }
+          symbol: stopSymbol(false)
         })
     );
     const layer = new GraphicsLayer({ graphics: [upcoming, traveled, ...stopGraphics, sleigh] });
@@ -90,6 +91,30 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
       },
       { fireImmediately: true }
     );
+
+    const disposeSelection = reaction(
+      () => tracker.selectedStopId,
+      (id) => {
+        stopGraphics.forEach((g) => {
+          g.symbol = stopSymbol(g.attributes.id === id) as unknown as typeof g.symbol;
+        });
+      },
+      { fireImmediately: true }
+    );
+
+    // Pick the nearest stop within a finger-sized radius so taps don't need pixel precision.
+    const TAP_RADIUS_PX = 32;
+    const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
+      const { x, y } = e.detail;
+      let best: { id: string; d: number } | undefined;
+      for (const g of stopGraphics) {
+        const p = el.view.toScreen(g.geometry as Point);
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d <= TAP_RADIUS_PX && (!best || d < best.d)) best = { id: g.attributes.id, d };
+      }
+      if (best) tracker.selectStop(best.id);
+    };
+    el.addEventListener('arcgisViewClick', onClick as EventListener);
 
     const full = toPolyline(route.slice(0, route.length)).extent;
     const onReady = () => {
@@ -110,6 +135,8 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
 
     return () => {
       dispose();
+      disposeSelection();
+      el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
       map.destroy();
     };
