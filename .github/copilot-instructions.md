@@ -17,16 +17,15 @@ npm run test:e2e      # end-to-end tests (Playwright)
 ## Architecture
 
 React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-shell>` with:
-- **Navigation** in the header slot — branding, dark mode toggle, user identity
-- **ToolPanel** in `panel-end` slot — action bar driving conditional panel content
-- **SceneView** as the full-page 3D map (an `<arcgis-scene>` web component)
-- **Identity** and **ErrorAlert** as overlaid status components
+- **AppHeader** (header slot) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio; header shows the status chip
+- **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: OSM base tiles, route, stops, sleigh marker) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens) with **StatusCard** inside
+- **ErrorAlert** as an overlaid status component
 
 Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, not React wrappers.
 
 **State management** uses MobX with two singleton store instances:
 - `src/stores/state.ts` — global app state (`viewLoaded`, `error`)
-- `src/stores/authentication.ts` — ArcGIS OAuth via `IdentityManager` and `Portal`
+- `src/stores/tracker.ts` — `TrackerStore` connects a `PositionSource` (`src/source`) to the `RouteTracker` engine (`src/eta`) and exposes `snapshot`. Demo data lives in `src/demo`.
 
 **Configuration** is centralized in `src/config.ts`: web map item ID, portal URL, OAuth app ID, app title/description.
 
@@ -61,8 +60,6 @@ Dark/light mode toggles by adding `calcite-mode-dark` / `calcite-mode-light` to 
 /// <reference types="@esri/calcite-components/dist/types/react" />
 ```
 
-### MapView vs SceneView
-Both `MapView` (`<arcgis-map>`) and `SceneView` (`<arcgis-scene>`) components exist in `src/components/`. Only `SceneView` is currently rendered in `App`. To switch to 2D, replace `<SceneView>` with `<MapView>` in `App/index.tsx`.
 
 ### Formatting (Oxfmt)
 Oxfmt (Prettier-compatible; config in `.oxfmtrc.json`): single quotes, JSX single quotes, 120-char print width, no trailing commas, 2-space indent. Run `npm run format -- <files>` on changed files (`npm run format` with no files rewrites the whole repo) and `npm run format:check` to check.
@@ -73,10 +70,9 @@ Oxfmt (Prettier-compatible; config in `.oxfmtrc.json`): single quotes, JSX singl
 
 - **Point the app at a different map/scene:** set `mapConfig['web-map-id']` in `src/config.dev.ts` and `src/config.prod.ts` (never `config.test.ts`). Also update `applicationTitle`, `applicationDescription` and `applicationId` (OAuth client ID) as needed.
 - **Work without signing in:** put `VITE_SKIP_AUTH=true` in a git-ignored `.env.development.local` (loaded only by `npm run dev`, never by `npm run build`; tests get it from `.env.test`). Don't put it in `.env`, which production builds also load.
-- **Add a panel:** add the panel markup in `src/components/ToolPanel/index.tsx` (import each Calcite component it uses) and extend the existing action-bar state there; update `tests/unit/components/ToolPanel.test.tsx` and the e2e spec.
+- **Add a panel:** add content inside `InfoSheet` in `src/components/App/index.tsx`; use Calcite components for controls, custom CSS modules for layout. Update the unit tests and the e2e spec.
 - **Add a component:** create `src/components/<Name>/index.tsx` (+ `*.module.css` if styled), wrap with `observer()` only if it reads store values, and add `tests/unit/components/<Name>.test.tsx`.
 - **Add app state:** add an `observable` field and an `action` setter to the store in `src/stores/`, register both in `makeObservable`, and cover it in `tests/unit/stores/`.
-- **Switch 2D/3D:** swap `<SceneView>` for `<MapView>` in `src/components/App/index.tsx`.
 - **Add a dependency:** `npm install <pkg>`, then update this file and `openspec/config.yaml` if it changes the stack.
 - **Tests:** unit tests live in `tests/unit/` (mock `src/config` and ArcGIS modules with `vi.mock`); e2e tests in `tests/e2e/` run against port 3100 with auth skipped. Coverage thresholds are in `vitest.config.ts`.
 - **Verify visually:** if a Chrome DevTools MCP server is available (see README), run the dev server with `VITE_SKIP_AUTH=true` (via `.env.development.local`), open `http://localhost:3200`, and check screenshots, console errors and network requests after UI changes.

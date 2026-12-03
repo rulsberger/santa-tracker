@@ -12,27 +12,45 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { useEffect } from 'react';
+import { observer } from 'mobx-react-lite';
 import { ErrorAlert } from '../ErrorAlert';
-import { Identity } from '../Identity';
-import { ToolPanel } from '../ToolPanel';
-import { SceneView } from '../SceneView';
+import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
+import { InfoSheet } from '../InfoSheet';
+import { Stage } from '../Stage';
+import { StatusCard, STATE_LABEL } from '../StatusCard';
+import tracker from '../../stores/tracker';
+import { createDemoSource, demoRoute, demoStops } from '../../demo/demo';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
 
-export default function App() {
+const App = observer(() => {
+  useEffect(() => {
+    const source = createDemoSource();
+    tracker.start(demoRoute, source, () => source.virtualNow());
+    return () => tracker.stop();
+  }, []);
+
+  const state = tracker.snapshot?.state;
+
   return (
     <>
       <calcite-shell>
-        <AppHeader></AppHeader>
-        <ToolPanel slot='panel-end'></ToolPanel>
-        <SceneView></SceneView>
+        <AppHeader statusLabel={state ? STATE_LABEL[state] : undefined}></AppHeader>
+        <Stage>
+          <TrackerMap route={demoRoute} stops={demoStops}></TrackerMap>
+          <InfoSheet heading='Where is Santa?'>
+            <StatusCard stops={demoStops} routeLength={demoRoute.length}></StatusCard>
+          </InfoSheet>
+        </Stage>
         <AppFooter></AppFooter>
-        <Identity></Identity>
         <ErrorAlert></ErrorAlert>
       </calcite-shell>
     </>
   );
-}
+});
+
+export default App;
