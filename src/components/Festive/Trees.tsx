@@ -30,7 +30,7 @@ const FRONT: [number, number, number][] = [
 
 /** Row of decorated evergreen trees that sits on the footer. Purely visual. */
 export const Trees: React.FC = () => (
-  <svg className={styles.trees} viewBox='0 0 1280 96' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
+  <svg className={styles.trees} viewBox='0 0 1280 96' aria-hidden='true' focusable='false'>
     <defs>
       <g id='tree-dark'>
         <path

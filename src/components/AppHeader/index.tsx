@@ -3,6 +3,9 @@ import '@esri/calcite-components/dist/components/calcite-icon';
 import { Garland } from '../Festive/Garland';
 import styles from '../Festive/Festive.module.css';
 
+// Tiles repeat at natural aspect ratio and are clipped, so they cover ultrawide screens without stretching.
+const TILES = 6;
+
 export interface AppHeaderProps {
   /** Short state label shown in the status pill (e.g. LIVE). Hidden when empty. */
   statusLabel?: string;
@@ -27,7 +30,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) =
     </div>
     <div className={styles.actions}>{children}</div>
     <div className={styles.garlandWrap}>
-      <Garland />
+      {Array.from({ length: TILES }, (_, i) => (
+        <Garland key={i} />
+      ))}
     </div>
   </header>
 );

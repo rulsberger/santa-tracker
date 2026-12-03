@@ -3,7 +3,7 @@ import styles from './Festive.module.css';
 
 /** Decorative pine garland that overhangs the header. Purely visual. */
 export const Garland: React.FC = () => (
-  <svg className={styles.garland} viewBox='0 0 1280 72' preserveAspectRatio='none' aria-hidden='true' focusable='false'>
+  <svg className={styles.garland} viewBox='0 0 1280 72' aria-hidden='true' focusable='false'>
     <defs>
       <pattern id='candy-stripe' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'>
         <rect width='3.5' height='7' fill='#FFFFFF' />
