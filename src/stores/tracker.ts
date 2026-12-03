@@ -52,6 +52,7 @@ export class TrackerStore {
     this.timer = undefined;
     this.source = undefined;
     this.tracker = undefined;
+    this.setSnapshot(undefined);
     this.setSourceStatus('idle');
   }
 
@@ -63,7 +64,7 @@ export class TrackerStore {
     if (this.tracker) this.setSnapshot(this.tracker.snapshot(this.now()));
   }
 
-  private setSnapshot(snapshot: TrackerSnapshot) {
+  private setSnapshot(snapshot: TrackerSnapshot | undefined) {
     this.snapshot = snapshot;
   }
 }

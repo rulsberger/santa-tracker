@@ -77,7 +77,8 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
         })
     );
     const layer = new GraphicsLayer({ graphics: [upcoming, traveled, ...stopGraphics, sleigh] });
-    el.map = new Map({ basemap, layers: [layer] });
+    const map = new Map({ basemap, layers: [layer] });
+    el.map = map;
 
     const dispose = reaction(
       () => tracker.snapshot,
@@ -91,7 +92,7 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
     );
 
     const full = toPolyline(route.slice(0, route.length)).extent;
-    el.addEventListener('arcgisViewReadyChange', () => {
+    const onReady = () => {
       // Keep the route clear of the info sheet (bottom on phones, right card on wider screens).
       const phone = window.matchMedia('(max-width: 600px)').matches;
       el.view.padding = {
@@ -103,11 +104,14 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
       el.view.goTo(full.clone().expand(1.2), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
       });
-    });
+    };
+    el.addEventListener('arcgisViewReadyChange', onReady);
+    if (el.view?.ready) onReady();
 
     return () => {
       dispose();
-      layer.destroy();
+      el.removeEventListener('arcgisViewReadyChange', onReady);
+      map.destroy();
     };
   }, [route, stops]);
 
