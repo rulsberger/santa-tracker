@@ -1,0 +1,22 @@
+## 1. Shared builders
+
+- [ ] 1.1 Extract graphic builders from `TrackerMap` into `layers.ts` (pure, unit-tested)
+- [ ] 1.2 Add `viewMode` to app state, persisted in `localStorage`
+
+## 2. Scene
+
+- [ ] 2.1 `TrackerScene` with `arcgis-scene`, flat ground, OSM basemap, no credentials
+- [ ] 2.2 Draw boundary, routes, labels with callouts, stops, selection highlight
+- [ ] 2.3 Sleigh as `ObjectSymbol3DLayer` (cone placeholder), heading from route direction, smoothed
+- [ ] 2.4 Camera fit for Fircrest and per night; camera hand-off between 2D and 3D
+- [ ] 2.5 Code-split the scene; WebGL 2 check; phone rendering settings
+
+## 3. UI
+
+- [ ] 3.1 2D | 3D toggle control, styled like the night switcher
+- [ ] 3.2 Unit and e2e tests: toggle, state preserved across switch, no credential requests
+- [ ] 3.3 Stretch: Follow Santa camera, glTF model swap when the asset arrives
+
+## 4. Docs
+
+- [ ] 4.1 Update `SPEC.md` §12 and `.github/copilot-instructions.md`
