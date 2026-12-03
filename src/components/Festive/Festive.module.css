@@ -1,0 +1,140 @@
+.garland,
+.trees {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgba(20, 69, 47, 0.25));
+}
+
+.header {
+  position: relative;
+  z-index: 30;
+  background: #14452f;
+  color: #ffffff;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #d99b26;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #a7dfc0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: #9b1b24;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.actions {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.garlandWrap {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 64px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.footer {
+  position: relative;
+  z-index: 30;
+  background: #14452f;
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.treesWrap {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 96px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.footerText {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 600px) {
+  .garlandWrap {
+    height: 36px;
+  }
+  .treesWrap {
+    height: 52px;
+  }
+  .title {
+    font-size: 1.05rem;
+  }
+  .header {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .subtitle {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+}

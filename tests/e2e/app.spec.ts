@@ -11,9 +11,9 @@ test.describe('App', () => {
     await expect(page).toHaveTitle(/.+/);
   });
 
-  test('renders the navigation bar', async ({ page }) => {
+  test('renders the app header', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('calcite-navigation')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('[data-testid=app-header]')).toBeVisible({ timeout: 30000 });
   });
 
   test('renders the tool panel', async ({ page }) => {

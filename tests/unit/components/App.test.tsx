@@ -7,7 +7,8 @@ vi.mock('../../../src/components/ErrorAlert', () => ({ ErrorAlert: () => <div da
 vi.mock('../../../src/components/Identity', () => ({ Identity: () => <div data-testid='identity' /> }));
 vi.mock('../../../src/components/ToolPanel', () => ({ ToolPanel: () => <div data-testid='tool-panel' /> }));
 vi.mock('../../../src/components/SceneView', () => ({ SceneView: () => <div data-testid='scene-view' /> }));
-vi.mock('../../../src/components/Navigation', () => ({ Navigation: () => <div data-testid='navigation' /> }));
+vi.mock('../../../src/components/AppHeader', () => ({ AppHeader: () => <div data-testid='app-header' /> }));
+vi.mock('../../../src/components/AppFooter', () => ({ AppFooter: () => <div data-testid='app-footer' /> }));
 
 import App from '../../../src/components/App';
 
@@ -22,9 +23,10 @@ describe('App', () => {
     expect(container.querySelector('calcite-shell')).toBeTruthy();
   });
 
-  it('renders Navigation', () => {
+  it('renders the festive header and footer', () => {
     const { getByTestId } = render(<App />);
-    expect(getByTestId('navigation')).toBeTruthy();
+    expect(getByTestId('app-header')).toBeTruthy();
+    expect(getByTestId('app-footer')).toBeTruthy();
   });
 
   it('renders SceneView', () => {
