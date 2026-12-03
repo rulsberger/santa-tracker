@@ -1,5 +1,5 @@
 import { Route } from '../eta/route';
-import { drive, FIRCREST, routeFromXY } from '../../tools/sim/simulate';
+import { drive, routeFromXY } from '../../tools/sim/simulate';
 import type { DriveOptions } from '../../tools/sim/simulate';
 import { MockSource } from '../source/mock';
 
@@ -10,17 +10,23 @@ export interface Stop {
   m: number;
 }
 
-/** Synthetic street-grid loop near Fircrest, used until the real PD route is loaded. */
-export const demoRoute: Route = routeFromXY([
-  { x: 0, y: 0 },
-  { x: 500, y: 0 },
-  { x: 500, y: 250 },
-  { x: 150, y: 250 },
-  { x: 150, y: 500 },
-  { x: 650, y: 500 },
-  { x: 650, y: 750 },
-  { x: 0, y: 750 }
-]);
+/** Synthetic routes sit inside the city boundary; they stand in until the real PD routes are loaded. */
+const NORTH_ORIGIN = { lon: -122.524, lat: 47.233 };
+
+/** Synthetic street-grid loop near Fircrest. */
+export const demoRoute: Route = routeFromXY(
+  [
+    { x: 0, y: 0 },
+    { x: 500, y: 0 },
+    { x: 500, y: 250 },
+    { x: 150, y: 250 },
+    { x: 150, y: 500 },
+    { x: 650, y: 500 },
+    { x: 650, y: 750 },
+    { x: 0, y: 750 }
+  ],
+  NORTH_ORIGIN
+);
 
 export const demoStops: Stop[] = [
   { id: 'alder', label: 'Alder Court', m: 250 },
@@ -44,7 +50,7 @@ export const southRoute: Route = routeFromXY(
     { x: 400, y: 900 },
     { x: 0, y: 900 }
   ],
-  { lon: FIRCREST.lon + 0.002, lat: FIRCREST.lat - 0.0105 }
+  { lon: -122.5235, lat: 47.2178 }
 );
 
 export const southStops: Stop[] = [

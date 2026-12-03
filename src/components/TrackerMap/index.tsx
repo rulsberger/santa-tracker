@@ -7,6 +7,8 @@ import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
 import Polyline from '@arcgis/core/geometry/Polyline';
 import Point from '@arcgis/core/geometry/Point';
+import Polygon from '@arcgis/core/geometry/Polygon';
+import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
@@ -102,8 +104,27 @@ export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMap
       }),
       routeLabel(o.route, o.annotation, false)
     ]);
+    const boundary = new Graphic({
+      geometry: new Polygon({
+        rings: FIRCREST_BOUNDARY.map((ring) => ring.map((c) => [c.lon, c.lat])),
+        spatialReference: { wkid: 4326 }
+      }),
+      symbol: {
+        type: 'simple-fill',
+        color: [20, 69, 47, 0.06],
+        outline: { color: EVERGREEN, width: 2, style: 'short-dash' }
+      }
+    });
     const layer = new GraphicsLayer({
-      graphics: [...otherGraphics, upcoming, traveled, ...stopGraphics, routeLabel(route, annotation, true), sleigh]
+      graphics: [
+        boundary,
+        ...otherGraphics,
+        upcoming,
+        traveled,
+        ...stopGraphics,
+        routeLabel(route, annotation, true),
+        sleigh
+      ]
     });
     const map = new Map({ basemap, layers: [layer] });
     el.map = map;
@@ -143,10 +164,7 @@ export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMap
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);
 
-    const full = others.reduce(
-      (ext, o) => ext.union(toPolyline(o.route.slice(0, o.route.length)).extent),
-      toPolyline(route.slice(0, route.length)).extent
-    );
+    const full = boundary.geometry!.extent!;
     const onReady = () => {
       // Keep the route clear of the info sheet (bottom on phones, right card on wider screens).
       const phone = window.matchMedia('(max-width: 600px)').matches;
