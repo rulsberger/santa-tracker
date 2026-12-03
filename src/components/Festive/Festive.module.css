@@ -111,7 +111,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-  padding: 10px 16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 600px) {
@@ -123,5 +123,18 @@
   }
   .title {
     font-size: 1.05rem;
+  }
+  .header {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .subtitle {
+    font-size: 0.75rem;
+    line-height: 1.3;
   }
 }
