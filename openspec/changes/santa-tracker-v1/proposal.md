@@ -18,6 +18,7 @@ Fircrest's annual Santa Sleigh Ride (two nights, one escorted vehicle) has no li
 - `route-progress-engine`: snapping, progress, per-address status, later ETA ranges.
 - `tracker-ui`: map, address search, states, polling/backoff, Fircrest theme.
 - `track-simulator`: replay scenarios for tests and rehearsal.
+- `position-source`: source-independent fix feed (history then live, polling, mock).
 - `route-preparation`: ordered route polyline pipeline from PD GIS data.
 
 ### Modified Capabilities
