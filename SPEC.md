@@ -50,17 +50,17 @@ Assumptions (tell me if wrong):
 ## 3. Architecture (serverless)
 
 ```
-Driver phone: Field Maps + Tracker (temp named user)
-      └─▶ track layer (hosted feature layer, Location Tracking on, private source)
-               └─ public query-only VIEW (static filter) ──────────────┐
+Driver phone: Field Maps location sharing (temp Mobile Worker user `santa_claus9`)
+      └─▶ org Location Tracking service (private): 0 Tracks, 1 Last Known Locations, 2 Track Lines
+               └─ public query-only VIEWS of layers 0 and 1 (filtered to the driver) ─┐
 Route layer (PD GIS → one ordered polyline per night)  public, static  ├─▶ Viewer app (static site,
 Event table (title/start/end/mode/message) public view, owner-edited    │    React + ArcGIS SDK + Calcite)
 Location Platform API key (Basemaps + Geocoding only), referrer-locked ─┘    ETA/progress in the browser
 ```
 
 - No server in v1. Hosting: static site on GitHub Pages (or any static host).
-- The driver installs the free **Field Maps** app, signs in as the temporary user, opens the tracking map and taps **Start Tracking**. Tracker runs in the background, handles dead zones (uploads when reconnected) and is battery-efficient.
-- The temp user: custom role with only what Field Maps/Tracker needs, owns no content, gets the layer/map through a group, is deleted after the second night (§9, §10).
+- The driver installs the free **Field Maps** app, signs in as the temporary user, opens the tracking map and starts location sharing. Field Maps tracks in the background, handles dead zones (uploads when reconnected) and is battery-efficient. (The standalone Tracker app was retired in 2022; "Tracker" in this spec means Field Maps location sharing.)
+- The temp user `santa_claus9` is a **Mobile Worker** (license coverage of location sharing to be confirmed in the spike), owns no content, gets any map through a group, and is deleted after the second night (§9, §10).
 - The viewer app never writes anything.
 - **Why no delay by default:** product value is "has Santa passed my house?" in real time; the route is already public.
 - **Fallback (only if the spike fails, §10):** a tiny scheduled copier writes points into a separate public layer, optionally with delay; see the archived spec.
@@ -69,17 +69,24 @@ Location Platform API key (Basemaps + Geocoding only), referrer-locked ─┘   
 
 All hosted in ArcGIS Online, WGS84 storage, owned by the owner account.
 
-### 4.1 Track layer `sleigh_track` (Tracker)
+### 4.1 Location Tracking service (Esri-defined, fixed schema)
 
-- Hosted feature layer with **Location Tracking enabled** (Field Maps creates the track schema; exact field names are confirmed in the spike, expected: timestamp, horizontal accuracy, speed, course/heading, battery, session/user). The app uses only **timestamp, geometry, accuracy** (+ optionally speed/course for display), dedupes by `OBJECTID`.
-- Source: **private**. Public access is only through the view below.
-- One track layer for both nights is fine (the app selects the active route by `event` row/time window and filters by timestamp); if tracking sessions overlap routes, add a night filter in the view.
+The schema is not ours to design. Enabling location sharing created the org's `Location Tracking` service (owned by the org admin, 30-day retention on ArcGIS Online, points are insert-only, WGS84). Confirmed layers (item fields read from the owner's org):
 
-### 4.2 Public view `sleigh_track_public`
+| Layer | Content | Use in app |
+|---|---|---|
+| 0 Tracks | point per fix: `objectid`, `globalid`, `activity`, `altitude`, `app_id`, `battery_percentage`, `battery_state`, `course`, `device_id`, `floor`, `horizontal_accuracy`, `location_source`, `location_timestamp`, `session_id`, `signal_strength`, `speed`, `vertical_accuracy`, `created_user`, `created_date`, `last_edited_*`, `level_id` | cold-start replay and catch-up |
+| 1 Last Known Locations | one row per user, same fields plus `full_name`, `category` | cheap 12 s polling (one row) |
+| 2 Track Lines | per-session aggregates (`count`, `start_time`, `end_time`, min/max/avg stats) | not used in MVP |
 
-- Hosted feature layer **view**, **query-only** (no create/update/delete, no export), shared with **Everyone**.
-- Static view filter hides rehearsal/test data (e.g., `location_timestamp >= <event start>`; the owner updates it before each night).
-- Fields exposed: timestamp, accuracy, speed, course only. No user, device, battery or session fields.
+Org-wide caveat: the layers are shared by everyone with location sharing. The app never touches the source; it reads only the filtered public views below.
+
+### 4.2 Public views (query-only)
+
+- Create **hosted feature layer views** of layer 0 (`sleigh_tracks_public`) and layer 1 (`sleigh_latest_public`): **query-only** (no create/update/delete, no export), shared with **Everyone** (to be proven in the spike; track views are documented only for group sharing).
+- View filter on both: `created_user = 'santa_claus9'` plus a static `location_timestamp >= <event start>` on layer 0 to hide rehearsal data (owner updates it before each night; `session_id` can also separate rehearsal sessions).
+- Fields exposed: `objectid`, `location_timestamp`, `horizontal_accuracy`, `speed`, `course` only. Hide user, device, battery, signal, altitude and session fields.
+- Polling reads `sleigh_latest_public` (one row); the app fetches `sleigh_tracks_public` once at cold start (paged) and for gap catch-up with `objectid > last`.
 - Layer cache control (`cacheMaxAge`) ≈ 5–10 s to protect against viewer load (verify in spike).
 
 ### 4.3 Route layer `route` (public, query-only, static)
@@ -111,11 +118,11 @@ Fields: `route_id`, `title`, `start_utc`, `end_utc`, `mode` (`auto` | `hidden` |
 
 | Item | Owner | Driver (temp) | Public | Capabilities |
 |---|---|---|---|---|
-| `sleigh_track` source | ✔ | edit via group (add features only) | ✘ | Query, Create, Tracking |
-| `sleigh_track_public` view | ✔ | – | ✔ | Query only |
+| Location Tracking service (layers 0–2) | ✔ | uploads own points via Field Maps | ✘ | Esri-managed |
+| `sleigh_tracks_public`, `sleigh_latest_public` views | ✔ | – | ✔ | Query only |
 | `route` (+view) | ✔ | – | ✔ | Query only, long cache |
 | `event` (+view) | ✔ | – | ✔ | Query only |
-| Tracker web map | ✔ | via group | ✘ | – |
+| Track Viewer track view (`a31ef7bb2c69437ea8eddc6cac9c60e6`) | ✔ | – | ✘ (admin use) | Group-shared |
 | Public API key | ✔ (Location Platform) | – | in browser, referrer-locked | Basemaps, Geocoding |
 
 ## 5. Client logic (pure TypeScript module `src/eta/`, no SDK imports)
