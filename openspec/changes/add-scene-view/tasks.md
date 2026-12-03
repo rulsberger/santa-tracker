@@ -16,6 +16,8 @@
 - [ ] 3.1 2D | 3D toggle control, styled like the night switcher
 - [ ] 3.2 Unit and e2e tests: toggle, state preserved across switch, no credential requests
 - [ ] 3.3 Stretch: Follow Santa camera, glTF model swap when the asset arrives
+- [ ] 3.4 Nice to have: sleigh bobbing or rotation animation
+- [ ] 3.5 Later change: terrain and 3D buildings with a restricted API key
 
 ## 4. Docs
 

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: 2D and 3D view toggle
-The app SHALL provide a control to switch between a 2D map and a 3D scene. The 2D map SHALL be the default. The chosen mode SHALL be remembered on the device. The toggle SHALL be hidden if the device cannot run WebGL 2.
+The app SHALL provide a control to switch between a 2D map and a 3D scene. The 2D map SHALL be the default on every device, so visitors first see the routes by date. The chosen mode SHALL be remembered on the device. The toggle SHALL be hidden if the device cannot run WebGL 2.
 
 #### Scenario: Switch to 3D
 - **WHEN** the user taps 3D

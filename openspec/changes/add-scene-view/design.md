@@ -47,9 +47,12 @@ A small two-segment control "2D | 3D" on the map, top left under the zoom (phone
 - View switch rebuilds are visible: restore camera and show the same selection so it feels continuous.
 - The SDK scene view reprojects WGS84 data to Web Mercator for display: keep all geometry as WGS84 lon/lat, same as now.
 
+## Decisions confirmed by the owner
+
+- Flat ground for now; terrain and 3D buildings are added later as a separate change (needs a restricted API key).
+- The sleigh does not need animation; bobbing or rotation is nice to have.
+- 2D is the default on every device, so people first see the routes by date.
+
 ## Open questions
 
-1. Is flat ground acceptable for the first cut, or is real terrain / 3D buildings wanted enough to put a restricted API key in the page?
-2. Should Follow Santa be in the first cut or later?
-3. Does the sleigh model need animation (rotation, bobbing), or static orientation only?
-4. Default view mode: 2D (assumed) or 3D on desktop?
+1. Should Follow Santa be in the first cut or later? (Assumed later, as a stretch task.)
