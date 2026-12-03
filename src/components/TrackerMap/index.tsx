@@ -51,6 +51,7 @@ const routeLabel = (route: Route, text: string, active: boolean) =>
 /** 2D map showing the route (traveled and upcoming), the stops and the sleigh marker. */
 export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
+  const previousRoute = useRef<Route>(undefined);
 
   useEffect(() => {
     const el = ref.current;
@@ -164,7 +165,10 @@ export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMap
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);
 
-    const full = boundary.geometry!.extent!;
+    // First load shows the whole city; switching nights zooms to that night's route.
+    const switched = previousRoute.current !== undefined && previousRoute.current !== route;
+    previousRoute.current = route;
+    const full = switched ? toPolyline(route.slice(0, route.length)).extent : boundary.geometry!.extent!;
     const onReady = () => {
       // Keep the route clear of the info sheet (bottom on phones, right card on wider screens).
       const phone = window.matchMedia('(max-width: 600px)').matches;
