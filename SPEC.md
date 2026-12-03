@@ -299,3 +299,12 @@ Timeline is tight if the event is next week. Critical path in order:
 - Q6 Retain or delete track data after the event?
 - Q7 Do you want an "arriving" visual (confetti/snow burst) when Santa reaches the selected house?
 - Q8 Candy/safety copy and any translated languages (e.g., Spanish)?
+
+## 12. Decisions since v1.0 (implementation log)
+
+1. **Basemap:** OpenStreetMap raster tiles in the 2D map, so anonymous viewers never call a metered Esri service and no key is exposed. This replaces the Location Platform basemap key in §3/§9 (attribution "© OpenStreetMap contributors" is shown). Revisit if tile-usage policy or cost becomes a concern.
+2. **Geocoding:** none in the browser. "Find my street" selects from the route's stop list (chip or map tap) and shows an ETA range plus stops-away. Address search is deferred.
+3. **City boundary:** Fircrest limits come from the WA Office of Financial Management city-limits layer (WSDOT `Shared/PoliAdminBndryData`, layer 1), queried once and bundled as static data (`src/data/fircrestBoundary.ts`). No runtime request.
+4. **Both nights visible:** the map shows both routes by default, each annotated with its night and date; the active night is highlighted and a North/South switcher selects it. Dates in the demo (Wed Dec 9, Thu Dec 10) are placeholders pending Q1.
+5. **Custom bottom sheet** instead of `calcite-shell-panel` (phones: peek/half/full snap heights; wider screens: floating card). Calcite is kept for icons and controls.
+6. **Ingest** is still tabled; the UI runs on a swappable `PositionSource` backed by a mock until the path is decided.
