@@ -20,6 +20,7 @@ import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
 import { Stage } from '../Stage';
+import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import { createDemoSource, demoRoute, demoStops } from '../../demo/demo';
@@ -44,6 +45,7 @@ const App = observer(() => {
           <TrackerMap route={demoRoute} stops={demoStops}></TrackerMap>
           <InfoSheet heading='Where is Santa?'>
             <StatusCard stops={demoStops} routeLength={demoRoute.length}></StatusCard>
+            <FindMyStreet stops={demoStops}></FindMyStreet>
           </InfoSheet>
         </Stage>
         <AppFooter></AppFooter>
