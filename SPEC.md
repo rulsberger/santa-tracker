@@ -236,7 +236,10 @@ Cold-start replay (§5.2), then poll every 12 s ± 2 s (`OBJECTID > last`, `retu
 
 ### 6.4 Visual theme (original, Fircrest + Christmas)
 
-- Palette inspired by the flyer: winter-sky light blue background, **navy** headings, **candy-cane red**, evergreen, warm gold accents, snow-white surfaces. Check contrast (WCAG AA) for text and map symbols; never rely on color alone (patterns/labels too).
+The look and feel follows the Stitch mockup; see `docs/design/ui-brief.md` for the token mapping, Calcite component mapping, and the list of mockup features that are dropped or changed. Summary:
+
+- Palette: **evergreen** header and brand (`#14452F`), **berry red** accents and traveled route (`#9B1B24`), **gold** highlights (`#D99B26`), snow-white and winter-sky surfaces. Check contrast (WCAG AA) for text and map symbols; never rely on color alone (patterns/labels too).
+- Type: Lora for headings, DM Sans for body, JetBrains Mono for the clock, all self-hosted. Calcite icons instead of Material Symbols.
 - Motifs: **bears** (friendly mascot in empty/loading/"not started" states, e.g., a sleepy bear waiting), **evergreen trees** (park/landmarks, loading dots), **candy-cane** striped route and progress bar, gentle falling-snow header (respect `prefers-reduced-motion`, disabled on low-power).
 - Title: "Fircrest Santa Tracker"; subline "Santa's Sleigh Ride — Fircrest Police Department" **only if the PD approves** the use of its name/logo; otherwise "A community companion to the Fircrest Santa Sleigh Ride". Footer: "Estimated and unofficial; follow the police escort and stay safe near the roadway." Include participation credits only with approval.
 - Assets: all art is original or properly licensed (no flyer clip-art, no city logo without permission).
