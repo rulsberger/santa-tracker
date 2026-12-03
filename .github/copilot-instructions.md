@@ -5,7 +5,7 @@
 Requires Node 24+ (see `.nvmrc`).
 
 ```sh
-npm run dev           # dev server at http://localhost:3000
+npm run dev           # dev server at http://localhost:3200
 npm run build         # production build → /dist (postbuild copies calcite assets)
 npm run serve         # preview the production build
 npx oxlint .          # lint (Oxlint; config in .oxlintrc.json)
@@ -79,7 +79,7 @@ Oxfmt (Prettier-compatible; config in `.oxfmtrc.json`): single quotes, JSX singl
 - **Switch 2D/3D:** swap `<SceneView>` for `<MapView>` in `src/components/App/index.tsx`.
 - **Add a dependency:** `npm install <pkg>`, then update this file and `openspec/config.yaml` if it changes the stack.
 - **Tests:** unit tests live in `tests/unit/` (mock `src/config` and ArcGIS modules with `vi.mock`); e2e tests in `tests/e2e/` run against port 3100 with auth skipped. Coverage thresholds are in `vitest.config.ts`.
-- **Verify visually:** if a Chrome DevTools MCP server is available (see README), run the dev server with `VITE_SKIP_AUTH=true` (via `.env.development.local`), open `http://localhost:3000`, and check screenshots, console errors and network requests after UI changes.
+- **Verify visually:** if a Chrome DevTools MCP server is available (see README), run the dev server with `VITE_SKIP_AUTH=true` (via `.env.development.local`), open `http://localhost:3200`, and check screenshots, console errors and network requests after UI changes.
 - **Skills note:** React migration skills (`react18-*`, `react-audit-grep-patterns`, `react19-source-patterns`, `react19-test-patterns`) were removed because this template is already on React 19; add them back from upstream if you need to upgrade an older React app.
 
 ## Agent Skills

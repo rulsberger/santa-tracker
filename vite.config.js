@@ -8,7 +8,7 @@ dns.setDefaultResultOrder('verbatim');
 export default defineConfig(() => {
     return {
         server: {
-            port: 3000
+            port: 3200
         },
         base: './',
         define: arcgisThemeVersionDefine,

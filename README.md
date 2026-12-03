@@ -82,7 +82,7 @@ The template ships with placeholder values. Before it does anything useful for y
 
 1. **Playwright browser (once, for e2e tests and the pre-push hook):** `npx playwright install chromium`
 2. **Pick your web map / scene.** In `src/config.dev.ts` and `src/config.prod.ts`, set `mapConfig['web-map-id']` to your portal item ID. `portalUrl` is your ArcGIS Online or Enterprise portal.
-3. **Register an OAuth application** so users can sign in: in your portal go to _Content → New item → Developer credentials_ (or _Application_), add `http://localhost:3000` as a redirect URI for development and your deployed URL for production, and copy the **Client ID** into `applicationId`.
+3. **Register an OAuth application** so users can sign in: in your portal go to _Content → New item → Developer credentials_ (or _Application_), add `http://localhost:3200` as a redirect URI for development and your deployed URL for production, and copy the **Client ID** into `applicationId`.
 4. **Or skip sign-in while exploring:** create a git-ignored `.env.development.local` file containing `VITE_SKIP_AUTH=true`. Vite loads it only for `npm run dev`, so production builds are unaffected (don't put the flag in `.env`, which builds also read). Tests already do this through `.env.test`.
 5. Set `applicationTitle` and `applicationDescription`; they appear in the header.
 
@@ -125,7 +125,7 @@ Tips:
 
 ### Recommended: Chrome DevTools MCP
 
-Map apps are visual, so let the agent see the running app. The [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) lets an agent open `http://localhost:3000`, take screenshots and DOM snapshots, read console errors and network requests (useful for failing portal or OAuth calls), and check performance. Add it to your agent's MCP configuration:
+Map apps are visual, so let the agent see the running app. The [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) lets an agent open `http://localhost:3200`, take screenshots and DOM snapshots, read console errors and network requests (useful for failing portal or OAuth calls), and check performance. Add it to your agent's MCP configuration:
 
 ```json
 {
