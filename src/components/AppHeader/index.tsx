@@ -1,0 +1,33 @@
+import React from 'react';
+import '@esri/calcite-components/dist/components/calcite-icon';
+import { Garland } from '../Festive/Garland';
+import styles from '../Festive/Festive.module.css';
+
+export interface AppHeaderProps {
+  /** Short state label shown in the status pill (e.g. LIVE). Hidden when empty. */
+  statusLabel?: string;
+  children?: React.ReactNode;
+}
+
+export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) => (
+  <header className={styles.header} slot='header' data-testid='app-header'>
+    <div className={styles.avatar} aria-hidden='true'>
+      <calcite-icon icon='star' scale='m'></calcite-icon>
+    </div>
+    <div className={styles.titles}>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>Fircrest Santa Tracker</h1>
+        {statusLabel ? (
+          <span className={styles.chip} role='status'>
+            {statusLabel}
+          </span>
+        ) : null}
+      </div>
+      <p className={styles.subtitle}>A community companion to the Fircrest Santa Sleigh Ride</p>
+    </div>
+    <div className={styles.actions}>{children}</div>
+    <div className={styles.garlandWrap}>
+      <Garland />
+    </div>
+  </header>
+);

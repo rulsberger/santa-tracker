@@ -16,7 +16,8 @@ import { ErrorAlert } from '../ErrorAlert';
 import { Identity } from '../Identity';
 import { ToolPanel } from '../ToolPanel';
 import { SceneView } from '../SceneView';
-import { Navigation } from '../Navigation';
+import { AppHeader } from '../AppHeader';
+import { AppFooter } from '../AppFooter';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
@@ -25,9 +26,10 @@ export default function App() {
   return (
     <>
       <calcite-shell>
-        <Navigation></Navigation>
+        <AppHeader></AppHeader>
         <ToolPanel slot='panel-end'></ToolPanel>
         <SceneView></SceneView>
+        <AppFooter></AppFooter>
         <Identity></Identity>
         <ErrorAlert></ErrorAlert>
       </calcite-shell>
