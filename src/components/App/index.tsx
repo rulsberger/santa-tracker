@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { ErrorAlert } from '../ErrorAlert';
 import { TrackerMap } from '../TrackerMap';
@@ -23,17 +23,21 @@ import { Stage } from '../Stage';
 import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
-import { createDemoSource, demoRoute, demoStops } from '../../demo/demo';
+import { demoNights } from '../../demo/demo';
+import { NightSwitcher } from '../NightSwitcher';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
 
 const App = observer(() => {
+  const [nightId, setNightId] = useState<string>(demoNights[0].id);
+  const night = demoNights.find((n) => n.id === nightId) ?? demoNights[0];
+
   useEffect(() => {
-    const source = createDemoSource();
-    tracker.start(demoRoute, source, () => source.virtualNow());
+    const source = night.createSource();
+    tracker.start(night.route, source, () => source.virtualNow());
     return () => tracker.stop();
-  }, []);
+  }, [night]);
 
   const state = tracker.snapshot?.state;
 
@@ -42,10 +46,11 @@ const App = observer(() => {
       <calcite-shell>
         <AppHeader statusLabel={state ? STATE_LABEL[state] : undefined}></AppHeader>
         <Stage>
-          <TrackerMap route={demoRoute} stops={demoStops}></TrackerMap>
+          <TrackerMap route={night.route} stops={night.stops}></TrackerMap>
           <InfoSheet heading='Where is Santa?'>
-            <StatusCard stops={demoStops} routeLength={demoRoute.length}></StatusCard>
-            <FindMyStreet stops={demoStops}></FindMyStreet>
+            <NightSwitcher nights={demoNights} value={night.id} onChange={setNightId}></NightSwitcher>
+            <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
+            <FindMyStreet stops={night.stops}></FindMyStreet>
           </InfoSheet>
         </Stage>
         <AppFooter></AppFooter>
