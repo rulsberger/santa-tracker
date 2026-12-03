@@ -1,0 +1,890 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santa Sleigh Ride — City of Fircrest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'starlight-gold': '#D99B26',
+        'berry-bright': '#C92A35',
+        'pine-mid': '#2D6A4F',
+        'snow-sky': '#E6EEF5',
+        'light-primary': '#14452F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D5C3F',
+        'light-on-primary-container': '#A7DFC0',
+        'light-secondary': '#8F4F14',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFA26B',
+        'light-on-secondary-container': '#783605',
+        'light-tertiary': '#9B1B24',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B8232E',
+        'light-on-tertiary-container': '#FFDAD8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF9',
+        'light-on-background': '#191C1C',
+        'light-surface': '#F8FAF9',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#F8FAF9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F3',
+        'light-surface-container': '#ECEEED',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E1E3E2',
+        'light-on-surface': '#191C1C',
+        'light-surface-variant': '#DDE4DD',
+        'light-on-surface-variant': '#414943',
+        'light-outline': '#717972',
+        'light-outline-variant': '#C1C8C1',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F0',
+        'light-inverse-primary': '#A5D1B4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .map-3d-stage {
+      perspective: 1100px;
+    }
+    .map-3d-plane {
+      transform: rotateX(20deg) scale(1.06);
+      transform-style: preserve-3d;
+      transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+      box-shadow: 0 24px 48px rgba(20, 69, 47, 0.18);
+    }
+    .map-3d-plane.is-flat {
+      transform: rotateX(0deg) scale(1);
+      box-shadow: 0 4px 12px rgba(20, 69, 47, 0.08);
+    }
+    @keyframes sleighBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .sleigh-bob {
+      animation: sleighBob 2.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sleigh-bob { animation: none; }
+      .map-3d-plane { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Christmas Garland & Civic Header -->
+    <header class="relative bg-light-primary text-light-on-primary px-gutter-lg pt-gutter-md pb-gutter-md flex flex-wrap items-center justify-between gap-gutter-md z-30">
+      <div class="flex items-center gap-gutter-md relative z-10">
+        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-starlight-gold bg-light-surface-container-lowest shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD_T2IMqtvb_gcsSsfezLN14mZ9JM14bbt9gg917pXhbuNqyCPxzo7XRMmB1zvbANkETUNkRj6cbVSZEJ8Fln6ZkdqZXaQy5QcwCgLTceJzvHFIVTvzF-ZOIO_Itn8hFpFvAllClxkJOaEknUaU2YiWuqIAfDivnYlpOQlscM8Y66NPttlEw7nZbAik1d02m6VmEc6_FZkrsMUwY-5QwCnlY8LJQLA7cmtPwgs-ZV9orYpNyyZ1ZvovWowvfw" alt="Murphy the Bear, City of Fircrest mascot" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-sm text-light-on-primary text-balance">Santa Sleigh Ride — City of Fircrest</h1>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-tertiary text-light-on-tertiary shrink-0">
+              <span class="material-symbols-outlined text-label-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">sensors</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">LIVE</span>
+            </span>
+          </div>
+          <p class="font-body text-body-md text-light-on-primary-container">With Fircrest Police Department &amp; Murphy the Bear • Starts at 5:30 PM</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm relative z-10">
+        <!-- Live Fircrest Weather Pill -->
+        <button id="weather-toggle-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary-container text-light-on-primary border border-light-on-primary-container hover:bg-pine-mid transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md text-starlight-gold" aria-hidden="true">weather_snowy</span>
+          <span id="weather-label" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Fircrest: 34°F Light Snow</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button id="follow-santa-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-primary shadow-sm hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-starlight-gold shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Follow Santa</span>
+        </button>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button id="wave-santa-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-tertiary text-light-on-tertiary shadow-sm hover:bg-light-tertiary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-starlight-gold shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">waving_hand</span>
+          <span id="wave-label" class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Wave to Santa (148)</span>
+        </button>
+      </div>
+
+      <!-- Overhanging Organic Pine Garland with Candy Canes, Ornaments & Murphy Picture Ornament -->
+      <div class="absolute top-full left-0 right-0 h-16 pointer-events-none overflow-visible" aria-hidden="true">
+        <svg viewBox="0 0 1280 72" preserveAspectRatio="none" class="w-full h-full block drop-shadow-sm">
+          <defs>
+            <pattern id="candy-stripe" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+              <rect width="3.5" height="7" fill="#FFFFFF"></rect>
+              <rect x="3.5" width="3.5" height="7" fill="#C92A35"></rect>
+            </pattern>
+            <g id="garland-ornament-red">
+              <line x1="0" y1="-12" x2="0" y2="0" stroke="#D99B26" stroke-width="1.4"></line>
+              <rect x="-3" y="-1" width="6" height="4" rx="1" fill="#D99B26"></rect>
+              <circle cx="0" cy="10" r="8.5" fill="#C92A35" stroke="#9B1B24" stroke-width="1"></circle>
+              <ellipse cx="-2.8" cy="7" rx="2.4" ry="1.6" fill="#FFFFFF" opacity="0.45" transform="rotate(-25 -2.8 7)"></ellipse>
+            </g>
+            <g id="garland-ornament-gold">
+              <line x1="0" y1="-10" x2="0" y2="0" stroke="#D99B26" stroke-width="1.4"></line>
+              <rect x="-2.8" y="-1" width="5.6" height="3.8" rx="1" fill="#B57B14"></rect>
+              <circle cx="0" cy="9" r="7.5" fill="#D99B26" stroke="#8F4F14" stroke-width="1"></circle>
+              <ellipse cx="-2.4" cy="6.2" rx="2.1" ry="1.4" fill="#FFFFFF" opacity="0.5" transform="rotate(-25 -2.4 6.2)"></ellipse>
+            </g>
+            <g id="garland-candy-cane">
+              <path d="M0 26 L0 8 A6 6 0 0 1 12 8 L12 11" fill="none" stroke="url(#candy-stripe)" stroke-width="5.5" stroke-linecap="round"></path>
+              <path d="M0 26 L0 8 A6 6 0 0 1 12 8 L12 11" fill="none" stroke="#9B1B24" stroke-width="0.7" stroke-linecap="round" opacity="0.35"></path>
+            </g>
+            <g id="garland-bow">
+              <path d="M0 0 C-8 -7, -14 -4, -12 3 C-10 7, -3 4, 0 1 Z" fill="#C92A35" stroke="#9B1B24" stroke-width="0.8"></path>
+              <path d="M0 0 C8 -7, 14 -4, 12 3 C10 7, 3 4, 0 1 Z" fill="#C92A35" stroke="#9B1B24" stroke-width="0.8"></path>
+              <path d="M-2 2 L-8 14 L-3 12 L0 3 Z" fill="#9B1B24"></path>
+              <path d="M2 2 L8 14 L3 12 L0 3 Z" fill="#9B1B24"></path>
+              <circle cx="0" cy="1" r="2.8" fill="#D99B26"></circle>
+            </g>
+            <g id="holly-berries">
+              <circle cx="-3" cy="0" r="2.6" fill="#C92A35"></circle>
+              <circle cx="2.5" cy="-1.5" r="2.4" fill="#9B1B24"></circle>
+              <circle cx="1" cy="3" r="2.5" fill="#C92A35"></circle>
+            </g>
+          </defs>
+
+          <!-- Back Pine Boughs (asymmetric swags) -->
+          <path d="M0 0 Q95 34 210 5 Q340 24 445 3 Q580 32 715 4 Q865 22 975 3 Q1125 36 1280 0 Z" fill="#1D5C3F"></path>
+
+          <!-- Front Organic Feathered Pine Garland -->
+          <path d="M0 0 L18 14 L34 11 L52 24 L74 19 L95 29 L118 22 L140 26 L165 14 L188 18 L210 6 L236 17 L262 14 L290 23 L318 17 L345 22 L372 13 L400 17 L425 10 L445 4 L472 18 L502 15 L532 27 L562 22 L590 30 L620 21 L650 25 L682 13 L715 5 L748 18 L780 14 L812 22 L844 16 L874 20 L908 11 L942 15 L975 4 L1008 19 L1042 16 L1076 28 L1110 23 L1144 31 L1178 21 L1212 25 L1246 14 L1280 0 Z" fill="#14452F"></path>
+
+          <!-- Organic Snow Wisps & Fairy Lights -->
+          <path d="M38 10 Q95 23 156 12 M238 11 Q318 19 396 11 M488 12 Q588 26 672 11 M756 11 Q856 19 938 10 M1018 12 Q1122 27 1228 11" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.6"></path>
+          <circle cx="66" cy="14" r="1.8" fill="#FFE699"></circle>
+          <circle cx="132" cy="18" r="1.6" fill="#FFE699"></circle>
+          <circle cx="278" cy="15" r="1.8" fill="#FFE699"></circle>
+          <circle cx="364" cy="12" r="1.5" fill="#FFE699"></circle>
+          <circle cx="524" cy="19" r="1.8" fill="#FFE699"></circle>
+          <circle cx="634" cy="16" r="1.6" fill="#FFE699"></circle>
+          <circle cx="792" cy="14" r="1.8" fill="#FFE699"></circle>
+          <circle cx="894" cy="11" r="1.5" fill="#FFE699"></circle>
+          <circle cx="1058" cy="18" r="1.8" fill="#FFE699"></circle>
+          <circle cx="1168" cy="20" r="1.6" fill="#FFE699"></circle>
+
+          <!-- Holly Berries & Bows at Irregular Tie Points -->
+          <use href="#garland-bow" transform="translate(210, 8)"></use>
+          <use href="#garland-bow" transform="translate(715, 8) scale(0.95)"></use>
+          <use href="#garland-bow" transform="translate(975, 7) scale(0.9)"></use>
+          <use href="#holly-berries" transform="translate(115, 18)"></use>
+          <use href="#holly-berries" transform="translate(555, 22)"></use>
+          <use href="#holly-berries" transform="translate(845, 14)"></use>
+          <use href="#holly-berries" transform="translate(1195, 16)"></use>
+
+          <!-- Naturally Tucked Candy Canes (varied angles & positions) -->
+          <use href="#garland-candy-cane" transform="translate(152, 8) rotate(-18) scale(0.95)"></use>
+          <use href="#garland-candy-cane" transform="translate(428, 3) rotate(14) scale(0.88)"></use>
+          <use href="#garland-candy-cane" transform="translate(822, 10) rotate(-11) scale(0.92)"></use>
+          <use href="#garland-candy-cane" transform="translate(1148, 12) rotate(19) scale(1.02)"></use>
+
+          <!-- Unevenly Spaced Ornaments (larger overall with varied sizes & drop heights) -->
+          <use href="#garland-ornament-red" transform="translate(88, 22) scale(1.45)"></use>
+          <use href="#garland-ornament-gold" transform="translate(284, 18) scale(1.1)"></use>
+          <use href="#garland-ornament-red" transform="translate(348, 20) scale(1.28)"></use>
+          <use href="#garland-ornament-gold" transform="translate(586, 26) scale(1.58)"></use>
+          <use href="#garland-ornament-red" transform="translate(652, 20) scale(1.15)"></use>
+          <use href="#garland-ornament-gold" transform="translate(912, 16) scale(1.35)"></use>
+          <use href="#garland-ornament-red" transform="translate(1078, 25) scale(1.65)"></use>
+          <use href="#garland-ornament-gold" transform="translate(1224, 19) scale(1.22)"></use>
+        </svg>
+
+        <!-- Hanging Picture Ornament of Murphy the Bear (tied at the 715 swag point, clear of search bar) -->
+        <div class="hidden md:flex flex-col items-center absolute left-[55.8%] -translate-x-1/2 top-0.5 drop-shadow-md">
+          <div class="w-0.5 h-3.5 bg-starlight-gold"></div>
+          <div class="w-4 h-2 rounded-t-sm bg-starlight-gold border border-light-secondary"></div>
+          <div class="w-14 h-14 rounded-full p-0.5 bg-starlight-gold border-2 border-light-tertiary shadow-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD_T2IMqtvb_gcsSsfezLN14mZ9JM14bbt9gg917pXhbuNqyCPxzo7XRMmB1zvbANkETUNkRj6cbVSZEJ8Fln6ZkdqZXaQy5QcwCgLTceJzvHFIVTvzF-ZOIO_Itn8hFpFvAllClxkJOaEknUaU2YiWuqIAfDivnYlpOQlscM8Y66NPttlEw7nZbAik1d02m6VmEc6_FZkrsMUwY-5QwCnlY8LJQLA7cmtPwgs-ZV9orYpNyyZ1ZvovWowvfw" alt="Murphy the Bear Christmas Ornament" class="w-full h-full rounded-full object-cover">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Route Inspector -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 pt-gutter-sm">
+
+      <!-- Left 8 Columns: 3D Snowing Fircrest Neighborhood Map -->
+      <section class="lg:col-span-8 relative bg-snow-sky lg:border-r border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md overflow-hidden">
+
+        <!-- Floating Top Map Toolbar: Address Search + Zone Chips + 3D Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md z-20">
+          <!-- COMPONENT: searchbar-standard -->
+          <form id="street-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-full px-gutter-md py-gutter-xs shadow-sm focus-within:ring-2 focus-within:ring-light-primary w-full max-w-md">
+            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg" aria-hidden="true">search</span>
+            <input id="street-search-input" type="search" list="fircrest-streets" aria-label="Search your Fircrest street or address" placeholder="Enter your Fircrest street (e.g., Contra Costa)" class="w-full bg-transparent border-none focus:ring-0 font-body text-body-md text-light-on-surface placeholder:text-light-outline py-gutter-xs">
+            <datalist id="fircrest-streets">
+              <option value="Contra Costa Ave">
+              </option><option value="Eldorado Ave">
+              </option><option value="Regents Blvd">
+              </option><option value="Alameda Ave">
+              </option><option value="Electron Way">
+              </option><option value="Columbia Ave">
+              </option><option value="Dartmouth Ave">
+              </option><option value="Claremont Ave">
+              </option><option value="Weathervane Ln">
+              </option><option value="Ramsdell St">
+            </option></datalist>
+            <button type="submit" aria-label="Find my street" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors duration-state-change ease-state-change shrink-0">
+              <span data-design-text-token="label-sm">Find</span>
+            </button>
+          </form>
+
+          <!-- Zone Filter Chips + 3D Toggle -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Fircrest neighborhood zones">
+            <button type="button" data-zone-filter="all" data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="zone-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Full Route</span>
+            </button>
+            <button type="button" data-zone-filter="west" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="zone-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">West Fircrest</span>
+            </button>
+            <button type="button" data-zone-filter="east" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="zone-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">East Fircrest</span>
+            </button>
+            <button id="toggle-3d-btn" type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-tertiary text-light-on-tertiary transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">3d_rotation</span>
+              <span id="toggle-3d-label" class="font-label text-label-sm" data-design-text-token="label-sm">3D View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Perspective Snowing Map Stage -->
+        <div class="relative flex-1 rounded-xl overflow-hidden border border-light-outline-variant bg-snow-sky min-h-96 flex items-center justify-center">
+
+          <!-- Live Falling Snow Canvas -->
+          <canvas id="snow-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20" aria-hidden="true"></canvas>
+
+          <!-- 3D Tilted Map Plane -->
+          <div class="map-3d-stage w-full h-full flex items-center justify-center">
+            <div id="map-3d-plane" class="map-3d-plane w-full h-full bg-light-surface-container-lowest overflow-hidden">
+              <svg id="fircrest-map-svg" viewBox="0 0 900 620" class="w-full h-full object-cover select-none" role="img" aria-label="3D interactive map of Fircrest showing West Fircrest, East Fircrest, and Santa&#39;s live sleigh route">
+                <defs>
+                  <pattern id="snowDots" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <circle cx="8" cy="10" r="1.4" fill="#DDE4DD"></circle>
+                    <circle cx="24" cy="24" r="1.1" fill="#DDE4DD"></circle>
+                  </pattern>
+                </defs>
+
+                <!-- Base Snowy Terrain -->
+                <rect width="900" height="620" fill="#F8FAF9"></rect>
+                <rect width="900" height="620" fill="url(#snowDots)"></rect>
+
+                <!-- Tappable Neighborhood Zones: West vs East of Alameda Ave (x=450) -->
+                <g id="zone-west-group" class="cursor-pointer" onclick="selectZone(&#39;west&#39;)">
+                  <rect x="40" y="40" width="406" height="530" rx="18" fill="#EBF3EB" fill-opacity="0.72" stroke="#2D6A4F" stroke-width="2" stroke-dasharray="6 4"></rect>
+                  <text x="64" y="76" fill="#14452F" font-family="Lora, serif" font-size="20" font-weight="700">West Fircrest</text>
+                  <text x="64" y="96" fill="#414943" font-family="DM Sans, sans-serif" font-size="13" font-weight="500">West of Alameda Ave • 1st Half of Route</text>
+                </g>
+
+                <g id="zone-east-group" class="cursor-pointer" onclick="selectZone(&#39;east&#39;)">
+                  <rect x="454" y="40" width="406" height="530" rx="18" fill="#FFEDE5" fill-opacity="0.62" stroke="#8F4F14" stroke-width="2" stroke-dasharray="6 4"></rect>
+                  <text x="836" y="76" text-anchor="end" fill="#783605" font-family="Lora, serif" font-size="20" font-weight="700">East Fircrest</text>
+                  <text x="836" y="96" text-anchor="end" fill="#414943" font-family="DM Sans, sans-serif" font-size="13" font-weight="500">East of Alameda Ave • 2nd Half of Route</text>
+                </g>
+
+                <!-- 3D Extruded Landmarks -->
+                <!-- Fircrest Park -->
+                <g>
+                  <rect x="294" y="216" width="110" height="76" rx="12" fill="#14452F" opacity="0.22"></rect>
+                  <rect x="290" y="210" width="110" height="76" rx="12" fill="#A7DFC0" stroke="#14452F" stroke-width="1.5"></rect>
+                  <text x="345" y="245" text-anchor="middle" fill="#14452F" font-family="DM Sans, sans-serif" font-size="12" font-weight="700">Fircrest Park</text>
+                  <text x="345" y="261" text-anchor="middle" fill="#1D5C3F" font-family="DM Sans, sans-serif" font-size="10">Community Ctr</text>
+                </g>
+
+                <!-- Whittier Park -->
+                <g>
+                  <rect x="119" y="396" width="96" height="64" rx="12" fill="#14452F" opacity="0.22"></rect>
+                  <rect x="115" y="390" width="96" height="64" rx="12" fill="#A7DFC0" stroke="#14452F" stroke-width="1.5"></rect>
+                  <text x="163" y="426" text-anchor="middle" fill="#14452F" font-family="DM Sans, sans-serif" font-size="12" font-weight="700">Whittier Park</text>
+                </g>
+
+                <!-- Fircrest Golf Club -->
+                <g>
+                  <rect x="556" y="378" width="240" height="145" rx="20" fill="#14452F" opacity="0.18"></rect>
+                  <rect x="550" y="370" width="240" height="145" rx="20" fill="#CEFBDD" stroke="#2D6A4F" stroke-width="1.5"></rect>
+                  <text x="670" y="440" text-anchor="middle" fill="#14452F" font-family="DM Sans, sans-serif" font-size="13" font-weight="700">Fircrest Golf Club</text>
+                  <text x="670" y="458" text-anchor="middle" fill="#1D5C3F" font-family="DM Sans, sans-serif" font-size="11">South-East Loop</text>
+                </g>
+
+                <!-- 3D Mini Pine Trees across Fircrest -->
+                <g fill="#14452F">
+                  <polygon points="86,162 96,136 106,162"></polygon>
+                  <polygon points="102,168 110,146 118,168" fill="#2D6A4F"></polygon>
+                  <polygon points="318,358 328,332 338,358"></polygon>
+                  <polygon points="502,146 512,120 522,146"></polygon>
+                  <polygon points="764,148 774,122 784,148" fill="#2D6A4F"></polygon>
+                  <polygon points="784,256 794,230 804,256"></polygon>
+                </g>
+
+                <!-- Major Fircrest Streets -->
+                <line x1="40" y1="120" x2="860" y2="120" stroke="#C1C8C1" stroke-width="6" stroke-linecap="round"></line>
+                <text x="660" y="112" fill="#59605A" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">S 19th St</text>
+
+                <line x1="40" y1="305" x2="860" y2="305" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"></line>
+                <line x1="40" y1="305" x2="860" y2="305" stroke="#A6ADA6" stroke-width="8" stroke-linecap="round"></line>
+                <rect x="515" y="294" width="96" height="22" rx="11" fill="#FFFFFF" stroke="#C1C8C1"></rect>
+                <text x="563" y="309" text-anchor="middle" fill="#191C1C" font-family="DM Sans, sans-serif" font-size="11" font-weight="700">Regents Blvd</text>
+
+                <!-- Alameda Ave (North-South Dividing Line) -->
+                <line x1="450" y1="45" x2="450" y2="565" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"></line>
+                <line x1="450" y1="45" x2="450" y2="565" stroke="#14452F" stroke-width="6" stroke-linecap="round"></line>
+                <rect x="394" y="138" width="112" height="24" rx="12" fill="#14452F"></rect>
+                <text x="450" y="154" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="700">Alameda Ave (Divide)</text>
+
+                <!-- Residential Streets -->
+                <line x1="160" y1="120" x2="160" y2="520" stroke="#DDE4DD" stroke-width="5"></line>
+                <text x="152" y="230" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" transform="rotate(-90 152 230)">Contra Costa Ave</text>
+
+                <line x1="255" y1="120" x2="255" y2="520" stroke="#DDE4DD" stroke-width="5"></line>
+                <text x="247" y="470" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" transform="rotate(-90 247 470)">Eldorado Ave</text>
+
+                <line x1="90" y1="200" x2="450" y2="200" stroke="#DDE4DD" stroke-width="4"></line>
+                <text x="95" y="192" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">Electron Way</text>
+
+                <line x1="90" y1="490" x2="450" y2="490" stroke="#DDE4DD" stroke-width="4"></line>
+                <text x="285" y="506" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">Claremont Ave</text>
+
+                <line x1="545" y1="120" x2="545" y2="355" stroke="#DDE4DD" stroke-width="5"></line>
+                <text x="537" y="245" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" transform="rotate(-90 537 245)">Columbia Ave</text>
+
+                <line x1="690" y1="120" x2="690" y2="355" stroke="#DDE4DD" stroke-width="5"></line>
+                <text x="682" y="245" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" transform="rotate(-90 682 245)">Dartmouth Ave</text>
+
+                <line x1="450" y1="195" x2="820" y2="195" stroke="#DDE4DD" stroke-width="4"></line>
+                <text x="725" y="187" fill="#414943" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">Weathervane Ln</text>
+
+                <!-- Predetermined Santa Sleigh Route -->
+                <path id="santa-route-full" d="M 345 248 L 255 248 L 255 200 L 160 200 L 160 305 L 160 422 L 255 422 L 255 490 L 450 490 L 450 305 L 545 305 L 545 195 L 690 195 L 690 305 L 800 305 L 800 520 L 520 520" fill="none" stroke="#C92A35" stroke-width="4.5" stroke-dasharray="9 7" stroke-linecap="round" stroke-linejoin="round"></path>
+
+                <path id="santa-route-completed" d="M 345 248 L 255 248 L 255 200 L 160 200 L 160 280" fill="none" stroke="#9B1B24" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+                <!-- Route Stop Pins -->
+                <g class="stop-pin" data-stop="1">
+                  <circle cx="345" cy="248" r="8" fill="#14452F" stroke="#FFFFFF" stroke-width="2.5"></circle>
+                  <text x="345" y="232" text-anchor="middle" fill="#14452F" font-family="DM Sans, sans-serif" font-size="11" font-weight="700">Start 5:30 PM</text>
+                </g>
+                <circle cx="160" cy="200" r="8" fill="#14452F" stroke="#FFFFFF" stroke-width="2.5"></circle>
+                <circle cx="160" cy="422" r="8" fill="#FFFFFF" stroke="#C92A35" stroke-width="3"></circle>
+                <circle cx="450" cy="305" r="8" fill="#FFFFFF" stroke="#C92A35" stroke-width="3"></circle>
+                <circle cx="545" cy="195" r="8" fill="#FFFFFF" stroke="#C92A35" stroke-width="3"></circle>
+                <circle cx="690" cy="305" r="8" fill="#FFFFFF" stroke="#C92A35" stroke-width="3"></circle>
+
+                <!-- Highlighted Searched House Pin -->
+                <g id="house-pin" class="hidden" transform="translate(160, 345)">
+                  <circle cx="0" cy="0" r="18" fill="#D99B26" fill-opacity="0.32"></circle>
+                  <circle cx="0" cy="0" r="9" fill="#8F4F14" stroke="#FFFFFF" stroke-width="3"></circle>
+                  <rect x="-64" y="-38" width="128" height="24" rx="12" fill="#8F4F14"></rect>
+                  <text id="house-pin-label" x="0" y="-22" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="700">Your Street • 6:36 PM</text>
+                </g>
+
+                <!-- 3D Live Santa Sleigh Marker -->
+                <g id="santa-marker" transform="translate(160, 280)">
+                  <g class="sleigh-bob">
+                    <ellipse cx="0" cy="12" rx="22" ry="8" fill="#14452F" fill-opacity="0.22"></ellipse>
+                    <circle cx="0" cy="0" r="16" fill="#9B1B24" stroke="#FFFFFF" stroke-width="3"></circle>
+                    <path d="M-7 3 L7 3 L9 -3 L5 -3 L3 -6 L-4 -6 L-7 -1 Z" fill="#D99B26"></path>
+                    <rect x="-56" y="20" width="112" height="24" rx="12" fill="#9B1B24"></rect>
+                    <text x="0" y="36" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="700">Santa&#39;s Sleigh (Live)</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Floating Map Legend Top-Left inside Map Stage -->
+          <div class="absolute top-gutter-md left-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-gutter-md py-gutter-xs shadow-sm flex items-center gap-gutter-md z-20">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full bg-light-tertiary inline-block"></span>
+              <span class="font-label text-label-sm text-light-on-surface">Traveled</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full border-2 border-berry-bright bg-light-surface-container-lowest inline-block"></span>
+              <span class="font-label text-label-sm text-light-on-surface">Upcoming</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-full bg-light-secondary inline-block"></span>
+              <span class="font-label text-label-sm text-light-on-surface">Your Street</span>
+            </div>
+          </div>
+
+          <!-- Floating Map Center Control -->
+          <div class="absolute top-gutter-md right-gutter-md z-20">
+            <!-- COMPONENT: button-icon -->
+            <button id="recenter-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Center map on Santa" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant shadow-sm hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">center_focus_strong</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 4 Columns: Murphy's Sleigh Watch, Street ETA Result & Route Timeline -->
+      <aside class="lg:col-span-4 bg-light-surface p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto">
+
+        <!-- Murphy's Sleigh Watch Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD_T2IMqtvb_gcsSsfezLN14mZ9JM14bbt9gg917pXhbuNqyCPxzo7XRMmB1zvbANkETUNkRj6cbVSZEJ8Fln6ZkdqZXaQy5QcwCgLTceJzvHFIVTvzF-ZOIO_Itn8hFpFvAllClxkJOaEknUaU2YiWuqIAfDivnYlpOQlscM8Y66NPttlEw7nZbAik1d02m6VmEc6_FZkrsMUwY-5QwCnlY8LJQLA7cmtPwgs-ZV9orYpNyyZ1ZvovWowvfw" alt="Murphy the Bear" class="w-10 h-10 rounded-full object-cover border border-light-outline-variant">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-primary" data-design-text-token="headline-sm">Murphy&#39;s Sleigh Watch</h2>
+                <p class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">Currently in West Fircrest</p>
+              </div>
+            </div>
+            <span id="live-clock" class="font-mono text-mono-sm text-light-tertiary bg-light-surface-container-low px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">6:24 PM</span>
+          </header>
+          <div>
+            <p id="murphy-note" aria-live="polite" class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Snowflakes are falling in Fircrest and Santa&#39;s sleigh bells are jingling down Contra Costa Ave!
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <div class="bg-light-surface-container-low rounded-lg p-gutter-sm">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Current Street</p>
+              <p id="current-street-text" class="font-title text-title-md text-light-primary">Contra Costa Ave</p>
+            </div>
+            <div class="bg-light-surface-container-low rounded-lg p-gutter-sm">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Next Landmark</p>
+              <p id="next-landmark-text" class="font-title text-title-md text-light-tertiary">Whittier Park (4m)</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Street Lookup Result Card -->
+        <!-- COMPONENT: card-action -->
+        <article id="street-result-card" aria-live="polite" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-secondary uppercase tracking-wide">Your House Lookup</span>
+              <h3 id="result-street-title" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Search a street above</h3>
+            </div>
+            <span id="result-side-badge" class="font-label text-label-sm bg-light-surface-container-low text-light-primary px-gutter-sm py-gutter-xs rounded-full shrink-0" data-design-text-token="label-sm">West or East?</span>
+          </header>
+          <div>
+            <p id="result-eta-body" class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Not sure which side of Fircrest you live on? Enter your street name or tap West or East Fircrest on the map.
+            </p>
+          </div>
+          <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <button type="button" onclick="lookupStreet(&#39;Contra Costa Ave&#39;)" class="font-label text-label-sm text-light-primary underline hover:text-light-primary-container">Try Contra Costa</button>
+            <button type="button" onclick="lookupStreet(&#39;Columbia Ave&#39;)" class="font-label text-label-sm text-light-secondary underline hover:text-light-on-secondary-container">Try Columbia Ave</button>
+          </footer>
+        </article>
+
+        <!-- East vs West Side Selector Cards -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <!-- COMPONENT: card-interactive-2 -->
+          <div role="button" tabindex="0" onclick="selectZone(&#39;west&#39;)" onkeydown="if(event.key===&#39;Enter&#39;)selectZone(&#39;west&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-sm hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change cursor-pointer flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-primary" data-design-text-token="title-md">West Side</h3>
+              <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">1st Half</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">West of Alameda • Parks &amp; Contra Costa</p>
+          </div>
+
+          <!-- COMPONENT: card-interactive-2 -->
+          <div role="button" tabindex="0" onclick="selectZone(&#39;east&#39;)" onkeydown="if(event.key===&#39;Enter&#39;)selectZone(&#39;east&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-sm hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change cursor-pointer flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-secondary" data-design-text-token="title-md">East Side</h3>
+              <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">2nd Half</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">East of Alameda • Columbia &amp; Golf Club</p>
+          </div>
+        </div>
+
+        <!-- Live Route Progress -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="font-title text-title-md text-light-on-surface">Live Route Progress</h3>
+            <span id="timeline-filter-label" class="font-label text-label-sm text-light-on-surface-variant">All 6 Streets</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant">Starts at 5:30 PM with no fixed schedule—watch live and head to your driveway when Santa nears your block.</p>
+          <ul id="stop-timeline" class="flex flex-col gap-gutter-sm">
+            <li data-zone="west" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-primary text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface">Fircrest Park Kickoff</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">West Fircrest • Departed at 5:30 PM</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Passed</span>
+            </li>
+            <li data-zone="west" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-variant border border-light-primary">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-tertiary text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications_active</span>
+                <div>
+                  <p class="font-label text-label-lg text-light-primary">Contra Costa &amp; Electron</p>
+                  <p class="font-body text-body-md text-light-primary">West Fircrest • Passing now—wave from your driveway!</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-tertiary tabular-nums">LIVE</span>
+            </li>
+            <li data-zone="west" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">schedule</span>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface">Whittier Park &amp; Eldorado</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">West Fircrest • Heading here next</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">~10 min</span>
+            </li>
+            <li data-zone="east" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">schedule</span>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface">Alameda &amp; Regents Crossing</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">East Fircrest • Crossing over next</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">Up next</span>
+            </li>
+            <li data-zone="east" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">schedule</span>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface">Columbia Ave &amp; Weathervane</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">East Fircrest • North drive-by</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">2nd half</span>
+            </li>
+            <li data-zone="east" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">schedule</span>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface">Dartmouth &amp; Golf Club Loop</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">East Fircrest • Final drive-by</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">2nd half</span>
+            </li>
+          </ul>
+        </section>
+
+      </aside>
+    </main>
+
+    <!-- Festive Evergreen Footer with Overhanging Realistic Christmas Trees -->
+    <footer class="relative bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-primary-container z-30 mt-gutter-md">
+      <!-- Floating Overhanging Christmas Trees -->
+      <div class="absolute bottom-full left-0 right-0 h-20 pointer-events-none overflow-visible" aria-hidden="true">
+        <svg viewBox="0 0 1280 96" preserveAspectRatio="none" class="w-full h-full block">
+          <defs>
+            <g id="real-tree-dark">
+              <!-- Tier 4 (Bottom) -->
+              <path d="M0 96 Q-22 92 -38 86 Q-24 74 -12 62 Q-28 58 -32 50 Q-16 40 -8 30 Q-20 26 -22 18 Q-8 10 0 0 Q8 10 22 18 Q20 26 8 30 Q16 40 32 50 Q28 58 12 62 Q24 74 38 86 Q22 92 0 96 Z" fill="#14452F"></path>
+              <!-- Snowy Bough Tips -->
+              <path d="M-22 18 Q-10 22 0 20 Q10 22 22 18 Q12 25 0 24 Q-12 25 -22 18 Z" fill="#FFFFFF" opacity="0.85"></path>
+              <path d="M-32 50 Q-16 55 0 52 Q16 55 32 50 Q16 58 0 56 Q-16 58 -32 50 Z" fill="#FFFFFF" opacity="0.8"></path>
+              <!-- Ornaments & Star -->
+              <polygon points="0,-6 2,-1 7,-1 3,2 4,7 0,4 -4,7 -3,2 -7,-1 -2,-1" fill="#D99B26"></polygon>
+              <circle cx="-10" cy="38" r="2.8" fill="#C92A35"></circle>
+              <circle cx="11" cy="42" r="2.8" fill="#D99B26"></circle>
+              <circle cx="-16" cy="70" r="3" fill="#D99B26"></circle>
+              <circle cx="14" cy="74" r="3" fill="#C92A35"></circle>
+            </g>
+            <g id="real-tree-mid">
+              <path d="M0 96 Q-18 92 -32 86 Q-20 75 -10 64 Q-24 60 -28 52 Q-14 42 -7 32 Q-16 28 -18 20 Q-7 11 0 2 Q7 11 18 20 Q16 28 7 32 Q14 42 28 52 Q24 60 10 64 Q20 75 32 86 Q18 92 0 96 Z" fill="#1D5C3F"></path>
+              <path d="M-18 20 Q-9 24 0 22 Q9 24 18 20 Q9 26 0 25 Q-9 26 -18 20 Z" fill="#FFFFFF" opacity="0.75"></path>
+              <circle cx="-8" cy="44" r="2.5" fill="#D99B26"></circle>
+              <circle cx="9" cy="66" r="2.5" fill="#C92A35"></circle>
+            </g>
+          </defs>
+
+          <!-- Back Layer Evergreen Trees (organic clusters, taller near edges) -->
+          <use href="#real-tree-mid" transform="translate(28, 4) scale(1.06)"></use>
+          <use href="#real-tree-mid" transform="translate(105, 16) scale(0.88)"></use>
+          <use href="#real-tree-mid" transform="translate(195, 22) scale(0.80)"></use>
+          <use href="#real-tree-mid" transform="translate(335, 18) scale(0.84)"></use>
+          <use href="#real-tree-mid" transform="translate(495, 26) scale(0.75)"></use>
+          <use href="#real-tree-mid" transform="translate(640, 22) scale(0.80)"></use>
+          <use href="#real-tree-mid" transform="translate(790, 14) scale(0.90)"></use>
+          <use href="#real-tree-mid" transform="translate(950, 20) scale(0.82)"></use>
+          <use href="#real-tree-mid" transform="translate(1095, 12) scale(0.94)"></use>
+          <use href="#real-tree-mid" transform="translate(1195, 4) scale(1.05)"></use>
+          <use href="#real-tree-mid" transform="translate(1258, 12) scale(0.94)"></use>
+
+          <!-- Front Layer Decorated Christmas Trees -->
+          <use href="#real-tree-dark" transform="translate(68, 6) scale(1.02)"></use>
+          <use href="#real-tree-dark" transform="translate(148, 22) scale(0.82)"></use>
+          <use href="#real-tree-dark" transform="translate(268, 18) scale(0.86)"></use>
+          <use href="#real-tree-dark" transform="translate(415, 26) scale(0.76)"></use>
+          <use href="#real-tree-dark" transform="translate(568, 20) scale(0.84)"></use>
+          <use href="#real-tree-dark" transform="translate(722, 24) scale(0.78)"></use>
+          <use href="#real-tree-dark" transform="translate(868, 16) scale(0.88)"></use>
+          <use href="#real-tree-dark" transform="translate(1025, 20) scale(0.84)"></use>
+          <use href="#real-tree-dark" transform="translate(1152, 10) scale(0.96)"></use>
+          <use href="#real-tree-dark" transform="translate(1232, 18) scale(0.86)"></use>
+        </svg>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm relative z-10">
+        <span class="material-symbols-outlined text-starlight-gold text-title-md" aria-hidden="true">verified_user</span>
+        <span class="font-label text-label-sm">City of Fircrest &amp; Fircrest Police Department • Holiday Sleigh Ride</span>
+      </div>
+      <span class="font-mono text-mono-sm text-light-on-primary-container tabular-nums relative z-10">Powered by Esri • Fircrest, WA</span>
+    </footer>
+  </div>
+
+  <script>
+    const STREET_DATA = {
+      'contra costa ave': { name: 'Contra Costa Ave', side: 'West Fircrest', status: 'Passing now', mins: '~2 min', x: 160, y: 345, zone: 'west' },
+      'eldorado ave': { name: 'Eldorado Ave', side: 'West Fircrest', status: 'Up next', mins: '~12 min', x: 255, y: 455, zone: 'west' },
+      'electron way': { name: 'Electron Way', side: 'West Fircrest', status: 'Passed', mins: 'Passed', x: 210, y: 200, zone: 'west' },
+      'claremont ave': { name: 'Claremont Ave', side: 'West Fircrest', status: '1st Half', mins: '~20 min', x: 320, y: 490, zone: 'west' },
+      'alameda ave': { name: 'Alameda Ave', side: 'Center Divide', status: 'Crossing', mins: '~25 min', x: 450, y: 305, zone: 'all' },
+      'regents blvd': { name: 'Regents Blvd', side: 'Cross-Town', status: '2nd Half', mins: '~30 min', x: 500, y: 305, zone: 'east' },
+      'columbia ave': { name: 'Columbia Ave', side: 'East Fircrest', status: '2nd Half', mins: 'After West Side', x: 545, y: 245, zone: 'east' },
+      'weathervane ln': { name: 'Weathervane Ln', side: 'East Fircrest', status: '2nd Half', mins: 'After West Side', x: 630, y: 195, zone: 'east' },
+      'dartmouth ave': { name: 'Dartmouth Ave', side: 'East Fircrest', status: '2nd Half', mins: 'Later tonight', x: 690, y: 260, zone: 'east' },
+      'ramsdell st': { name: 'Ramsdell St', side: 'West Fircrest', status: 'Passed', mins: 'Passed', x: 310, y: 248, zone: 'west' }
+    };
+
+    function lookupStreet(query) {
+      const cleaned = query.trim().toLowerCase();
+      let match = null;
+      for (const key of Object.keys(STREET_DATA)) {
+        if (key.includes(cleaned) || cleaned.includes(key.split(' ')[0])) {
+          match = STREET_DATA[key];
+          break;
+        }
+      }
+
+      const titleEl = document.getElementById('result-street-title');
+      const badgeEl = document.getElementById('result-side-badge');
+      const bodyEl = document.getElementById('result-eta-body');
+      const housePin = document.getElementById('house-pin');
+      const houseLabel = document.getElementById('house-pin-label');
+
+      if (!match) {
+        titleEl.textContent = query || 'Street not found';
+        badgeEl.textContent = 'Check spelling';
+        bodyEl.textContent = 'Try a Fircrest street like Contra Costa, Eldorado, Columbia, or Dartmouth to see your side of town and live sleigh status.';
+        housePin.classList.add('hidden');
+        return;
+      }
+
+      titleEl.textContent = match.name;
+      badgeEl.textContent = match.side;
+      bodyEl.textContent = match.mins === 'Passed'
+        ? 'Santa already waved along ' + match.name + '! Catch him nearby on Contra Costa or Regents Blvd.'
+        : 'Your street is in ' + match.side + ' (' + match.status + '). Watch the live sleigh—estimate: ' + match.mins + '.';
+
+      housePin.setAttribute('transform', 'translate(' + match.x + ', ' + match.y + ')');
+      houseLabel.textContent = match.name.split(' ')[0] + ' • ' + match.mins;
+      housePin.classList.remove('hidden');
+      if (match.zone === 'west' || match.zone === 'east') {
+        selectZone(match.zone);
+      }
+    }
+
+    function selectZone(zone) {
+      const chips = document.querySelectorAll('.zone-chip');
+      chips.forEach((chip) => {
+        const isTarget = chip.getAttribute('data-zone-filter') === zone;
+        chip.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+        if (isTarget) {
+          chip.className = 'zone-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change shrink-0';
+        } else {
+          chip.className = 'zone-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change shrink-0';
+        }
+      });
+
+      const westGroup = document.getElementById('zone-west-group');
+      const eastGroup = document.getElementById('zone-east-group');
+      westGroup.style.opacity = zone === 'east' ? '0.35' : '1';
+      eastGroup.style.opacity = zone === 'west' ? '0.35' : '1';
+
+      const items = document.querySelectorAll('#stop-timeline li');
+      let visibleCount = 0;
+      items.forEach((li) => {
+        const show = zone === 'all' || li.getAttribute('data-zone') === zone;
+        li.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
+      });
+
+      const labelEl = document.getElementById('timeline-filter-label');
+      labelEl.textContent = zone === 'all' ? 'All 6 Streets' : (zone === 'west' ? 'West Fircrest (' + visibleCount + ')' : 'East Fircrest (' + visibleCount + ')');
+    }
+
+    document.querySelectorAll('.zone-chip').forEach((btn) => {
+      btn.addEventListener('click', () => selectZone(btn.getAttribute('data-zone-filter')));
+    });
+
+    document.getElementById('street-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('street-search-input').value;
+      if (val.trim()) lookupStreet(val);
+    });
+
+    let waves = 148;
+    document.getElementById('wave-santa-btn').addEventListener('click', () => {
+      waves += 1;
+      document.getElementById('wave-label').textContent = 'Waved! (' + waves + ')';
+      document.getElementById('murphy-note').textContent = 'Murphy saw your wave! Santa just gave an extra HO-HO-HO from Contra Costa Ave!';
+    });
+
+    document.getElementById('follow-santa-btn').addEventListener('click', () => {
+      selectZone('west');
+      document.getElementById('murphy-note').textContent = 'Centered on Santa! He is gliding south along Contra Costa Ave toward Whittier Park.';
+    });
+
+    // 3D / 2D Map Toggle
+    let is3D = true;
+    document.getElementById('toggle-3d-btn').addEventListener('click', () => {
+      is3D = !is3D;
+      const plane = document.getElementById('map-3d-plane');
+      const label = document.getElementById('toggle-3d-label');
+      plane.classList.toggle('is-flat', !is3D);
+      label.textContent = is3D ? '3D View' : '2D Flat';
+    });
+
+    // Live Weather & Snowfall Animation
+    const WEATHER_MODES = [
+      { label: 'Fircrest: 34°F Light Snow', count: 55, speed: 0.9 },
+      { label: 'Fircrest: 31°F Winter Flurry', count: 110, speed: 1.6 },
+      { label: 'Fircrest: 36°F Clear Starlight', count: 12, speed: 0.4 }
+    ];
+    let weatherIdx = 0;
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function initFlakes() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 800;
+      canvas.height = rect.height || 520;
+      const mode = WEATHER_MODES[weatherIdx];
+      flakes = Array.from({ length: mode.count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.8,
+        d: Math.random() * 1.5,
+        vy: mode.speed + Math.random() * 0.8
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += Math.sin(f.y * 0.015 + f.d) * 0.4;
+        if (f.y > canvas.height) {
+          f.y = -4;
+          f.x = Math.random() * canvas.width;
+        }
+      }
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        requestAnimationFrame(drawSnow);
+      }
+    }
+
+    document.getElementById('weather-toggle-btn').addEventListener('click', () => {
+      weatherIdx = (weatherIdx + 1) % WEATHER_MODES.length;
+      document.getElementById('weather-label').textContent = WEATHER_MODES[weatherIdx].label;
+      initFlakes();
+    });
+
+    initFlakes();
+    drawSnow();
+    window.addEventListener('resize', initFlakes);
+  </script>
+
+
+</body></html>
