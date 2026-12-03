@@ -1,0 +1,167 @@
+# ArcGIS app template
+
+Application template using [ArcGIS Maps SDK for JavaScript](https://developers.arcgis.com/javascript/index.html), [React](https://react.dev/) and [Calcite](https://developers.arcgis.com/calcite-design-system/components/).
+
+[View it live](<>)
+
+[![application screenshot](./public/screenshot.png)](<>)
+
+## Features
+
+- Authentication
+- State management with [MobX](https://mobx.js.org/README.html)
+- Animations with [Motion](https://motion.dev/docs)
+
+## Agent Skills & Practices
+
+This template ships two Copilot agent-skill directories so best practices travel with every project forked from it:
+
+- **`.agents/skills/`** — general best-practice skills: `conventional-branch`, `conventional-commit`, `dependabot`, `github-actions-hardening`, `premium-frontend-ui`, `react19-concurrent-patterns`, `secret-scanning`, `security-review`.
+- **`.github/skills/`** — project-process skills: `esri/calcite-design-patterns` (Calcite UI conventions) and the `openspec-*` skills that drive this template's OpenSpec propose/apply/archive/explore workflow.
+
+See [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for how these skills relate to the project's git hooks (Husky pre-commit/pre-push) and the documentation-maintenance workflow.
+
+## Instructions
+
+You need to have [git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 24 or newer (see `.nvmrc`; npm is included) installed on your machine.
+Clone this repository to your computer with the following command:
+
+```sh
+git clone git@github.com:esri-codehub/geoxc-arcgis-template.git
+```
+
+Install the modules that are need to run the app:
+
+```sh
+npm install
+```
+
+Now you can start the vite development server to test the app on your local machine:
+
+```sh
+# it will start a server instance and begin listening for connections from localhost on port 3000
+npm run dev
+```
+
+To build/deploy the app, you can simply run:
+
+```sh
+# it will place all files needed for deployment into the /dist directory
+npm run build
+```
+
+Copy the content of the `/dist` directory to the server where you want to deploy the application.
+
+### Deploy workflows
+
+The four workflows in `.github/workflows/` (`deploy-push-to-dev`, `manual-deploy-dev`, `deploy-on-tag-to-prod`, `manual-deploy-prod`) are disabled in the template. Each one syncs `dist` to `s3://<bucket>/<APP_NAME>`, where `APP_NAME` is a variable on a GitHub Environment (`dev` for labsdev, `prod` for labs).
+
+**1. Set `APP_NAME` for each environment** (a variable, not a secret). It becomes the app's folder in the bucket and may only contain letters, numbers, `.`, `_` and `-` (for example `my-parcel-viewer`).
+
+- In the GitHub UI: _Settings → Environments → New environment_ (`dev`, then `prod`), then _Environment variables → Add variable_ with name `APP_NAME`.
+- Or with the GitHub CLI:
+
+```sh
+gh api -X PUT repos/<org>/<repo>/environments/dev
+gh variable set APP_NAME --env dev --body "my-parcel-viewer"
+gh api -X PUT repos/<org>/<repo>/environments/prod
+gh variable set APP_NAME --env prod --body "my-parcel-viewer"
+```
+
+**2. Enable the workflows** you want under _Actions_ (select the workflow, then _Enable workflow_), or with `gh workflow enable "<workflow name>"`. Enable only what you need: `deploy-push-to-dev` deploys on every push to `main`, and `deploy-on-tag-to-prod` deploys on every `v*` tag.
+
+**3. Point the app at its own config.** Set `applicationId`, `web-map-id` and the portal in `src/config.prod.ts`, and register the deployed URL as a redirect URI on your OAuth app. Otherwise the deployed app loads but sign-in and the map fail.
+
+**4. Run a manual deploy first** (_Actions → Manual deploy to labsdev.esri.com → Run workflow_) to confirm the setup.
+
+The job fails with a clear error if `APP_NAME` is missing or invalid, so it can never sync to the bucket root. Because the jobs run in an Environment, the AWS role's OIDC trust policy must allow the subject `repo:<org>/<repo>:environment:dev` (and `:prod`).
+
+## Configure the app
+
+The template ships with placeholder values. Before it does anything useful for you:
+
+1. **Playwright browser (once, for e2e tests and the pre-push hook):** `npx playwright install chromium`
+2. **Pick your web map / scene.** In `src/config.dev.ts` and `src/config.prod.ts`, set `mapConfig['web-map-id']` to your portal item ID. `portalUrl` is your ArcGIS Online or Enterprise portal.
+3. **Register an OAuth application** so users can sign in: in your portal go to _Content → New item → Developer credentials_ (or _Application_), add `http://localhost:3000` as a redirect URI for development and your deployed URL for production, and copy the **Client ID** into `applicationId`.
+4. **Or skip sign-in while exploring:** create a git-ignored `.env.development.local` file containing `VITE_SKIP_AUTH=true`. Vite loads it only for `npm run dev`, so production builds are unaffected (don't put the flag in `.env`, which builds also read). Tests already do this through `.env.test`.
+5. Set `applicationTitle` and `applicationDescription`; they appear in the header.
+
+Which file is used depends on the Vite mode: `npm run dev` → `config.dev.ts`, `npm run build` → `config.prod.ts`, tests → `config.test.ts` (safe placeholders, never edit).
+
+## Development workflow
+
+| Command                 | What it does                                                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`          | Lint with [Oxlint](https://oxc.rs/docs/guide/usage/linter) (`.oxlintrc.json`)                                                                                          |
+| `npm run format`        | Format with [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) (`.oxfmtrc.json`); pass files (`npm run format -- <files>`), since with none it rewrites the whole repo |
+| `npm run format:check`  | Check formatting without writing                                                                                                                                       |
+| `npm run typecheck`     | Type-check with TypeScript 7 (`tsc --noEmit`)                                                                                                                          |
+| `npm run test:run`      | Unit tests (Vitest, single run)                                                                                                                                        |
+| `npm run test:coverage` | Unit tests with a coverage report                                                                                                                                      |
+| `npm run test:e2e`      | End-to-end tests (Playwright, served on port 3100)                                                                                                                     |
+
+Git hooks (Husky) run automatically: `pre-commit` runs Oxfmt, Oxlint and the related unit tests on staged files, and `pre-push` runs the full unit and e2e suites. CI runs lint, typecheck, tests and the build.
+
+Notes:
+
+- The dev server uses port 3000; e2e tests use a dedicated port (3100) with `--strictPort`, so they don't collide with the default dev server. Locally, Playwright reuses any server already listening on 3100 (`reuseExistingServer`), so stop other apps on that port before running `npm run test:e2e`.
+- Edit `src/config.prod.ts` (used by `npm run build`) and `src/config.dev.ts` (used by `npm run dev`) to set the web map item, portal URL and OAuth application ID. `src/config.ts` only selects the file by Vite mode.
+- Changes are planned with [OpenSpec](openspec/); see `.github/copilot-instructions.md` for conventions.
+
+## Working with an AI coding agent
+
+You don't need to understand the whole stack to build on this template. Agents (GitHub Copilot, Claude Code, Cursor and others) read [`AGENTS.md`](AGENTS.md) and [`.github/copilot-instructions.md`](.github/copilot-instructions.md), which describe the architecture, conventions and common tasks. Try prompts like:
+
+- "Change the app to use web map `<item id>` and rename it to `<title>`."
+- "Switch the app from the 3D scene to a 2D map."
+- "Add a panel to the tool panel that lists the layers in the map."
+- "Add a MobX store field for the selected feature and show it in a panel."
+
+Tips:
+
+- Ask the agent to run `npm run lint`, `npm run typecheck`, `npm run test:run` and `npm run test:e2e` before it finishes. The hooks only partly cover this: `pre-commit` runs Oxfmt, Oxlint and related unit tests on staged files, and `pre-push` runs the unit and e2e suites. Neither runs `npm run typecheck` (Vitest doesn't type-check), so type errors are only caught by running it explicitly or by CI.
+- For larger changes, use the OpenSpec workflow (`/opsx-propose`, then `/opsx-apply`, then `/opsx-archive`) so the plan is written down and reviewed before code is written.
+- Review what the agent produced. Hooks check formatting, lint and tests, not whether the feature is what you wanted.
+
+### Recommended: Chrome DevTools MCP
+
+Map apps are visual, so let the agent see the running app. The [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) lets an agent open `http://localhost:3000`, take screenshots and DOM snapshots, read console errors and network requests (useful for failing portal or OAuth calls), and check performance. Add it to your agent's MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"]
+    }
+  }
+}
+```
+
+Then ask, for example: "Start the dev server, open the app, and tell me about any console errors." Run it with `VITE_SKIP_AUTH=true` (via `.env.development.local`) so the agent isn't blocked by the sign-in page.
+
+## Issues
+
+Find a bug or want to request a new feature? Please let us know by submitting an issue.
+
+## Contributing
+
+Esri welcomes contributions from anyone and everyone. Please see our [guidelines for contributing](https://github.com/esri/contributing).
+
+## Licensing
+
+Copyright 2022 Esri
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+A copy of the license is available in the repository's [license](LICENSE.txt) file.

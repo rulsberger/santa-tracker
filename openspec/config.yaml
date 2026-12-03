@@ -1,0 +1,22 @@
+schema: spec-driven
+
+# Project context shown to AI when creating artifacts.
+context: |
+  Tech stack: React 19, TypeScript 7, Vite 8, MobX 7 (mobx-react-lite), ArcGIS Maps SDK for
+  JavaScript and Calcite Design System used as web components (each imported individually).
+  Runtime: Node 24+. Lint: Oxlint. Format: Oxfmt. Tests: Vitest (unit, coverage thresholds in
+  vitest.config.ts) and Playwright (e2e on port 3100, auth skipped via VITE_SKIP_AUTH).
+  Conventions: conventional commits and branches; Husky hooks run lint-staged on commit and the
+  full unit + e2e suites on push; stores are MobX singletons and consumers use observer().
+  Config is split per Vite mode in src/config.{dev,prod,test}.ts.
+  See .github/copilot-instructions.md for full conventions and common tasks.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours

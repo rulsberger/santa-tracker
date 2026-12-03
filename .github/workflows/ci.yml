@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # esri-codehub enforces an org-level IP allow list; GitHub-hosted runners
+    # (e.g. ubuntu-latest) connect from IPs outside that list and get a 403 on
+    # checkout, so this must run on a self-hosted runner. Use the appsec-job
+    # label rather than [global] (the label used by the deploy workflows),
+    # per org guidance for CI jobs that build/test untrusted PR branches.
+    runs-on: [appsec-job]
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:run
+
+      - name: Build
+        run: NODE_OPTIONS=--max_old_space_size=4096 npm run build

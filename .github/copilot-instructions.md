@@ -1,0 +1,134 @@
+# Copilot Instructions
+
+## Commands
+
+Requires Node 24+ (see `.nvmrc`).
+
+```sh
+npm run dev           # dev server at http://localhost:3000
+npm run build         # production build → /dist (postbuild copies calcite assets)
+npm run serve         # preview the production build
+npx oxlint .          # lint (Oxlint; config in .oxlintrc.json)
+npm run test:run      # unit tests (Vitest, single run)
+npm run test:coverage # unit tests with coverage report
+npm run test:e2e      # end-to-end tests (Playwright)
+```
+
+## Architecture
+
+React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-shell>` with:
+- **Navigation** in the header slot — branding, dark mode toggle, user identity
+- **ToolPanel** in `panel-end` slot — action bar driving conditional panel content
+- **SceneView** as the full-page 3D map (an `<arcgis-scene>` web component)
+- **Identity** and **ErrorAlert** as overlaid status components
+
+Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, not React wrappers.
+
+**State management** uses MobX with two singleton store instances:
+- `src/stores/state.ts` — global app state (`viewLoaded`, `error`)
+- `src/stores/authentication.ts` — ArcGIS OAuth via `IdentityManager` and `Portal`
+
+**Configuration** is centralized in `src/config.ts`: web map item ID, portal URL, OAuth app ID, app title/description.
+
+**URL hash sync**: `src/utils/URLHashParams.ts` persists map center + zoom in the URL hash (`#mapCenter=lon,lat,zoom`), read on view ready and updated on every stationary event.
+
+## Key Conventions
+
+### Web Component Imports
+Every Calcite and ArcGIS map component must be individually imported before use — there is no auto-registration:
+```ts
+import "@esri/calcite-components/dist/components/calcite-shell";
+import "@arcgis/map-components/components/arcgis-scene";
+```
+Calcite CSS is also imported explicitly: `@esri/calcite-components/main.css`.
+
+### MobX Stores
+Stores are class instances exported as singletons. Every class member that changes state goes through `action`; every reactive member is `observable`. Components that consume store state must be wrapped with `observer()` from `mobx-react-lite`:
+```ts
+export const ErrorAlert = observer(() => { ... });
+```
+Non-observer components read store values only once (static) — this is intentional for components that don't need reactivity.
+
+### Component Structure
+Each component lives in `src/components/<ComponentName>/index.tsx`. CSS Modules (`*.module.css`) are used for component-scoped styles; `src/main.css` holds global styles and Calcite CSS variable overrides.
+
+### Dark Mode
+Dark/light mode toggles by adding `calcite-mode-dark` / `calcite-mode-light` to both `document.body` and every `.esri-ui` element. The ArcGIS Maps SDK theme is swapped by replacing `href` on the `<link id="arcgis-maps-sdk-theme">` element in `index.html`. The `js.arcgis.com/<major.minor>/` segment is derived at build time from the installed `@arcgis/map-components` version (`arcgis-theme-version.js`: `__ARCGIS_THEME_VERSION__` is injected into the code by `define` and into `index.html` by a Vite plugin), so SDK upgrades need no manual edit.
+
+### TypeScript
+`noImplicitAny: true` — avoid `any` types. ArcGIS SDK types are accessed via the `__esri` global namespace (e.g., `__esri.Layer`). Calcite React types are provided via `src/dependencies.ts`:
+```ts
+/// <reference types="@esri/calcite-components/dist/types/react" />
+```
+
+### MapView vs SceneView
+Both `MapView` (`<arcgis-map>`) and `SceneView` (`<arcgis-scene>`) components exist in `src/components/`. Only `SceneView` is currently rendered in `App`. To switch to 2D, replace `<SceneView>` with `<MapView>` in `App/index.tsx`.
+
+### Formatting (Oxfmt)
+Oxfmt (Prettier-compatible; config in `.oxfmtrc.json`): single quotes, JSX single quotes, 120-char print width, no trailing commas, 2-space indent. Run `npm run format -- <files>` on changed files (`npm run format` with no files rewrites the whole repo) and `npm run format:check` to check.
+
+---
+
+## Common Tasks
+
+- **Point the app at a different map/scene:** set `mapConfig['web-map-id']` in `src/config.dev.ts` and `src/config.prod.ts` (never `config.test.ts`). Also update `applicationTitle`, `applicationDescription` and `applicationId` (OAuth client ID) as needed.
+- **Work without signing in:** put `VITE_SKIP_AUTH=true` in a git-ignored `.env.development.local` (loaded only by `npm run dev`, never by `npm run build`; tests get it from `.env.test`). Don't put it in `.env`, which production builds also load.
+- **Add a panel:** add the panel markup in `src/components/ToolPanel/index.tsx` (import each Calcite component it uses) and extend the existing action-bar state there; update `tests/unit/components/ToolPanel.test.tsx` and the e2e spec.
+- **Add a component:** create `src/components/<Name>/index.tsx` (+ `*.module.css` if styled), wrap with `observer()` only if it reads store values, and add `tests/unit/components/<Name>.test.tsx`.
+- **Add app state:** add an `observable` field and an `action` setter to the store in `src/stores/`, register both in `makeObservable`, and cover it in `tests/unit/stores/`.
+- **Switch 2D/3D:** swap `<SceneView>` for `<MapView>` in `src/components/App/index.tsx`.
+- **Add a dependency:** `npm install <pkg>`, then update this file and `openspec/config.yaml` if it changes the stack.
+- **Tests:** unit tests live in `tests/unit/` (mock `src/config` and ArcGIS modules with `vi.mock`); e2e tests in `tests/e2e/` run against port 3100 with auth skipped. Coverage thresholds are in `vitest.config.ts`.
+- **Verify visually:** if a Chrome DevTools MCP server is available (see README), run the dev server with `VITE_SKIP_AUTH=true` (via `.env.development.local`), open `http://localhost:3000`, and check screenshots, console errors and network requests after UI changes.
+- **Skills note:** React migration skills (`react18-*`, `react-audit-grep-patterns`, `react19-source-patterns`, `react19-test-patterns`) were removed because this template is already on React 19; add them back from upstream if you need to upgrade an older React app.
+
+## Agent Skills
+
+Two skill directories ship with this template for use by Copilot and other agent tooling:
+
+- **`.agents/skills/`** — general best-practice skills: `conventional-branch`, `conventional-commit`, `dependabot`, `github-actions-hardening`, `premium-frontend-ui`, `react19-concurrent-patterns`, `secret-scanning`, `security-review`.
+- **`.github/skills/`** — project-process skills: `esri/calcite-design-patterns` (Calcite UI conventions) and the `openspec-*` skills that drive the OpenSpec propose/apply/archive/explore workflow used for this template's own change management (see `openspec/changes/adopt-agent-best-practice-skills/` for the change that introduced the `.agents/skills/` set and this section).
+
+Each skill's `SKILL.md` frontmatter documents when to use it — agents should consult the relevant skill rather than relying on memory (e.g., use `github-actions-hardening` before editing a workflow file, `conventional-commit`/`conventional-branch` when naming a commit or branch).
+
+## Enforcement Mechanisms
+
+This template layers two different kinds of enforcement, and they are complementary, not redundant:
+
+- **Git hooks (deterministic, blocking)** — Husky's `pre-commit` hook runs `lint-staged` (Oxfmt + Oxlint + related Vitest tests) on staged files, and `pre-push` runs the full unit and e2e suites. These block a commit/push outright on failure, regardless of who or what made the change (human or agent), but only catch what the configured tools check (formatting, lint rules, test failures) — they say nothing about security posture, commit message quality, or branch naming.
+- **Agent skills (proactive, non-blocking)** — Skills like `conventional-commit`/`conventional-branch` guide an agent to name things correctly *before* a hook would ever see them, and skills like `github-actions-hardening`/`secret-scanning`/`security-review` catch classes of issues (unpinned actions, over-scoped tokens, hardcoded secrets, injection flaws) that lint/test tooling doesn't check at all. They shape behavior during generation but do not block anything on their own — an agent (or human) can still commit code that ignores a skill's guidance.
+
+Use both: hooks as the safety net for what's mechanically checkable, skills as the guidance for what requires judgment or domain-specific review.
+
+## Documentation Maintenance
+
+**Every code change should include a documentation review before committing.** Run `/doc-update` (or reference `.github/prompts/doc-update.prompt.md`) to work through the checklist.
+
+### What to update and when
+
+| Change type | Documents to review |
+|---|---|
+| New component added | `.github/copilot-instructions.md` → Architecture section |
+| New MobX store or observable | `.github/copilot-instructions.md` → Architecture → State management |
+| New config field or env split | `.github/copilot-instructions.md` → Architecture → Configuration |
+| New npm dependency | `.github/copilot-instructions.md` → relevant section + `openspec/config.yaml` context |
+| New convention established | `.github/copilot-instructions.md` → Key Conventions |
+| Skill added/removed under `.agents/skills/` or `.github/skills/` | `.github/copilot-instructions.md` → Agent Skills + `README.md` → Agent Skills & Practices |
+| New user-facing feature | `README.md` → Features section |
+| Architecture change | `.github/copilot-instructions.md` → Architecture + `openspec/config.yaml` |
+| OpenSpec change implemented | Mark tasks complete, update `openspec/changes/<name>/tasks.md` |
+
+### What does NOT need a doc update
+- Bug fixes that don't change behavior or API surface
+- Style/formatting changes
+- Test-only changes
+- Refactors that preserve the existing documented pattern
+
+### Commit message
+Use conventional commits: `type(scope): description`. Common types for this project:
+- `feat` — new feature or capability
+- `fix` — bug fix
+- `docs` — documentation only
+- `refactor` — code change, no behavior change
+- `test` — test additions or changes
+- `chore` — tooling, dependencies, config
