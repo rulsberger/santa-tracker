@@ -1,0 +1,119 @@
+import { useEffect, useRef } from 'react';
+import { reaction } from 'mobx';
+import Map from '@arcgis/core/Map';
+import Basemap from '@arcgis/core/Basemap';
+import WebTileLayer from '@arcgis/core/layers/WebTileLayer';
+import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
+import Graphic from '@arcgis/core/Graphic';
+import Polyline from '@arcgis/core/geometry/Polyline';
+import Point from '@arcgis/core/geometry/Point';
+import tracker from '../../stores/tracker';
+import type { Route } from '../../eta/route';
+import type { Stop } from '../../demo/demo';
+
+import '@arcgis/map-components/components/arcgis-map';
+import '@arcgis/map-components/components/arcgis-zoom';
+
+const EVERGREEN = '#14452f';
+const BERRY = '#c92a35';
+const GOLD = '#d99b26';
+
+const toPolyline = (coords: { lon: number; lat: number }[]) =>
+  new Polyline({ paths: [coords.map((c) => [c.lon, c.lat])], spatialReference: { wkid: 4326 } });
+
+const toPoint = (c: { lon: number; lat: number }) => new Point({ longitude: c.lon, latitude: c.lat });
+
+export interface TrackerMapProps {
+  route: Route;
+  stops: Stop[];
+}
+
+/** 2D map showing the route (traveled and upcoming), the stops and the sleigh marker. */
+export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
+  const ref = useRef<HTMLArcgisMapElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    // OpenStreetMap tiles need no ArcGIS credentials, so anonymous viewers never touch a metered service.
+    const basemap = new Basemap({
+      baseLayers: [
+        new WebTileLayer({
+          urlTemplate: 'https://tile.openstreetmap.org/{level}/{col}/{row}.png',
+          copyright: '© OpenStreetMap contributors'
+        })
+      ]
+    });
+    const upcoming = new Graphic({
+      geometry: toPolyline(route.slice(0, route.length)),
+      symbol: { type: 'simple-line', color: GOLD, width: 4, style: 'dash' }
+    });
+    const traveled = new Graphic({
+      geometry: toPolyline(route.slice(0, 0)),
+      symbol: { type: 'simple-line', color: EVERGREEN, width: 5 }
+    });
+    const sleigh = new Graphic({
+      symbol: {
+        type: 'simple-marker',
+        style: 'circle',
+        size: 18,
+        color: BERRY,
+        outline: { color: '#ffffff', width: 3 }
+      }
+    });
+    const stopGraphics = stops.map(
+      (s) =>
+        new Graphic({
+          geometry: toPoint(route.lonLatAt(s.m)),
+          attributes: { id: s.id, label: s.label },
+          symbol: {
+            type: 'simple-marker',
+            style: 'circle',
+            size: 10,
+            color: '#ffffff',
+            outline: { color: EVERGREEN, width: 2 }
+          }
+        })
+    );
+    const layer = new GraphicsLayer({ graphics: [upcoming, traveled, ...stopGraphics, sleigh] });
+    el.map = new Map({ basemap, layers: [layer] });
+
+    const dispose = reaction(
+      () => tracker.snapshot,
+      (snap) => {
+        if (!snap) return;
+        traveled.geometry = toPolyline(route.slice(0, snap.mHigh));
+        upcoming.geometry = toPolyline(route.slice(snap.mHigh, route.length));
+        sleigh.geometry = snap.snapped ? toPoint(snap.snapped) : undefined;
+      },
+      { fireImmediately: true }
+    );
+
+    const full = toPolyline(route.slice(0, route.length)).extent;
+    el.addEventListener('arcgisViewReadyChange', () => {
+      // Keep the route clear of the info sheet (bottom on phones, right card on wider screens).
+      const phone = window.matchMedia('(max-width: 600px)').matches;
+      el.view.padding = {
+        top: 0,
+        left: 0,
+        right: phone ? 0 : 392,
+        bottom: phone ? Math.round(el.clientHeight * 0.42) : 0
+      };
+      el.view.goTo(full.clone().expand(1.2), { animate: false }).catch(() => {
+        /* interrupted by user navigation; nothing to do */
+      });
+    });
+
+    return () => {
+      dispose();
+      layer.destroy();
+    };
+  }, [route, stops]);
+
+  return (
+    <arcgis-map ref={ref}>
+      <arcgis-zoom slot='top-left'></arcgis-zoom>
+    </arcgis-map>
+  );
+};
