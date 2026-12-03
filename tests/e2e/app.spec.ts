@@ -16,9 +16,9 @@ test.describe('App', () => {
     await expect(page.locator('[data-testid=app-header]')).toBeVisible({ timeout: 30000 });
   });
 
-  test('renders the tool panel', async ({ page }) => {
+  test('renders the info sheet', async ({ page }) => {
     await page.goto('/');
     await page.locator('calcite-shell').waitFor({ timeout: 60000 });
-    await expect(page.locator('calcite-shell-panel')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('[data-testid=info-sheet]')).toBeVisible({ timeout: 30000 });
   });
 });

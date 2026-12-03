@@ -14,10 +14,11 @@
  */
 import { ErrorAlert } from '../ErrorAlert';
 import { Identity } from '../Identity';
-import { ToolPanel } from '../ToolPanel';
 import { SceneView } from '../SceneView';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
+import { InfoSheet } from '../InfoSheet';
+import { Stage } from '../Stage';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
@@ -27,8 +28,12 @@ export default function App() {
     <>
       <calcite-shell>
         <AppHeader></AppHeader>
-        <ToolPanel slot='panel-end'></ToolPanel>
-        <SceneView></SceneView>
+        <Stage>
+          <SceneView></SceneView>
+          <InfoSheet heading='Where is Santa?'>
+            <p>The sleigh hasn&apos;t started yet. Check back when the parade begins.</p>
+          </InfoSheet>
+        </Stage>
         <AppFooter></AppFooter>
         <Identity></Identity>
         <ErrorAlert></ErrorAlert>

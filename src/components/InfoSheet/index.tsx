@@ -1,0 +1,44 @@
+import React, { useId, useState } from 'react';
+import styles from './InfoSheet.module.css';
+
+export type SheetSnap = 'peek' | 'half' | 'full';
+
+const NEXT: Record<SheetSnap, SheetSnap> = { peek: 'half', half: 'full', full: 'peek' };
+
+export interface InfoSheetProps {
+  /** Heading shown at the top of the sheet; also names the region for screen readers. */
+  heading: string;
+  initialSnap?: SheetSnap;
+  children?: React.ReactNode;
+}
+
+/**
+ * Overlay panel: a bottom sheet on phones (three snap heights) and a floating card
+ * on wider screens. Layout is pure CSS; the snap state only affects the phone layout.
+ */
+export const InfoSheet: React.FC<InfoSheetProps> = ({ heading, initialSnap = 'half', children }) => {
+  const [snap, setSnap] = useState<SheetSnap>(initialSnap);
+  const headingId = useId();
+  const contentId = useId();
+
+  return (
+    <section className={styles.sheet} data-snap={snap} aria-labelledby={headingId} data-testid='info-sheet'>
+      <button
+        type='button'
+        className={styles.handle}
+        aria-expanded={snap !== 'peek'}
+        aria-controls={contentId}
+        aria-label={snap === 'full' ? 'Collapse panel' : 'Expand panel'}
+        onClick={() => setSnap(NEXT[snap])}
+      >
+        <span className={styles.grip} aria-hidden='true' />
+      </button>
+      <h2 id={headingId} className={styles.heading}>
+        {heading}
+      </h2>
+      <div id={contentId} className={styles.content}>
+        {children}
+      </div>
+    </section>
+  );
+};
