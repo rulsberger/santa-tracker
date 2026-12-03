@@ -1,0 +1,19 @@
+.viewAll {
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid #2d6a4f;
+  border-radius: 20px;
+  background: #fff;
+  color: #14452f;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  cursor: pointer;
+}
+
+.viewAll:focus-visible {
+  outline: 3px solid #d99b26;
+  outline-offset: 2px;
+}
