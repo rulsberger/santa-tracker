@@ -5,7 +5,14 @@ dist
 .env.*.local
 /public/assets/calcite-components/*
 
+# Route digitizer (Python)
+.venv/
+__pycache__/
+.pytest_cache/
+tools/route-digitizer/cache/
+
 # Test artifacts
 coverage/
 playwright-report/
 test-results/
+tools/route-digitizer/output/*.png

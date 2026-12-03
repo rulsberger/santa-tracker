@@ -1,0 +1,108 @@
+{
+  "night": "wednesday",
+  "georef_control_point_rms_m": 2.77,
+  "georef_refinement": {
+    "median_before_m": 8.28,
+    "median_after_m": 4.3
+  },
+  "route_length_m": 38946,
+  "unique_street_length_m": 20327,
+  "duplicated_arcs": 159,
+  "arrowhead_votes_used": 189,
+  "directed_chains": 94,
+  "total_chains": 206,
+  "unmatched_skeleton_px": 2918,
+  "skeleton_px": 30033,
+  "bridged_gaps": [
+    {
+      "length_m": 11.96564837530607,
+      "streets": [
+        "Del Monte Avenue"
+      ]
+    },
+    {
+      "length_m": 24.911555266270074,
+      "streets": [
+        "Contra Costa Avenue",
+        "Regents Boulevard"
+      ]
+    },
+    {
+      "length_m": 36.73228816608256,
+      "streets": [
+        "Eldorado Avenue"
+      ]
+    },
+    {
+      "length_m": 35.51249831693936,
+      "streets": [
+        "Eldorado Avenue"
+      ]
+    },
+    {
+      "length_m": 36.18854925607072,
+      "streets": [
+        "Regents Boulevard"
+      ]
+    }
+  ],
+  "unbalanced_nodes": 0,
+  "streets": [
+    "11th Tee Drive",
+    "64th Avenue West",
+    "Alameda Avenue",
+    "Alta Vista Place",
+    "Altadena Avenue / Altadena Court",
+    "Altadena Court",
+    "Altadena Drive",
+    "Amherst Street",
+    "Arondale Avenue",
+    "Arondale Drive",
+    "Bel Aire Court",
+    "Berkeley Avenue",
+    "Bowes Drive",
+    "Brentwood Place",
+    "Buena Vista Avenue",
+    "Columbia Avenue",
+    "Contra Costa Avenue",
+    "Contra Costa Avenue / Elm Tree Lane",
+    "Cornell Street",
+    "Daniels Drive",
+    "Dartmouth Street",
+    "Del Monte Avenue",
+    "Delta Court",
+    "Eldorado Avenue",
+    "Electron Way",
+    "Fairway Drive",
+    "Farallone Avenue",
+    "Fir Park Lane",
+    "Forrest Park Drive",
+    "Garden Circle",
+    "Golden Gate Avenue",
+    "Greenway Avenue",
+    "Harvard Avenue",
+    "Haven Court",
+    "Itaska Lane",
+    "Maywood Street",
+    "Monterey Lane",
+    "Pasadena Avenue",
+    "Princeton Street",
+    "Ramsdell Street",
+    "Regents Boulevard",
+    "Rose Street",
+    "San Juan Avenue",
+    "South 19th Street",
+    "South Bennett Street",
+    "South Orchard Street",
+    "South Pearl Street",
+    "South Visscher Street",
+    "South Woodlawn Street",
+    "Spring Street",
+    "Stanford Street",
+    "Summit Avenue",
+    "Vassar Street",
+    "West Summit Avenue",
+    "Yale Street"
+  ],
+  "vertices": 3324
+}

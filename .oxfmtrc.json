@@ -11,5 +11,5 @@
   "trailingComma": "none",
   "useTabs": false,
   "sortPackageJson": false,
-  "ignorePatterns": [".agents"]
+  "ignorePatterns": [".agents", "src/data/routes"]
 }

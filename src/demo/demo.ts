@@ -64,7 +64,7 @@ export const southStops: Stop[] = [
 export interface Night {
   id: 'north' | 'south';
   label: string;
-  /** Display date for the night (placeholder until 2026 dates are confirmed). */
+  /** Display date for the night. */
   date: string;
   route: Route;
   stops: Stop[];
@@ -79,7 +79,7 @@ export const demoNights: Night[] = [
   {
     id: 'north',
     label: 'North End',
-    date: 'Wed, Dec 9',
+    date: 'Wed, Dec 16',
     route: demoRoute,
     stops: demoStops,
     createSource: () =>
@@ -99,7 +99,7 @@ export const demoNights: Night[] = [
   {
     id: 'south',
     label: 'South End',
-    date: 'Thu, Dec 10',
+    date: 'Thu, Dec 17',
     route: southRoute,
     stops: southStops,
     createSource: () =>
