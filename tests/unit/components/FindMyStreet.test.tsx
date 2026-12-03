@@ -18,14 +18,14 @@ describe('describeStop', () => {
   const [alder, , cedar] = demoStops;
 
   it('gives a range and stops-away count when live', () => {
-    const text = describeStop(cedar, demoStops, snap({ mHigh: 300 }));
+    const text = describeStop(cedar, demoStops, snap({ mHigh: alder.m + 50 }));
     expect(text).toMatch(/about \d+\u2013\d+ min/);
     expect(text).toContain('2 stops away');
   });
 
   it('handles passed, at-stop, signal lost and not started', () => {
-    expect(describeStop(alder, demoStops, snap({ mHigh: 600 }))).toContain('already passed');
-    expect(describeStop(alder, demoStops, snap({ mHigh: 200 }))).toContain('right now');
+    expect(describeStop(alder, demoStops, snap({ mHigh: alder.m + 300 }))).toContain('already passed');
+    expect(describeStop(alder, demoStops, snap({ mHigh: alder.m - 50 }))).toContain('right now');
     expect(describeStop(cedar, demoStops, snap({ state: 'signal-lost' }))).toContain('lost');
     expect(describeStop(cedar, demoStops, snap({ state: 'not-started' }))).toContain('stop 3 of 5');
   });

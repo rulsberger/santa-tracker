@@ -36,4 +36,4 @@
 ## 7. Docs
 
 - [x] 7.1 Update `README.md` and `.github/copilot-instructions.md` with the pipeline, its command and the data layout
-- [ ] 7.2 Follow-up (separate change): run Thursday South and replace the demo routes in `src/demo/demo.ts`
+- [x] 7.2 Follow-up (separate change): run Thursday South and replace the demo routes in `src/demo/demo.ts`

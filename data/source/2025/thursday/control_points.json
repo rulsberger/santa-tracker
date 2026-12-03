@@ -1,0 +1,22 @@
+{
+  "source_url": "https://www.cityoffircrest.net/wp-content/uploads/2025/12/Fircrest-Santa-Map-2025_Thursday.jpg",
+  "max_rms_m": 20,
+  "include_red": true,
+  "points": [
+    { "name": "Mildred St / S 19th St", "px": [286, 281], "lonlat": [-122.526344, 47.24273] },
+    { "name": "S Orchard St / Emerson St", "px": [2252, 3253], "lonlat": [-122.505152, 47.22107] },
+    { "name": "Alameda Ave / Emerson St", "px": [1265, 3262], "lonlat": [-122.515815, 47.221008] },
+    { "name": "S Orchard St / Regents Center", "px": [2297, 1403], "lonlat": [-122.505093, 47.234411] }
+  ],
+  "ignore_boxes": [
+    [320, 1040, 1060, 1730],
+    [1800, 1270, 2090, 1400],
+    [1590, 1320, 1860, 1545],
+    [1570, 1490, 1870, 1560],
+    [1190, 1150, 1235, 1440],
+    [2230, 2470, 2300, 2790],
+    [230, 3010, 275, 3610],
+    [1040, 235, 1395, 275],
+    [655, 3280, 825, 3345]
+  ]
+}

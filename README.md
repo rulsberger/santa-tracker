@@ -24,7 +24,7 @@ py -3.12 -m venv .venv && .venv\Scripts\pip install -r requirements.txt   # once
 .venv\Scripts\python -m pytest tests                                      # pipeline tests
 ```
 
-Inputs live in `data/source/<year>/<night>/` (`map.jpg`, `control_points.json`, optional `overrides.json` with `exclude_streets`, `start_px`, `end_px`). Each run writes a review overlay (`output/<night>_review.png`) and report (`output/<night>_report.json`: length, streets, unmatched pixels, bridged gaps); check the overlay against the source map. Street geometry is © OpenStreetMap contributors (ODbL). Limitation: the maps show which streets are driven and their one-way arrows, not the exact chronological order, so the order is a plausible traversal.
+Inputs live in `data/source/<year>/<night>/` (`map.jpg`, `control_points.json`, optional `overrides.json` with `exclude_streets`, `start_px`, `end_px`; `include_red: true` in `control_points.json` also traces the red secondary legs). Set `OVERPASS_URL` to use another Overpass mirror when fetching OSM data. Each run writes a review overlay (`output/<night>_review.png`) and report (`output/<night>_report.json`: length, streets, unmatched pixels, bridged gaps); check the overlay against the source map. Street geometry is © OpenStreetMap contributors (ODbL). Limitation: the maps show which streets are driven and their one-way arrows, not the exact chronological order, so the order is a plausible traversal.
 
 ## Agent Skills & Practices
 
