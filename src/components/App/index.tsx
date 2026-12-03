@@ -29,9 +29,17 @@ import { NightSwitcher } from '../NightSwitcher';
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
 
+const ALL = 'all';
+
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
+  const [showAll, setShowAll] = useState(true);
   const night = demoNights.find((n) => n.id === nightId) ?? demoNights[0];
+  const options = useMemo(() => [{ id: ALL, label: 'Fircrest' }, ...demoNights], []);
+  const choose = (id: string) => {
+    setShowAll(id === ALL);
+    if (id !== ALL) setNightId(id);
+  };
 
   const others = useMemo(
     () =>
@@ -59,9 +67,10 @@ const App = observer(() => {
             stops={night.stops}
             annotation={`${night.label} · ${night.date}`}
             others={others}
+            showAll={showAll}
           ></TrackerMap>
           <InfoSheet heading='Where is Santa?'>
-            <NightSwitcher nights={demoNights} value={night.id} onChange={setNightId}></NightSwitcher>
+            <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
             <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
             <FindMyStreet stops={night.stops}></FindMyStreet>
           </InfoSheet>
