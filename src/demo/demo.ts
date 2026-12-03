@@ -44,7 +44,7 @@ export const southRoute: Route = routeFromXY(
     { x: 400, y: 900 },
     { x: 0, y: 900 }
   ],
-  { lon: FIRCREST.lon + 0.004, lat: FIRCREST.lat - 0.014 }
+  { lon: FIRCREST.lon + 0.002, lat: FIRCREST.lat - 0.0105 }
 );
 
 export const southStops: Stop[] = [
@@ -58,6 +58,8 @@ export const southStops: Stop[] = [
 export interface Night {
   id: 'north' | 'south';
   label: string;
+  /** Display date for the night (placeholder until 2026 dates are confirmed). */
+  date: string;
   route: Route;
   stops: Stop[];
   createSource: () => MockSource;
@@ -71,6 +73,7 @@ export const demoNights: Night[] = [
   {
     id: 'north',
     label: 'North End',
+    date: 'Wed, Dec 9',
     route: demoRoute,
     stops: demoStops,
     createSource: () =>
@@ -90,6 +93,7 @@ export const demoNights: Night[] = [
   {
     id: 'south',
     label: 'South End',
+    date: 'Thu, Dec 10',
     route: southRoute,
     stops: southStops,
     createSource: () =>

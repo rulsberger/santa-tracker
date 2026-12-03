@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { ErrorAlert } from '../ErrorAlert';
 import { TrackerMap } from '../TrackerMap';
@@ -33,6 +33,14 @@ const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
   const night = demoNights.find((n) => n.id === nightId) ?? demoNights[0];
 
+  const others = useMemo(
+    () =>
+      demoNights
+        .filter((n) => n.id !== night.id)
+        .map((n) => ({ id: n.id, annotation: `${n.label} · ${n.date}`, route: n.route })),
+    [night]
+  );
+
   useEffect(() => {
     const source = night.createSource();
     tracker.start(night.route, source, () => source.virtualNow());
@@ -46,7 +54,12 @@ const App = observer(() => {
       <calcite-shell>
         <AppHeader statusLabel={state ? STATE_LABEL[state] : undefined}></AppHeader>
         <Stage>
-          <TrackerMap route={night.route} stops={night.stops}></TrackerMap>
+          <TrackerMap
+            route={night.route}
+            stops={night.stops}
+            annotation={`${night.label} · ${night.date}`}
+            others={others}
+          ></TrackerMap>
           <InfoSheet heading='Where is Santa?'>
             <NightSwitcher nights={demoNights} value={night.id} onChange={setNightId}></NightSwitcher>
             <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
