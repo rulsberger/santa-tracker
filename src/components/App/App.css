@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
- html, body, #root, calcite-shell {
+html,
+body,
+#root,
+calcite-shell {
   height: 100%;
   width: 100%;
   margin: 0;

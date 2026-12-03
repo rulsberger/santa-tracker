@@ -1,0 +1,58 @@
+import { useEffect, useRef } from 'react';
+import Map from '@arcgis/core/Map';
+import Ground from '@arcgis/core/Ground';
+import tracker from '../../stores/tracker';
+import { buildContent, fitExtent, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
+import type { TrackerMapProps } from '../TrackerMap';
+
+import '@arcgis/map-components/components/arcgis-scene';
+import '@arcgis/map-components/components/arcgis-zoom';
+
+const TILT_DEGREES = 50;
+
+/** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
+const TrackerScene = ({ route, stops, annotation, others = [], showAll }: TrackerMapProps) => {
+  const ref = useRef<HTMLArcgisSceneElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const content = buildContent({ route, stops, annotation, others, mode: '3d' });
+    // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D building services.
+    const scene = new Map({ basemap: osmBasemap(), ground: new Ground({ layers: [] }), layers: [content.layer] });
+    el.map = scene;
+    const unbind = content.bind();
+
+    const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
+      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y);
+      if (id) tracker.selectStop(id);
+    };
+    el.addEventListener('arcgisViewClick', onClick as EventListener);
+
+    const onReady = () => {
+      el.view.padding = sheetPadding(el.clientHeight);
+      el.view.environment.lighting.directShadowsEnabled = false;
+      el.view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { animate: false }).catch(() => {
+        /* interrupted by user navigation; nothing to do */
+      });
+    };
+    el.addEventListener('arcgisViewReadyChange', onReady);
+    if (el.view?.ready) onReady();
+
+    return () => {
+      unbind();
+      el.removeEventListener('arcgisViewClick', onClick as EventListener);
+      el.removeEventListener('arcgisViewReadyChange', onReady);
+      scene.destroy();
+    };
+  }, [route, stops, annotation, others, showAll]);
+
+  return (
+    <arcgis-scene ref={ref}>
+      <arcgis-zoom slot='top-left'></arcgis-zoom>
+    </arcgis-scene>
+  );
+};
+
+export default TrackerScene;
