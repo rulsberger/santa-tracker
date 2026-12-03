@@ -7,6 +7,8 @@ import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
 import Polyline from '@arcgis/core/geometry/Polyline';
 import Point from '@arcgis/core/geometry/Point';
+import Polygon from '@arcgis/core/geometry/Polygon';
+import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
@@ -26,10 +28,28 @@ const toPoint = (c: { lon: number; lat: number }) => new Point({ longitude: c.lo
 export interface TrackerMapProps {
   route: Route;
   stops: Stop[];
+  /** Annotation shown on the active route, e.g. "North End · Wed, Dec 9". */
+  annotation: string;
+  /** Other nights, drawn dimmed so both routes are visible by default. */
+  others?: { id: string; annotation: string; route: Route }[];
 }
 
+const routeLabel = (route: Route, text: string, active: boolean) =>
+  new Graphic({
+    geometry: toPoint(route.lonLatAt(route.length / 2)),
+    symbol: {
+      type: 'text',
+      text,
+      color: active ? EVERGREEN : '#5b6b63',
+      haloColor: '#ffffff',
+      haloSize: 2,
+      yoffset: 14,
+      font: { size: 12, weight: 'bold', family: 'sans-serif' }
+    }
+  });
+
 /** 2D map showing the route (traveled and upcoming), the stops and the sleigh marker. */
-export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
+export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
 
   useEffect(() => {
@@ -77,7 +97,35 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
           symbol: stopSymbol(false)
         })
     );
-    const layer = new GraphicsLayer({ graphics: [upcoming, traveled, ...stopGraphics, sleigh] });
+    const otherGraphics = others.flatMap((o) => [
+      new Graphic({
+        geometry: toPolyline(o.route.slice(0, o.route.length)),
+        symbol: { type: 'simple-line', color: '#8a9a92', width: 3, style: 'dash' }
+      }),
+      routeLabel(o.route, o.annotation, false)
+    ]);
+    const boundary = new Graphic({
+      geometry: new Polygon({
+        rings: FIRCREST_BOUNDARY.map((ring) => ring.map((c) => [c.lon, c.lat])),
+        spatialReference: { wkid: 4326 }
+      }),
+      symbol: {
+        type: 'simple-fill',
+        color: [20, 69, 47, 0.06],
+        outline: { color: EVERGREEN, width: 2, style: 'short-dash' }
+      }
+    });
+    const layer = new GraphicsLayer({
+      graphics: [
+        boundary,
+        ...otherGraphics,
+        upcoming,
+        traveled,
+        ...stopGraphics,
+        routeLabel(route, annotation, true),
+        sleigh
+      ]
+    });
     const map = new Map({ basemap, layers: [layer] });
     el.map = map;
 
@@ -116,7 +164,7 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);
 
-    const full = toPolyline(route.slice(0, route.length)).extent;
+    const full = boundary.geometry!.extent!;
     const onReady = () => {
       // Keep the route clear of the info sheet (bottom on phones, right card on wider screens).
       const phone = window.matchMedia('(max-width: 600px)').matches;
@@ -126,7 +174,7 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
         right: phone ? 0 : 392,
         bottom: phone ? Math.round(el.clientHeight * 0.42) : 0
       };
-      el.view.goTo(full.clone().expand(1.2), { animate: false }).catch(() => {
+      el.view.goTo(full.clone().expand(1.05), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
       });
     };
@@ -140,7 +188,7 @@ export const TrackerMap = ({ route, stops }: TrackerMapProps) => {
       el.removeEventListener('arcgisViewReadyChange', onReady);
       map.destroy();
     };
-  }, [route, stops]);
+  }, [route, stops, annotation, others]);
 
   return (
     <arcgis-map ref={ref}>

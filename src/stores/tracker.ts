@@ -34,6 +34,7 @@ export class TrackerStore {
 
   start(route: Route, source: PositionSource, now?: () => number) {
     this.stop();
+    this.selectStop(undefined);
     this.tracker = new RouteTracker(route);
     this.source = source;
     this.now = now ?? Date.now;
