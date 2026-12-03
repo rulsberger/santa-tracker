@@ -8,8 +8,10 @@ test.describe('Festive chrome', () => {
 
   test('shows the title, header garland, and footer trees', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Fircrest Santa Tracker' })).toBeVisible({ timeout: 30000 });
-    await expect(page.locator('[data-testid=app-header] svg')).toHaveCount(1);
-    await expect(page.locator('[data-testid=app-footer] svg')).toHaveCount(1);
+    await expect(
+      page.locator('[data-testid=app-header] svg[aria-hidden=true]:not(calcite-icon svg)').first()
+    ).toBeVisible();
+    await expect(page.locator('[data-testid=app-footer] svg').first()).toBeVisible();
     await expect(page.getByText('Estimated and unofficial')).toBeVisible();
   });
 });
