@@ -12,7 +12,6 @@ import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
-import styles from './TrackerMap.module.css';
 
 import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
@@ -33,6 +32,8 @@ export interface TrackerMapProps {
   annotation: string;
   /** Other nights, drawn dimmed so both routes are visible by default. */
   others?: { id: string; annotation: string; route: Route }[];
+  /** Fit the whole city instead of the active route. */
+  showAll: boolean;
 }
 
 const routeLabel = (route: Route, text: string, active: boolean) =>
@@ -50,10 +51,8 @@ const routeLabel = (route: Route, text: string, active: boolean) =>
   });
 
 /** 2D map showing the route (traveled and upcoming), the stops and the sleigh marker. */
-export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMapProps) => {
+export const TrackerMap = ({ route, stops, annotation, others = [], showAll }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
-  const previousRoute = useRef<Route>(undefined);
-  const fitCity = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     const el = ref.current;
@@ -167,10 +166,7 @@ export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMap
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);
 
-    // First load shows the whole city; switching nights zooms to that night's route.
-    const switched = previousRoute.current !== undefined && previousRoute.current !== route;
-    previousRoute.current = route;
-    const full = switched ? toPolyline(route.slice(0, route.length)).extent : boundary.geometry!.extent!;
+    const full = showAll ? boundary.geometry!.extent! : toPolyline(route.slice(0, route.length)).extent;
     const onReady = () => {
       // Keep the route clear of the info sheet (bottom on phones, right card on wider screens).
       const phone = window.matchMedia('(max-width: 600px)').matches;
@@ -187,29 +183,18 @@ export const TrackerMap = ({ route, stops, annotation, others = [] }: TrackerMap
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
 
-    const city = boundary.geometry!.extent!;
-    fitCity.current = () => {
-      el.view?.goTo(city.clone().expand(1.05)).catch(() => {
-        /* interrupted by user navigation; nothing to do */
-      });
-    };
-
     return () => {
-      fitCity.current = undefined;
       dispose();
       disposeSelection();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
       map.destroy();
     };
-  }, [route, stops, annotation, others]);
+  }, [route, stops, annotation, others, showAll]);
 
   return (
     <arcgis-map ref={ref}>
       <arcgis-zoom slot='top-left'></arcgis-zoom>
-      <button type='button' slot='top-left' className={styles.viewAll} onClick={() => fitCity.current?.()}>
-        Show both nights
-      </button>
     </arcgis-map>
   );
 };
