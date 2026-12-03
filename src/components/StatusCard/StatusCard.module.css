@@ -9,7 +9,14 @@
   line-height: 1.5;
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .progress {
+  flex: 1;
   height: 8px;
   border-radius: 4px;
   background: #dfe8e3;
@@ -23,6 +30,7 @@
 }
 
 .caption {
+  flex: none;
   margin: 0;
   font-size: 0.8125rem;
   color: #4a5d54;

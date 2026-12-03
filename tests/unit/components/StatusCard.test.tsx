@@ -49,7 +49,7 @@ describe('TrackerStore + StatusCard', () => {
       vi.advanceTimersByTime(5_000);
       expect(tracker.snapshot?.state).toBe('live');
       expect(tracker.snapshot!.mHigh).toBeGreaterThan(100);
-      expect(getByText(/% of the route completed/)).toBeTruthy();
+      expect(getByText(/% done/)).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }

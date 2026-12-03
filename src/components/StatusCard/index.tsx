@@ -46,17 +46,19 @@ export const StatusCard = observer(({ stops, routeLength }: { stops: Stop[]; rou
   return (
     <div className={styles.card}>
       <p className={styles.message}>{message(snap?.state, next, next ? next.m - (snap?.mHigh ?? 0) : 0)}</p>
-      <div
-        className={styles.progress}
-        role='progressbar'
-        aria-label='Route progress'
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-      >
-        <div className={styles.bar} style={{ width: `${percent}%` }} />
+      <div className={styles.row}>
+        <div
+          className={styles.progress}
+          role='progressbar'
+          aria-label='Route progress'
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div className={styles.bar} style={{ width: `${percent}%` }} />
+        </div>
+        <span className={styles.caption}>{percent}% done</span>
       </div>
-      <p className={styles.caption}>{percent}% of the route completed</p>
     </div>
   );
 });
