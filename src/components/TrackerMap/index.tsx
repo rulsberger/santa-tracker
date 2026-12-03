@@ -28,7 +28,7 @@ const toPoint = (c: { lon: number; lat: number }) => new Point({ longitude: c.lo
 export interface TrackerMapProps {
   route: Route;
   stops: Stop[];
-  /** Annotation shown on the active route, e.g. "North End · Wed, Dec 9". */
+  /** Annotation shown on the active route, e.g. "North End · Wed, Dec 16". */
   annotation: string;
   /** Other nights, drawn dimmed so both routes are visible by default. */
   others?: { id: string; annotation: string; route: Route }[];

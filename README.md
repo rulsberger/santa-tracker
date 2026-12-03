@@ -11,6 +11,20 @@ Application template using [ArcGIS Maps SDK for JavaScript](https://developers.a
 - Authentication
 - State management with [MobX](https://mobx.js.org/README.html)
 - Animations with [Motion](https://motion.dev/docs)
+- Real sleigh routes digitized from the city's published maps (see [Route digitizer](#route-digitizer))
+
+## Route digitizer
+
+`tools/route-digitizer/` is a Python pipeline that turns the Fircrest PD's raster route maps into street-accurate data. It georeferences the map from control points, extracts the black route lines, snaps them to OpenStreetMap street centerlines, orders them into one continuous start-to-end walk and writes `src/data/routes/<night>.geojson` and `<night>.ts` (generated, do not edit).
+
+```sh
+cd tools/route-digitizer
+py -3.12 -m venv .venv && .venv\Scripts\pip install -r requirements.txt   # once
+.venv\Scripts\python digitize.py --night wednesday                        # regenerate a night
+.venv\Scripts\python -m pytest tests                                      # pipeline tests
+```
+
+Inputs live in `data/source/<year>/<night>/` (`map.jpg`, `control_points.json`, optional `overrides.json` with `exclude_streets`, `start_px`, `end_px`). Each run writes a review overlay (`output/<night>_review.png`) and report (`output/<night>_report.json`: length, streets, unmatched pixels, bridged gaps); check the overlay against the source map. Street geometry is © OpenStreetMap contributors (ODbL). Limitation: the maps show which streets are driven and their one-way arrows, not the exact chronological order, so the order is a plausible traversal.
 
 ## Agent Skills & Practices
 

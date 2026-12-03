@@ -29,6 +29,8 @@ Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, n
 
 **Configuration** is centralized in `src/config.ts`: web map item ID, portal URL, OAuth app ID, app title/description.
 
+**Route data**: `tools/route-digitizer/` (Python, own `.venv`; see README → Route digitizer) digitizes the city's route map images in `data/source/<year>/<night>/` into `src/data/routes/<night>.{geojson,ts}`. Those files are generated — re-run `.venv\Scripts\python digitize.py --night <night>` instead of editing them. Tests: `pytest tools/route-digitizer/tests` and `tests/unit/data/routes.test.ts`.
+
 **URL hash sync**: `src/utils/URLHashParams.ts` persists map center + zoom in the URL hash (`#mapCenter=lon,lat,zoom`), read on view ready and updated on every stationary event.
 
 ## Key Conventions

@@ -39,7 +39,7 @@ From the city page and 2025 flyer/maps:
 
 Assumptions (tell me if wrong):
 
-1. **2026 dates are Wed Dec 9 (North) and Thu Dec 10 (South), 5:30 PM Pacific** — unconfirmed; event is about a week away, so the plan in §10 is deliberately short.
+1. **2026 dates are Wed Dec 16 (North) and Thu Dec 17 (South), 5:30 PM Pacific** — confirmed; event is about a week away, so the plan in §10 is deliberately short.
 2. ArcGIS Online org with one Creator-level owner; one temporary **Field-licensed named user** for the driver; a separate **ArcGIS Location Platform** account for the public basemap/geocoder key.
 3. Fircrest PD can supply the route as GIS lines (shapefile/GDB/PDF with geometry). If not, fallback is digitizing from the maps or recording a rehearsal drive (§4.3).
 4. Real-time (no delay) is acceptable: the route is already published and the event is escorted and public. Delay stays a config option.
