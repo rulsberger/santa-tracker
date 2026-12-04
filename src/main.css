@@ -94,7 +94,7 @@ arcgis-scene > [slot='top-left']:first-child {
 
 /* Zoom sits at the bottom left, clear of the trees that stand over the bottom of the map. */
 arcgis-zoom[slot='bottom-left'] {
-  margin-bottom: 60px;
+  margin-bottom: 84px;
 }
 
 @media (max-width: 600px) {
