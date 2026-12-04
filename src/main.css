@@ -92,6 +92,18 @@ arcgis-scene > [slot='top-left']:first-child {
   }
 }
 
+/* Zoom sits at the bottom left, clear of the trees that stand over the bottom of the map. */
+arcgis-zoom[slot='bottom-left'] {
+  margin-bottom: 112px;
+}
+
+@media (max-width: 600px) {
+  /* Also clears the collapsed info sheet. */
+  arcgis-zoom[slot='bottom-left'] {
+    margin-bottom: 148px;
+  }
+}
+
 /* Address search: wider, rounded and in the app's green and gold, to match the chips below it. */
 arcgis-search {
   width: min(360px, calc(100vw - 30px));
@@ -103,6 +115,7 @@ arcgis-search {
   --calcite-input-text-size: 16px;
   --calcite-font-size--1: 16px;
   border-radius: 22px;
+  overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   font-size: 16px;
 }

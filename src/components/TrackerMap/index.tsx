@@ -139,7 +139,7 @@ export const TrackerMap = ({
         ></arcgis-search>
       ) : null}
       {viewToggle}
-      <arcgis-zoom slot='top-left'></arcgis-zoom>
+      <arcgis-zoom slot='bottom-left'></arcgis-zoom>
     </arcgis-map>
   );
 };
