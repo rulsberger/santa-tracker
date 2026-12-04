@@ -5,7 +5,7 @@ interface ViewElement extends HTMLElement {
 }
 
 const READY_CLASS = 'view-ready';
-export const MAX_WAIT_MS = 2500;
+export const MAX_WAIT_MS = 1800;
 /** Matches the opacity transition in `main.css`. */
 export const FADE_MS = 800;
 /** Dispatched on `document` when a map or scene has faded in. */

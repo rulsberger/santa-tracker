@@ -19,7 +19,7 @@ import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
-import { Stage, StageLayer } from '../Stage';
+import { Stage, StageLayer, StageLoading } from '../Stage';
 import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
@@ -173,6 +173,7 @@ const App = observer(() => {
               {renderView(mode)}
             </StageLayer>
           ))}
+          {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
           <InfoSheet heading='Where is Santa?'>
             {live ? (
               <>
