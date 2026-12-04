@@ -87,11 +87,6 @@ const css = `
   .esri-popup__main-container .esri-features__content-container::before { animation: none; }
 }
 
-/* The footer trees cover the map's attribution bar, so the footer shows the data attribution instead. */
-.esri-view-attribution {
-  display: none;
-}
-
 /* The built-in "Zoom to" bar is not needed for a single address pin. */
 .esri-popup__main-container calcite-action-bar[slot='action-bar'] {
   display: none;

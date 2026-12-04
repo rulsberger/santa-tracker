@@ -18,7 +18,6 @@ import {
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
-import { watchAttribution } from './attribution';
 import { revealWhenReady } from './reveal';
 
 import '@arcgis/map-components/components/arcgis-map';
@@ -117,13 +116,10 @@ export const TrackerMap = ({
     }
 
     let popupWatch: __esri.WatchHandle | undefined;
-    let attributionWatch: __esri.WatchHandle | undefined;
     const onReady = () => {
       installPopupTheme(el);
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
-      attributionWatch?.remove();
-      attributionWatch = watchAttribution(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
@@ -136,7 +132,6 @@ export const TrackerMap = ({
     return () => {
       popupWatch?.remove();
       state.setAddressPopupOpen(false);
-      attributionWatch?.remove();
       stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
