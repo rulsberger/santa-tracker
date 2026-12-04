@@ -8,6 +8,7 @@ import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPad
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
+import { watchAttribution } from '../TrackerMap/attribution';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
 import type { TrackerMapProps } from '../TrackerMap';
@@ -85,10 +86,13 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     }
 
     let popupWatch: __esri.WatchHandle | undefined;
+    let attributionWatch: __esri.WatchHandle | undefined;
     const onReady = () => {
       installPopupTheme(el);
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
+      attributionWatch?.remove();
+      attributionWatch = watchAttribution(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.environment.lighting.directShadowsEnabled = false;
       el.view
@@ -104,6 +108,7 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     return () => {
       popupWatch?.remove();
       state.setAddressPopupOpen(false);
+      attributionWatch?.remove();
       stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);

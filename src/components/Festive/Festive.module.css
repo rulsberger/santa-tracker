@@ -114,6 +114,34 @@
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
 }
 
+/* Data attribution is long, so it is collapsed and opens as a panel over the trees. */
+.credits {
+  flex-basis: 100%;
+  position: relative;
+}
+
+.credits summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.credits p {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: -8px;
+  right: -8px;
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 40vh;
+  overflow-y: auto;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #1b2b24;
+  box-shadow: 0 4px 16px rgba(20, 69, 47, 0.35);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 @media (max-width: 600px) {
   .garlandWrap {
     height: 36px;

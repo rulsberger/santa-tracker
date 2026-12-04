@@ -26,7 +26,7 @@ Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, n
 
 **State management** uses MobX with two singleton store instances:
 
-- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveEnabled` from `?demo=live` via `isDemoLive`, `liveMode` toggled by `setLiveMode`, which is a no-op unless `liveEnabled`; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek height while it is open)
+- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveEnabled` from `?demo=live` via `isDemoLive`, `liveMode` toggled by `setLiveMode`, which is a no-op unless `liveEnabled`; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek-tab height while it is open; `mapAttribution` mirrors the visible view's data attribution (`TrackerMap/attribution.ts`) into the AppFooter's "Map data & sources" disclosure, because the SDK's own attribution bar is hidden behind the footer trees — "Powered by Esri" stays in the footer, per Esri's attribution rules)
 - `src/stores/tracker.ts` — `TrackerStore` connects a `PositionSource` (`src/source`) to the `RouteTracker` engine (`src/eta`) and exposes `snapshot`. Demo data lives in `src/demo`.
 
 **Configuration** is centralized in `src/config.ts`: web map item ID, web scene item ID (`web-scene-id`), portal URL, OAuth app ID, app title/description. `VITE_ARCGIS_API_KEY` (optional, set in a git-ignored `.env*.local`) is applied to `esriConfig.apiKey` in `src/main.tsx`; the private items only load with it (`hasApiKey()` in `TrackerMap/layers.ts`), otherwise OSM + flat ground.

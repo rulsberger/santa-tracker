@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import React from 'react';
+import state from '../../../src/stores/state';
 
 vi.mock('@esri/calcite-components/dist/components/calcite-icon', () => ({}));
 
@@ -29,5 +30,15 @@ describe('AppFooter', () => {
     expect(getByText(/Estimated and unofficial/)).toBeTruthy();
     expect(getByText(/Powered by Esri/)).toBeTruthy();
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows the map data attribution only when there is some', () => {
+    const { queryByText, getByText, rerender } = render(<AppFooter />);
+    expect(queryByText('Map data & sources')).toBeNull();
+    act(() => state.setMapAttribution('Map data © OpenStreetMap contributors | Map layer by Esri'));
+    rerender(<AppFooter />);
+    expect(getByText('Map data & sources')).toBeTruthy();
+    expect(getByText(/OpenStreetMap contributors/)).toBeTruthy();
+    act(() => state.setMapAttribution(''));
   });
 });

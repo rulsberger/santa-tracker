@@ -30,6 +30,8 @@ class State {
   liveMode: boolean = false;
   /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
   addressPopupOpen: boolean = false;
+  /** Data attribution of the visible map, shown in the footer; the map's own attribution bar is hidden. */
+  mapAttribution: string = '';
 
   constructor() {
     makeObservable(this, {
@@ -40,8 +42,14 @@ class State {
       liveMode: observable,
       setLiveMode: action,
       addressPopupOpen: observable,
-      setAddressPopupOpen: action
+      setAddressPopupOpen: action,
+      mapAttribution: observable,
+      setMapAttribution: action
     });
+  }
+
+  setMapAttribution(text: string) {
+    this.mapAttribution = text;
   }
 
   setAddressPopupOpen(open: boolean) {
