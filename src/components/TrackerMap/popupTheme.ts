@@ -13,7 +13,7 @@ const bulbSvg = (cx: number, color: string, lit: number) =>
 
 /** One string of lights as a repeating tile. Two offset sets (A and B) alternate to twinkle. */
 const lightsTile = (bulbs: [number, string, number][]) => {
-  const wire = `<path d="M0 3${Array.from({ length: TILE_W / 28 }, (_, i) => `Q${i * 28 + 14} 8 ${i * 28 + 28} 3`).join('')}" fill="none" stroke="${WIRE}" stroke-width="1.4"/>`;
+  const wire = `<path d="M0 3${Array.from({ length: TILE_W / 28 }, (_, i) => `Q${i * 28 + 14} 8 ${i * 28 + 28} 3`).join('')}" fill="none" stroke="${WIRE}" stroke-width="2.2"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE_W}" height="${TILE_H}" viewBox="0 0 ${TILE_W} ${TILE_H}">${wire}${bulbs.map(([x, c, lit]) => bulbSvg(x, c, lit)).join('')}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
@@ -57,15 +57,16 @@ const css = `
   box-shadow: 0 6px 22px rgba(20, 69, 47, 0.35);
 }
 
-/* The light string hangs from the header's gold rule over the top of the body. */
+/* The light string is the line between the header and the body, with bulbs hanging over the body. */
 .esri-popup__main-container .esri-features__content-container::before {
   content: '';
   display: block;
   height: ${TILE_H}px;
-  margin-bottom: 4px;
+  margin: -12px -12px 4px;
   pointer-events: none;
   background-image: ${FRAME_ONE};
   background-repeat: repeat-x;
+  background-position: 0 -2px;
   background-size: ${TILE_W}px ${TILE_H}px;
   animation: santa-popup-twinkle 1.6s steps(1, end) infinite;
 }
