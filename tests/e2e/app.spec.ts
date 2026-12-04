@@ -44,11 +44,17 @@ test.describe('App', () => {
     await page.goto('/');
     await page.locator('arcgis-map').waitFor({ timeout: 60000 });
     for (const mode of ['3D', '2D']) {
-      await page.getByRole('button', { name: mode, exact: true }).click();
+      // Each view carries its own toggle; click the one in the view being left.
+      const from = page.locator(mode === '3D' ? 'arcgis-map' : 'arcgis-scene');
+      await from.getByRole('button', { name: mode, exact: true }).click();
       await expect(page.locator(mode === '3D' ? 'arcgis-scene' : 'arcgis-map')).toBeVisible({ timeout: 30000 });
       await page.waitForTimeout(3000);
     }
-    await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // Both views stay mounted during the crossfade, each with its own toggle, so scope to the 2D map's.
+    await expect(page.locator('arcgis-map').getByRole('button', { name: '2D', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(errors).toEqual([]);
   });
 });
