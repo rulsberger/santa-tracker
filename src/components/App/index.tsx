@@ -116,6 +116,7 @@ const App = observer(() => {
                 others={others}
                 showAll={showAll}
                 schedule={live ? undefined : schedule}
+                lookup={allNights}
                 viewToggle={viewToggle}
               />
             </Suspense>
