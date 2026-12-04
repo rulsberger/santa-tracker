@@ -85,7 +85,9 @@ const App = observer(() => {
   );
 
   const live = state.liveMode;
-  const schedule = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route })), []);
+  // The schedule view honors the night switcher: all nights, or just the chosen one.
+  const allNights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route })), []);
+  const schedule = useMemo(() => allNights.filter((n) => showAll || n.id === night.id), [allNights, showAll, night]);
 
   useEffect(() => {
     if (!live) return;
@@ -95,6 +97,7 @@ const App = observer(() => {
   }, [night, live]);
 
   const trackerState = live ? tracker.snapshot?.state : undefined;
+  const viewToggle = canShow3d ? <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle> : null;
 
   return (
     <>
@@ -104,14 +107,16 @@ const App = observer(() => {
         </AppHeader>
         <Stage>
           {viewMode === '3d' ? (
-            <Suspense fallback={null}>
+            // The stage sizes its first child to fill it, so the fallback must render an element.
+            <Suspense fallback={<div aria-hidden='true'></div>}>
               <TrackerScene
                 route={night.route}
                 stops={night.stops}
                 annotation={` · `}
                 others={others}
-                showAll={showAll || !live}
+                showAll={showAll}
                 schedule={live ? undefined : schedule}
+                viewToggle={viewToggle}
               />
             </Suspense>
           ) : (
@@ -120,15 +125,16 @@ const App = observer(() => {
               stops={night.stops}
               annotation={` · `}
               others={others}
-              showAll={showAll || !live}
+              showAll={showAll}
               schedule={live ? undefined : schedule}
+              lookup={allNights}
+              viewToggle={viewToggle}
             ></TrackerMap>
           )}
-          {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
           <InfoSheet heading='Where is Santa?'>
+            <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
             {live ? (
               <>
-                <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
                 <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
                 <FindMyStreet stops={night.stops}></FindMyStreet>
               </>

@@ -28,12 +28,14 @@ test.describe('App', () => {
     await expect(page.locator('calcite-switch')).toHaveAttribute('disabled', '');
     await expect(page.getByText('Available on the night')).toBeVisible();
     await expect(page.getByText('When does Santa come?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'North End' })).toBeVisible();
+    await expect(page.getByText('Find my street')).toHaveCount(0);
 
     await page.goto('/?demo=live');
     await page.locator('calcite-switch').waitFor({ timeout: 60000 });
     await expect(page.locator('calcite-switch')).not.toHaveAttribute('disabled', '');
     await page.locator('calcite-switch').click();
-    await expect(page.getByRole('button', { name: 'North End' })).toBeVisible();
+    await expect(page.getByText('Find my street')).toBeVisible();
   });
 
   test('switches 2D to 3D and back without errors', async ({ page }) => {

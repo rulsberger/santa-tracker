@@ -17,17 +17,21 @@ npm run test:e2e      # end-to-end tests (Playwright)
 ## Architecture
 
 React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-shell>` with:
-- **AppHeader** (header slot) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio; header shows the status chip
-- **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: OSM base tiles, route, stops, sleigh marker), **TrackerScene** (lazy-loaded 3D `<arcgis-scene>`, flat ground, sleigh as a 3D cone; both views draw from the shared builders in `TrackerMap/layers.ts`; **ViewToggle** switches 2D/3D, default 2D) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens) with **StatusCard** inside
+
+- **AppHeader** (header slot, includes the **LiveToggle**) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio; header shows the status chip when live
+- **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: web map item basemap when `VITE_ARCGIS_API_KEY` is set, otherwise OSM tiles; route, stops, sleigh marker; in schedule mode an `<arcgis-search>` for address lookup), **TrackerScene** (lazy-loaded 3D `<arcgis-scene>`: web scene item basemap/terrain with a key, otherwise flat ground and OSM; sleigh as a 3D cone; both views draw from the shared builders in `TrackerMap/layers.ts`; **ViewToggle** switches 2D/3D, default 2D) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens). The NightSwitcher shows in both modes and filters the routes; live mode adds **StatusCard** and **FindMyStreet**, schedule mode adds **ScheduleSummary** (legend of nights and dates)
 - **ErrorAlert** as an overlaid status component
 
 Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, not React wrappers.
 
 **State management** uses MobX with two singleton store instances:
-- `src/stores/state.ts` — global app state (`viewLoaded`, `error`)
+
+- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveEnabled` from `?demo=live` via `isDemoLive`, `liveMode` toggled by `setLiveMode`, which is a no-op unless `liveEnabled`)
 - `src/stores/tracker.ts` — `TrackerStore` connects a `PositionSource` (`src/source`) to the `RouteTracker` engine (`src/eta`) and exposes `snapshot`. Demo data lives in `src/demo`.
 
-**Configuration** is centralized in `src/config.ts`: web map item ID, portal URL, OAuth app ID, app title/description.
+**Configuration** is centralized in `src/config.ts`: web map item ID, web scene item ID (`web-scene-id`), portal URL, OAuth app ID, app title/description. `VITE_ARCGIS_API_KEY` (optional, set in a git-ignored `.env*.local`) is applied to `esriConfig.apiKey` in `src/main.tsx`; the private items only load with it (`hasApiKey()` in `TrackerMap/layers.ts`), otherwise OSM + flat ground.
+
+**Schedule and address lookup** (live off, the launch mode): `src/data/schedule.ts` holds the nights (neighborhood, date, color), start time and thresholds in feet. `src/utils/addressLookup.ts` classifies a geocoded point against the nearest route (on route ≤150 ft, nearby ≤800 ft with a dashed connector, too far, or outside Fircrest). `TrackerMap/addressResult.ts` builds the `LocatorSearchSource` (anonymous World geocoder; `singleLineFieldName: 'SingleLine'` is required, the default "Single Line Input" returns a country-level match; no `searchExtent` filter, which returns nothing anonymously), the result marker/connector and the popup. Tests: `tests/unit/utils/addressLookup.test.ts`.
 
 **Route data**: `tools/route-digitizer/` (Python, own `.venv`; see README → Route digitizer) digitizes the city's route map images in `data/source/<year>/<night>/` into `src/data/routes/<night>.{geojson,ts}`. Those files are generated — re-run `.venv\Scripts\python digitize.py --night <night>` instead of editing them. Tests: `pytest tools/route-digitizer/tests` and `tests/unit/data/routes.test.ts`.
 
@@ -36,34 +40,44 @@ Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, n
 ## Key Conventions
 
 ### Web Component Imports
+
 Every Calcite and ArcGIS map component must be individually imported before use — there is no auto-registration:
+
 ```ts
-import "@esri/calcite-components/dist/components/calcite-shell";
-import "@arcgis/map-components/components/arcgis-scene";
+import '@esri/calcite-components/dist/components/calcite-shell';
+import '@arcgis/map-components/components/arcgis-scene';
 ```
+
 Calcite CSS is also imported explicitly: `@esri/calcite-components/main.css`.
 
 ### MobX Stores
+
 Stores are class instances exported as singletons. Every class member that changes state goes through `action`; every reactive member is `observable`. Components that consume store state must be wrapped with `observer()` from `mobx-react-lite`:
+
 ```ts
 export const ErrorAlert = observer(() => { ... });
 ```
+
 Non-observer components read store values only once (static) — this is intentional for components that don't need reactivity.
 
 ### Component Structure
+
 Each component lives in `src/components/<ComponentName>/index.tsx`. CSS Modules (`*.module.css`) are used for component-scoped styles; `src/main.css` holds global styles and Calcite CSS variable overrides.
 
 ### Dark Mode
+
 Dark/light mode toggles by adding `calcite-mode-dark` / `calcite-mode-light` to both `document.body` and every `.esri-ui` element. The ArcGIS Maps SDK theme is swapped by replacing `href` on the `<link id="arcgis-maps-sdk-theme">` element in `index.html`. The `js.arcgis.com/<major.minor>/` segment is derived at build time from the installed `@arcgis/map-components` version (`arcgis-theme-version.js`: `__ARCGIS_THEME_VERSION__` is injected into the code by `define` and into `index.html` by a Vite plugin), so SDK upgrades need no manual edit.
 
 ### TypeScript
+
 `noImplicitAny: true` — avoid `any` types. ArcGIS SDK types are accessed via the `__esri` global namespace (e.g., `__esri.Layer`). Calcite React types are provided via `src/dependencies.ts`:
+
 ```ts
 /// <reference types="@esri/calcite-components/dist/types/react" />
 ```
 
-
 ### Formatting (Oxfmt)
+
 Oxfmt (Prettier-compatible; config in `.oxfmtrc.json`): single quotes, JSX single quotes, 120-char print width, no trailing commas, 2-space indent. Run `npm run format -- <files>` on changed files (`npm run format` with no files rewrites the whole repo) and `npm run format:check` to check.
 
 ---
@@ -94,7 +108,7 @@ Each skill's `SKILL.md` frontmatter documents when to use it — agents should c
 This template layers two different kinds of enforcement, and they are complementary, not redundant:
 
 - **Git hooks (deterministic, blocking)** — Husky's `pre-commit` hook runs `lint-staged` (Oxfmt + Oxlint + related Vitest tests) on staged files, and `pre-push` runs the full unit and e2e suites. These block a commit/push outright on failure, regardless of who or what made the change (human or agent), but only catch what the configured tools check (formatting, lint rules, test failures) — they say nothing about security posture, commit message quality, or branch naming.
-- **Agent skills (proactive, non-blocking)** — Skills like `conventional-commit`/`conventional-branch` guide an agent to name things correctly *before* a hook would ever see them, and skills like `github-actions-hardening`/`secret-scanning`/`security-review` catch classes of issues (unpinned actions, over-scoped tokens, hardcoded secrets, injection flaws) that lint/test tooling doesn't check at all. They shape behavior during generation but do not block anything on their own — an agent (or human) can still commit code that ignores a skill's guidance.
+- **Agent skills (proactive, non-blocking)** — Skills like `conventional-commit`/`conventional-branch` guide an agent to name things correctly _before_ a hook would ever see them, and skills like `github-actions-hardening`/`secret-scanning`/`security-review` catch classes of issues (unpinned actions, over-scoped tokens, hardcoded secrets, injection flaws) that lint/test tooling doesn't check at all. They shape behavior during generation but do not block anything on their own — an agent (or human) can still commit code that ignores a skill's guidance.
 
 Use both: hooks as the safety net for what's mechanically checkable, skills as the guidance for what requires judgment or domain-specific review.
 
@@ -104,26 +118,29 @@ Use both: hooks as the safety net for what's mechanically checkable, skills as t
 
 ### What to update and when
 
-| Change type | Documents to review |
-|---|---|
-| New component added | `.github/copilot-instructions.md` → Architecture section |
-| New MobX store or observable | `.github/copilot-instructions.md` → Architecture → State management |
-| New config field or env split | `.github/copilot-instructions.md` → Architecture → Configuration |
-| New npm dependency | `.github/copilot-instructions.md` → relevant section + `openspec/config.yaml` context |
-| New convention established | `.github/copilot-instructions.md` → Key Conventions |
+| Change type                                                      | Documents to review                                                                       |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| New component added                                              | `.github/copilot-instructions.md` → Architecture section                                  |
+| New MobX store or observable                                     | `.github/copilot-instructions.md` → Architecture → State management                       |
+| New config field or env split                                    | `.github/copilot-instructions.md` → Architecture → Configuration                          |
+| New npm dependency                                               | `.github/copilot-instructions.md` → relevant section + `openspec/config.yaml` context     |
+| New convention established                                       | `.github/copilot-instructions.md` → Key Conventions                                       |
 | Skill added/removed under `.agents/skills/` or `.github/skills/` | `.github/copilot-instructions.md` → Agent Skills + `README.md` → Agent Skills & Practices |
-| New user-facing feature | `README.md` → Features section |
-| Architecture change | `.github/copilot-instructions.md` → Architecture + `openspec/config.yaml` |
-| OpenSpec change implemented | Mark tasks complete, update `openspec/changes/<name>/tasks.md` |
+| New user-facing feature                                          | `README.md` → Features section                                                            |
+| Architecture change                                              | `.github/copilot-instructions.md` → Architecture + `openspec/config.yaml`                 |
+| OpenSpec change implemented                                      | Mark tasks complete, update `openspec/changes/<name>/tasks.md`                            |
 
 ### What does NOT need a doc update
+
 - Bug fixes that don't change behavior or API surface
 - Style/formatting changes
 - Test-only changes
 - Refactors that preserve the existing documented pattern
 
 ### Commit message
+
 Use conventional commits: `type(scope): description`. Common types for this project:
+
 - `feat` — new feature or capability
 - `fix` — bug fix
 - `docs` — documentation only

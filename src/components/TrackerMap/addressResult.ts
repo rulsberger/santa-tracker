@@ -5,7 +5,7 @@ import Polyline from '@arcgis/core/geometry/Polyline';
 import LocatorSearchSource from '@arcgis/core/widgets/Search/LocatorSearchSource';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import { classifyAddress, describeAddress, type AddressResult, type NightRoute } from '../../utils/addressLookup';
-import { BERRY, boundaryGeometry, EVERGREEN, GOLD } from './layers';
+import { BERRY, EVERGREEN, GOLD } from './layers';
 
 /** Anonymous find and suggest are free on this endpoint, so viewers never hit a credential prompt. */
 const GEOCODER_URL = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer';
@@ -16,7 +16,13 @@ export const createSearchSource = () =>
     name: 'Fircrest addresses',
     placeholder: 'Find your address',
     countryCode: 'US',
-    filter: { geometry: boundaryGeometry().extent.clone().expand(1.3) },
+    // The service metadata advertises "Single Line Input", but the endpoint only honors "SingleLine" (the other
+    // returns a country-level "US" match).
+    singleLineFieldName: 'SingleLine',
+    // Bias unqualified street addresses to Fircrest; otherwise "115 Ramsdell St" resolves to a country-level match.
+    suffix: ', Fircrest, WA',
+    // No extent filter: the anonymous geocoder returns zero candidates when searchExtent is sent. Addresses outside
+    // Fircrest are handled by classifyAddress instead.
     maxResults: 5,
     maxSuggestions: 5
   });

@@ -33,7 +33,7 @@ scene build layers via `TrackerMap/layers.ts`.
   implementation; the spec is satisfied either way.
 - **Live state.** New `liveMode` observable plus `liveEnabled` (derived from `demo=live` via `URLHashParams`-style
   query parsing) in `src/stores/state.ts`, with an action setter. Live Off ⇒ `TrackerStore` position updates and the
-  sleigh layer are not rendered; both route layers render. Live On ⇒ existing single-night behavior and `NightSwitcher`.
+  sleigh layer are not rendered; both route layers render. Live On ⇒ existing single-night behavior. `NightSwitcher` shows in both modes and filters the routes (all nights or one); `FindMyStreet` and `StatusCard` are live-only.
 - **Toggle UI.** `calcite-switch` (or labelled button) in the header next to the status pill, `disabled` unless
   `liveEnabled`, with a `calcite-tooltip` hint.
 - **FindMyStreet.** Chip picker remains only in live mode for ETAs; address search is the primary flow in schedule

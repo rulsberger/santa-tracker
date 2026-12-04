@@ -2,7 +2,8 @@ import type { AppConfig } from './types/AppConfig';
 
 export const appConfig: AppConfig = {
   mapConfig: {
-    'web-map-id': 'ca786257874746d0b2ecfe1b1839d354',
+    'web-map-id': 'a9e13a58a0054c558c0bc3df57c94ff0',
+    'web-scene-id': '53cc59f4b3ee431c934ba683f1cfd906',
     'basemap': 'Streets',
     'center': { lon: -118.2437, lat: 34.0522 },
     'popupDisabled': false,

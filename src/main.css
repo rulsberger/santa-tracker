@@ -78,3 +78,16 @@ a:hover {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.8);
 }
+
+/* Keeps the search and zoom controls below the garland that hangs over the top of the map. */
+arcgis-map > [slot='top-left']:first-child,
+arcgis-scene > [slot='top-left']:first-child {
+  margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+  arcgis-map > [slot='top-left']:first-child,
+  arcgis-scene > [slot='top-left']:first-child {
+    margin-top: 16px;
+  }
+}

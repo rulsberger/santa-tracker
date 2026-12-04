@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Map from '@arcgis/core/Map';
+import WebMap from '@arcgis/core/WebMap';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
+import { getConfig } from '../../config';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
 import type { NightRoute } from '../../utils/addressLookup';
@@ -10,6 +12,7 @@ import {
   buildContent,
   buildScheduleContent,
   fitExtent,
+  hasApiKey,
   osmBasemap,
   pickStop,
   sheetPadding,
@@ -32,10 +35,23 @@ export interface TrackerMapProps {
   showAll: boolean;
   /** Schedule view: both nights in their own colors with address search, and no sleigh or ETAs. */
   schedule?: NightRoute[];
+  /** Routes an address is matched against. Defaults to `schedule`; pass all nights when the view is filtered. */
+  lookup?: NightRoute[];
+  /** Rendered in the map's top-left stack, between the search and the zoom buttons. */
+  viewToggle?: ReactNode;
 }
 
 /** 2D map showing the route (traveled and upcoming), the stops and the sleigh marker. */
-export const TrackerMap = ({ route, stops, annotation, others = [], showAll, schedule }: TrackerMapProps) => {
+export const TrackerMap = ({
+  route,
+  stops,
+  annotation,
+  others = [],
+  showAll,
+  schedule,
+  lookup,
+  viewToggle
+}: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
 
@@ -47,7 +63,23 @@ export const TrackerMap = ({ route, stops, annotation, others = [], showAll, sch
       ? buildScheduleContent(schedule, '2d')
       : buildContent({ route, stops, annotation, others, mode: '2d' });
     const resultLayer = new GraphicsLayer();
-    const map = new Map({ basemap: osmBasemap(), layers: [content.layer, resultLayer] });
+    let map: Map | WebMap;
+    if (hasApiKey()) {
+      // The item's basemap; its operational layers are dropped because the content is drawn here, and the content is
+      // attached even if the item only partly loads.
+      const webMap = new WebMap({ portalItem: { id: getConfig().mapConfig['web-map-id'] } });
+      const attach = () => {
+        webMap.layers.removeAll();
+        webMap.layers.addMany([content.layer, resultLayer]);
+      };
+      webMap.when(attach, (error: unknown) => {
+        console.error('Failed to fully load the web map', error);
+        attach();
+      });
+      map = webMap;
+    } else {
+      map = new Map({ basemap: osmBasemap(), layers: [content.layer, resultLayer] });
+    }
     el.map = map;
     const unbind = content.bind();
 
@@ -62,7 +94,7 @@ export const TrackerMap = ({ route, stops, annotation, others = [], showAll, sch
       const result = e.detail?.result;
       const geometry = result?.feature?.geometry;
       if (!schedule || !result || !(geometry instanceof Point)) return;
-      showAddressResult(el.view, resultLayer, schedule, geometry, result.name);
+      showAddressResult(el.view, resultLayer, lookup ?? schedule, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
     if (search && schedule) {
@@ -93,7 +125,7 @@ export const TrackerMap = ({ route, stops, annotation, others = [], showAll, sch
         if (el.map !== map) map.destroy();
       }, 1000);
     };
-  }, [route, stops, annotation, others, showAll, schedule]);
+  }, [route, stops, annotation, others, showAll, schedule, lookup]);
 
   return (
     <arcgis-map ref={ref}>
@@ -106,6 +138,7 @@ export const TrackerMap = ({ route, stops, annotation, others = [], showAll, sch
           resultGraphicDisabled
         ></arcgis-search>
       ) : null}
+      {viewToggle}
       <arcgis-zoom slot='top-left'></arcgis-zoom>
     </arcgis-map>
   );

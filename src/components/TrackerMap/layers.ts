@@ -1,4 +1,5 @@
 import Basemap from '@arcgis/core/Basemap';
+import esriConfig from '@arcgis/core/config';
 import WebTileLayer from '@arcgis/core/layers/WebTileLayer';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
@@ -57,6 +58,9 @@ export const osmBasemap = () =>
       })
     ]
   });
+
+/** The items are private, so they only load when an API key is configured; otherwise the OSM basemap is used. */
+export const hasApiKey = () => Boolean(esriConfig.apiKey);
 
 /** Compass bearing in degrees (0 = north, clockwise) from a to b. */
 export const bearing = (a: LonLat, b: LonLat) => {

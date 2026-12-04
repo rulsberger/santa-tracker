@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react';
 import Map from '@arcgis/core/Map';
+import WebScene from '@arcgis/core/WebScene';
 import Ground from '@arcgis/core/Ground';
 import tracker from '../../stores/tracker';
+import { getConfig } from '../../config';
 import {
   buildContent,
   buildScheduleContent,
   fitExtent,
+  hasApiKey,
   osmBasemap,
   pickStop,
   sheetPadding
@@ -18,7 +21,7 @@ import '@arcgis/map-components/components/arcgis-zoom';
 const TILT_DEGREES = 50;
 
 /** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
-const TrackerScene = ({ route, stops, annotation, others = [], showAll, schedule }: TrackerMapProps) => {
+const TrackerScene = ({ route, stops, annotation, others = [], showAll, schedule, viewToggle }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
 
   useEffect(() => {
@@ -28,8 +31,25 @@ const TrackerScene = ({ route, stops, annotation, others = [], showAll, schedule
     const content = schedule
       ? buildScheduleContent(schedule, '3d')
       : buildContent({ route, stops, annotation, others, mode: '3d' });
-    // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D building services.
-    const scene = new Map({ basemap: osmBasemap(), ground: new Ground({ layers: [] }), layers: [content.layer] });
+    let scene: Map | WebScene;
+    if (hasApiKey()) {
+      // The item's basemap and terrain; its operational layers are dropped because the content is drawn here.
+      const webScene = new WebScene({ portalItem: { id: getConfig().mapConfig['web-scene-id'] } });
+      // The item's own layers are dropped, and the content is attached even if the item only partly loads
+      // (for example when its Google mesh layer is rejected).
+      const attach = () => {
+        webScene.layers.removeAll();
+        webScene.layers.add(content.layer);
+      };
+      webScene.when(attach, (error: unknown) => {
+        console.error('Failed to fully load the web scene', error);
+        attach();
+      });
+      scene = webScene;
+    } else {
+      // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D services.
+      scene = new Map({ basemap: osmBasemap(), ground: new Ground({ layers: [] }), layers: [content.layer] });
+    }
     el.map = scene;
     const unbind = content.bind();
 
@@ -63,6 +83,7 @@ const TrackerScene = ({ route, stops, annotation, others = [], showAll, schedule
 
   return (
     <arcgis-scene ref={ref}>
+      {viewToggle}
       <arcgis-zoom slot='top-left'></arcgis-zoom>
     </arcgis-scene>
   );
