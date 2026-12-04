@@ -39,6 +39,9 @@ export const InfoSheet: React.FC<InfoSheetProps> = ({ heading, initialSnap = 'ha
         onClick={() => setSnap(NEXT[snap])}
       >
         <span className={styles.grip} aria-hidden='true' />
+        <span className={styles.tabLabel} aria-hidden='true'>
+          ▲ {heading}
+        </span>
       </button>
       <h2 id={headingId} className={styles.heading}>
         {heading}
