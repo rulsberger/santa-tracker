@@ -192,9 +192,16 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     byNight.set(id, [upcoming, traveled, ...stopsOfNight, label]);
   }
   const boundary = boundaryGraphic();
-  const sleigh = new Graphic({ symbol: sleighSymbol(mode) });
+  // Hidden until the tracker reports a position. It starts at the first route point because a graphic without a
+  // geometry makes the 3D view warn.
+  const first = nights[0]?.route.lonLatAt(0);
+  const sleigh = new Graphic({
+    geometry: first ? toPoint(first, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined) : undefined,
+    symbol: sleighSymbol(mode),
+    visible: false
+  });
   const layer = new GraphicsLayer({
-    graphics: [boundary, ...[...byNight.values()].flat()],
+    graphics: [boundary, ...[...byNight.values()].flat(), ...(live ? [sleigh] : [])],
     // Lift the 3D sleigh so the object sits on the ground instead of being half buried.
     elevationInfo: mode === '3d' ? { mode: 'relative-to-ground', offset: 0 } : undefined
   });
@@ -211,19 +218,12 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     if (!night || !snap) return;
     night.traveled.geometry = toPolyline(night.route.slice(0, snap.mHigh));
     night.upcoming.geometry = toPolyline(night.route.slice(snap.mHigh, night.route.length));
-    if (snap.snapped) {
-      sleigh.geometry = toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
-      if (!layer.graphics.includes(sleigh)) layer.add(sleigh);
-    } else removeSleigh();
+    sleigh.visible = Boolean(snap.snapped);
+    if (snap.snapped) sleigh.geometry = toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
     if (mode === '3d')
       sleigh.symbol = sleighSymbol(mode, routeHeading(night.route, snap.mHigh)) as unknown as typeof sleigh.symbol;
   };
-  /** A graphic without a geometry makes the 3D view warn, so the sleigh is only in the layer while it has a position. */
-  const removeSleigh = () => {
-    if (layer.graphics.includes(sleigh)) layer.remove(sleigh);
-    sleigh.geometry = undefined;
-  };
-  /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is cleared. */
+  /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is hidden. */
   const setActiveNight = (id: string) => {
     if (id === active) return;
     active = id;
@@ -232,7 +232,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       p.traveled.geometry = toPolyline(p.route.slice(0, 0));
       p.upcoming.geometry = toPolyline(p.route.slice(0, p.route.length));
     }
-    removeSleigh();
+    sleigh.visible = false;
     applySnapshot();
   };
 

@@ -125,7 +125,6 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       <arcgis-search
         ref={searchRef}
         slot='top-left'
-        hidden={live}
         includeDefaultSourcesDisabled
         popupDisabled
         resultGraphicDisabled

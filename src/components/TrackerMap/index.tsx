@@ -153,7 +153,6 @@ export const TrackerMap = ({
       <arcgis-search
         ref={searchRef}
         slot='top-left'
-        hidden={live}
         includeDefaultSourcesDisabled
         popupDisabled
         resultGraphicDisabled
