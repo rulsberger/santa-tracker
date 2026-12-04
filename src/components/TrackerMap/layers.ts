@@ -194,7 +194,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   const boundary = boundaryGraphic();
   const sleigh = new Graphic({ symbol: sleighSymbol(mode) });
   const layer = new GraphicsLayer({
-    graphics: [boundary, ...[...byNight.values()].flat(), ...(live ? [sleigh] : [])],
+    graphics: [boundary, ...[...byNight.values()].flat()],
     // Lift the 3D sleigh so the object sits on the ground instead of being half buried.
     elevationInfo: mode === '3d' ? { mode: 'relative-to-ground', offset: 0 } : undefined
   });
@@ -211,9 +211,17 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     if (!night || !snap) return;
     night.traveled.geometry = toPolyline(night.route.slice(0, snap.mHigh));
     night.upcoming.geometry = toPolyline(night.route.slice(snap.mHigh, night.route.length));
-    sleigh.geometry = snap.snapped ? toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined) : undefined;
+    if (snap.snapped) {
+      sleigh.geometry = toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
+      if (!layer.graphics.includes(sleigh)) layer.add(sleigh);
+    } else removeSleigh();
     if (mode === '3d')
       sleigh.symbol = sleighSymbol(mode, routeHeading(night.route, snap.mHigh)) as unknown as typeof sleigh.symbol;
+  };
+  /** A graphic without a geometry makes the 3D view warn, so the sleigh is only in the layer while it has a position. */
+  const removeSleigh = () => {
+    if (layer.graphics.includes(sleigh)) layer.remove(sleigh);
+    sleigh.geometry = undefined;
   };
   /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is cleared. */
   const setActiveNight = (id: string) => {
@@ -224,7 +232,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       p.traveled.geometry = toPolyline(p.route.slice(0, 0));
       p.upcoming.geometry = toPolyline(p.route.slice(0, p.route.length));
     }
-    sleigh.geometry = undefined;
+    removeSleigh();
     applySnapshot();
   };
 
@@ -248,6 +256,27 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   };
 
   return { layer, boundary, stopGraphics, bind, showNight, setActiveNight };
+};
+
+/**
+ * Both the schedule and live layers, built once with the map. `setLive` swaps which one shows, so toggling live mode
+ * never rebuilds the map or scene.
+ */
+export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => {
+  const schedule = buildNightsContent(nights, mode, false);
+  const live = buildNightsContent(nights, mode, true);
+  const both = [schedule, live];
+  return {
+    layers: [schedule.layer, live.layer],
+    stopGraphics: live.stopGraphics,
+    bind: live.bind,
+    showNight: (id?: string) => both.forEach((c) => c.showNight(id)),
+    setActiveNight: (id: string) => both.forEach((c) => c.setActiveNight(id)),
+    setLive: (isLive: boolean) => {
+      schedule.layer.visible = !isLive;
+      live.layer.visible = isLive;
+    }
+  };
 };
 
 const TAP_RADIUS_PX = 32;

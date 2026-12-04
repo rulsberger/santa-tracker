@@ -7,7 +7,7 @@ import tracker from '../../stores/tracker';
 import { getConfig } from '../../config';
 import type { Route } from '../../eta/route';
 import {
-  buildNightsContent,
+  buildNightsLayers,
   fitExtent,
   hasApiKey,
   osmBasemap,
@@ -50,20 +50,21 @@ export const TrackerMap = ({
 }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
-  const contentRef = useRef<ReturnType<typeof buildNightsContent> | null>(null);
+  const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
   // Latest framing inputs, read by the view-ready handler without rebuilding the map when they change.
-  const frame = useRef({ route, showAll, visibleNight, nightId });
+  const frame = useRef({ route, showAll, visibleNight, nightId, live });
   useEffect(() => {
-    frame.current = { route, showAll, visibleNight, nightId };
-  }, [route, showAll, visibleNight, nightId]);
+    frame.current = { route, showAll, visibleNight, nightId, live };
+  }, [route, showAll, visibleNight, nightId, live]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = buildNightsContent(nights, '2d', live);
+    const content = buildNightsLayers(nights, '2d');
     content.showNight(frame.current.visibleNight);
     content.setActiveNight(frame.current.nightId);
+    content.setLive(frame.current.live);
     contentRef.current = content;
     const resultLayer = new GraphicsLayer();
     let map: Map | WebMap;
@@ -73,20 +74,23 @@ export const TrackerMap = ({
       const webMap = new WebMap({ portalItem: { id: getConfig().mapConfig['web-map-id'] } });
       const attach = () => {
         webMap.layers.removeAll();
-        webMap.layers.addMany([content.layer, resultLayer]);
+        webMap.layers.addMany([...content.layers, resultLayer]);
       };
       webMap.when(attach, (error: unknown) => {
+        // A map replaced while still loading (React StrictMode in dev) aborts its load; nothing to attach to.
+        if (error instanceof Error && error.name === 'AbortError') return;
         console.error('Failed to fully load the web map', error);
         attach();
       });
       map = webMap;
     } else {
-      map = new Map({ basemap: osmBasemap(), layers: [content.layer, resultLayer] });
+      map = new Map({ basemap: osmBasemap(), layers: [...content.layers, resultLayer] });
     }
     el.map = map;
     const unbind = content.bind();
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
+      if (!frame.current.live) return;
       const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y);
       if (id) tracker.selectStop(id);
     };
@@ -96,11 +100,11 @@ export const TrackerMap = ({
     const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
       const result = e.detail?.result;
       const geometry = result?.feature?.geometry;
-      if (live || !result || !(geometry instanceof Point)) return;
+      if (!result || !(geometry instanceof Point)) return;
       showAddressResult(el.view, resultLayer, nights, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
-    if (search && !live) {
+    if (search) {
       search.sources.removeAll();
       search.sources.add(createSearchSource());
       search.addEventListener('arcgisSelectResult', onSelect as EventListener);
@@ -130,10 +134,11 @@ export const TrackerMap = ({
         if (el.map !== map) map.destroy();
       }, 1000);
     };
-  }, [nights, live]);
+  }, [nights]);
 
-  // Switching night only toggles visibility, re-points the tracker styling and re-frames the existing map.
+  // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing map.
   useEffect(() => {
+    contentRef.current?.setLive(live);
     contentRef.current?.showNight(visibleNight);
     contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
@@ -141,19 +146,18 @@ export const TrackerMap = ({
     view.goTo(fitExtent(route, showAll), { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
-  }, [visibleNight, nightId, showAll, route]);
+  }, [live, visibleNight, nightId, showAll, route]);
 
   return (
     <arcgis-map ref={ref}>
-      {live ? null : (
-        <arcgis-search
-          ref={searchRef}
-          slot='top-left'
-          includeDefaultSourcesDisabled
-          popupDisabled
-          resultGraphicDisabled
-        ></arcgis-search>
-      )}
+      <arcgis-search
+        ref={searchRef}
+        slot='top-left'
+        hidden={live}
+        includeDefaultSourcesDisabled
+        popupDisabled
+        resultGraphicDisabled
+      ></arcgis-search>
       {viewToggle}
       <arcgis-zoom slot='bottom-left'></arcgis-zoom>
     </arcgis-map>

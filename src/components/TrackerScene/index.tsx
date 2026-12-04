@@ -4,7 +4,7 @@ import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
-import { buildNightsContent, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
+import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from '../TrackerMap/addressResult';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
@@ -20,20 +20,21 @@ const TILT_DEGREES = 50;
 const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNight, viewToggle }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
-  const contentRef = useRef<ReturnType<typeof buildNightsContent> | null>(null);
+  const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
   // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
-  const frame = useRef({ route, showAll, visibleNight, nightId });
+  const frame = useRef({ route, showAll, visibleNight, nightId, live });
   useEffect(() => {
-    frame.current = { route, showAll, visibleNight, nightId };
-  }, [route, showAll, visibleNight, nightId]);
+    frame.current = { route, showAll, visibleNight, nightId, live };
+  }, [route, showAll, visibleNight, nightId, live]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = buildNightsContent(nights, '3d', live);
+    const content = buildNightsLayers(nights, '3d');
     content.showNight(frame.current.visibleNight);
     content.setActiveNight(frame.current.nightId);
+    content.setLive(frame.current.live);
     contentRef.current = content;
     const resultLayer = new GraphicsLayer({ elevationInfo: { mode: 'relative-to-ground' } });
     let scene: Map;
@@ -44,20 +45,21 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       scene = new Map({
         basemap: 'osm-3d',
         ground: 'world-elevation',
-        layers: [...(mesh ? [mesh] : []), content.layer, resultLayer]
+        layers: [...(mesh ? [mesh] : []), ...content.layers, resultLayer]
       });
     } else {
       // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D services.
       scene = new Map({
         basemap: osmBasemap(),
         ground: new Ground({ layers: [] }),
-        layers: [content.layer, resultLayer]
+        layers: [...content.layers, resultLayer]
       });
     }
     el.map = scene;
     const unbind = content.bind();
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
+      if (!frame.current.live) return;
       const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y);
       if (id) tracker.selectStop(id);
     };
@@ -67,11 +69,11 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
       const result = e.detail?.result;
       const geometry = result?.feature?.geometry;
-      if (live || !result || !(geometry instanceof Point)) return;
+      if (!result || !(geometry instanceof Point)) return;
       showAddressResult(el.view, resultLayer, nights, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
-    if (search && !live) {
+    if (search) {
       search.sources.removeAll();
       search.sources.add(createSearchSource());
       search.addEventListener('arcgisSelectResult', onSelect as EventListener);
@@ -104,10 +106,11 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
         if (el.map !== scene) scene.destroy();
       }, 1000);
     };
-  }, [nights, live]);
+  }, [nights]);
 
-  // Switching night only toggles visibility, re-points the tracker styling and re-frames the existing scene.
+  // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing scene.
   useEffect(() => {
+    contentRef.current?.setLive(live);
     contentRef.current?.showNight(visibleNight);
     contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
@@ -115,19 +118,18 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
-  }, [visibleNight, nightId, showAll, route]);
+  }, [live, visibleNight, nightId, showAll, route]);
 
   return (
     <arcgis-scene ref={ref}>
-      {live ? null : (
-        <arcgis-search
-          ref={searchRef}
-          slot='top-left'
-          includeDefaultSourcesDisabled
-          popupDisabled
-          resultGraphicDisabled
-        ></arcgis-search>
-      )}
+      <arcgis-search
+        ref={searchRef}
+        slot='top-left'
+        hidden={live}
+        includeDefaultSourcesDisabled
+        popupDisabled
+        resultGraphicDisabled
+      ></arcgis-search>
       {viewToggle}
       <arcgis-zoom slot='bottom-left'></arcgis-zoom>
     </arcgis-scene>
