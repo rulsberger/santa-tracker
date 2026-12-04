@@ -16,6 +16,7 @@ import {
   sheetPadding
 } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from '../TrackerMap/addressResult';
+import { revealWhenReady } from '../TrackerMap/reveal';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
@@ -102,8 +103,10 @@ const TrackerScene = ({
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
+    const stopReveal = revealWhenReady(el);
 
     return () => {
+      stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);

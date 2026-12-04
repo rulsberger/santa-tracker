@@ -19,6 +19,7 @@ import {
   type OtherNight
 } from './layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from './addressResult';
+import { revealWhenReady } from './reveal';
 
 import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
@@ -112,8 +113,10 @@ export const TrackerMap = ({
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
+    const stopReveal = revealWhenReady(el);
 
     return () => {
+      stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);

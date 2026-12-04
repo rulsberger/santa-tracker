@@ -19,7 +19,7 @@ import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
-import { Stage } from '../Stage';
+import { Stage, StageLayer } from '../Stage';
 import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
@@ -31,6 +31,7 @@ import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { MapChips } from '../MapChips';
 import type { ViewMode } from '../TrackerMap/layers';
+import { FADE_MS, MAX_WAIT_MS, VIEW_REVEALED } from '../TrackerMap/reveal';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
@@ -61,8 +62,34 @@ const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
   const [showAll, setShowAll] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
+  // The view being replaced stays mounted underneath until the new one has faded in.
+  const [leaving, setLeaving] = useState<ViewMode | null>(null);
   const canShow3d = useMemo(supportsWebGL2, []);
+
+  useEffect(() => {
+    if (!leaving) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const clear = () => setLeaving(null);
+    const onRevealed = () => {
+      clearTimeout(timer);
+      timer = setTimeout(clear, FADE_MS);
+    };
+    // Backstop for a view that was already revealed (switching back mid-transition) or never reports in.
+    timer = setTimeout(clear, MAX_WAIT_MS + FADE_MS + 500);
+    document.addEventListener(VIEW_REVEALED, onRevealed);
+    return () => {
+      document.removeEventListener(VIEW_REVEALED, onRevealed);
+      clearTimeout(timer);
+    };
+  }, [leaving]);
+
+  // Fetch the 3D chunk in the background so switching views doesn't wait on the download.
+  useEffect(() => {
+    if (canShow3d) void import('../TrackerScene');
+  }, [canShow3d]);
   const chooseView = (mode: ViewMode) => {
+    if (mode === viewMode) return;
+    setLeaving(viewMode);
     setViewMode(mode);
     try {
       localStorage.setItem(VIEW_KEY, mode);
@@ -105,6 +132,34 @@ const App = observer(() => {
     </MapChips>
   );
 
+  const renderView = (mode: ViewMode) =>
+    mode === '3d' ? (
+      <Suspense fallback={null}>
+        <TrackerScene
+          route={night.route}
+          stops={night.stops}
+          annotation={` · `}
+          others={others}
+          showAll={showAll}
+          schedule={live ? undefined : schedule}
+          lookup={allNights}
+          viewToggle={viewToggle}
+        />
+      </Suspense>
+    ) : (
+      <TrackerMap
+        route={night.route}
+        stops={night.stops}
+        annotation={` · `}
+        others={others}
+        showAll={showAll}
+        schedule={live ? undefined : schedule}
+        lookup={allNights}
+        viewToggle={viewToggle}
+      ></TrackerMap>
+    );
+  const layers = leaving && leaving !== viewMode ? [leaving, viewMode] : [viewMode];
+
   return (
     <>
       <calcite-shell>
@@ -112,32 +167,12 @@ const App = observer(() => {
           <LiveToggle></LiveToggle>
         </AppHeader>
         <Stage>
-          {viewMode === '3d' ? (
-            // The stage sizes its first child to fill it, so the fallback must render an element.
-            <Suspense fallback={<div aria-hidden='true'></div>}>
-              <TrackerScene
-                route={night.route}
-                stops={night.stops}
-                annotation={` · `}
-                others={others}
-                showAll={showAll}
-                schedule={live ? undefined : schedule}
-                lookup={allNights}
-                viewToggle={viewToggle}
-              />
-            </Suspense>
-          ) : (
-            <TrackerMap
-              route={night.route}
-              stops={night.stops}
-              annotation={` · `}
-              others={others}
-              showAll={showAll}
-              schedule={live ? undefined : schedule}
-              lookup={allNights}
-              viewToggle={viewToggle}
-            ></TrackerMap>
-          )}
+          {layers.map((mode) => (
+            // The previous view stays underneath, inert, until the new one has faded in.
+            <StageLayer key={mode} inert={mode !== viewMode}>
+              {renderView(mode)}
+            </StageLayer>
+          ))}
           <InfoSheet heading='Where is Santa?'>
             {live ? (
               <>

@@ -104,6 +104,30 @@ arcgis-zoom[slot='bottom-left'] {
   }
 }
 
+/* The map and scene ease in once drawn (see TrackerMap/reveal.ts) instead of flashing blank while loading. */
+arcgis-map,
+arcgis-scene {
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+arcgis-map.view-ready,
+arcgis-scene.view-ready {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  arcgis-map,
+  arcgis-scene {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+}
+
 /* Address search: wider, rounded and in the app's green and gold, to match the chips below it. */
 arcgis-search {
   width: min(360px, calc(100vw - 30px));
