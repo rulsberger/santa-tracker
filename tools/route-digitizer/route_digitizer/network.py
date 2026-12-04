@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 import networkx as nx
@@ -11,7 +12,7 @@ import osmnx as ox
 from .georef import UTM
 
 # Bounding box around Fircrest (west, south, east, north), padded slightly.
-FIRCREST_BBOX = (-122.5300, 47.2150, -122.5030, 47.2450)
+FIRCREST_BBOX = (-122.5300, 47.2050, -122.5030, 47.2450)
 
 
 def load_graph(cache_dir: Path, bbox=FIRCREST_BBOX, refresh: bool = False) -> tuple[nx.MultiDiGraph, str]:
@@ -22,6 +23,8 @@ def load_graph(cache_dir: Path, bbox=FIRCREST_BBOX, refresh: bool = False) -> tu
     if refresh or not path.exists():
         ox.settings.use_cache = True
         ox.settings.cache_folder = str(cache_dir / "osmnx")
+        if os.environ.get("OVERPASS_URL"):
+            ox.settings.overpass_url = os.environ["OVERPASS_URL"]
         graph = ox.graph_from_bbox(bbox, network_type="drive", simplify=True, retain_all=True)
         ox.save_graphml(graph, path)
     graph = ox.load_graphml(path)

@@ -1,7 +1,9 @@
 import { Route } from '../eta/route';
-import { drive, routeFromXY } from '../../tools/sim/simulate';
+import { drive } from '../../tools/sim/simulate';
 import type { DriveOptions } from '../../tools/sim/simulate';
 import { MockSource } from '../source/mock';
+import { wednesdayRoute } from '../data/routes/wednesday';
+import { thursdayRoute } from '../data/routes/thursday';
 
 export interface Stop {
   id: string;
@@ -10,56 +12,30 @@ export interface Stop {
   m: number;
 }
 
-/** Synthetic routes sit inside the city boundary; they stand in until the real PD routes are loaded. */
-const NORTH_ORIGIN = { lon: -122.524, lat: 47.233 };
+/** Real sleigh routes digitized from the city's maps (see tools/route-digitizer). */
+export const demoRoute: Route = new Route(wednesdayRoute);
 
-/** Synthetic street-grid loop near Fircrest. */
-export const demoRoute: Route = routeFromXY(
-  [
-    { x: 0, y: 0 },
-    { x: 500, y: 0 },
-    { x: 500, y: 250 },
-    { x: 150, y: 250 },
-    { x: 150, y: 500 },
-    { x: 650, y: 500 },
-    { x: 650, y: 750 },
-    { x: 0, y: 750 }
-  ],
-  NORTH_ORIGIN
-);
+/** Placeholder stops spread along a route until the real stop list is available. */
+const stopsAlong = (route: Route, stops: [string, string, number][]): Stop[] =>
+  stops.map(([id, label, f]) => ({ id, label, m: Math.round(route.length * f) }));
 
-export const demoStops: Stop[] = [
-  { id: 'alder', label: 'Alder Court', m: 250 },
-  { id: 'birch', label: 'Birch Lane', m: 700 },
-  { id: 'cedar', label: 'Cedar Way', m: 1200 },
-  { id: 'dogwood', label: 'Dogwood Drive', m: 1700 },
-  { id: 'elm', label: 'Elm Street', m: 2300 }
-];
+export const demoStops: Stop[] = stopsAlong(demoRoute, [
+  ['alder', 'Alder Court', 0.1],
+  ['birch', 'Birch Lane', 0.3],
+  ['cedar', 'Cedar Way', 0.5],
+  ['dogwood', 'Dogwood Drive', 0.7],
+  ['elm', 'Elm Street', 0.9]
+]);
 
-/** Second synthetic loop, laid out south of the first, standing in for the South End night. */
-export const southRoute: Route = routeFromXY(
-  [
-    { x: 0, y: 0 },
-    { x: 600, y: 0 },
-    { x: 600, y: 200 },
-    { x: 300, y: 200 },
-    { x: 300, y: 450 },
-    { x: 800, y: 450 },
-    { x: 800, y: 700 },
-    { x: 400, y: 700 },
-    { x: 400, y: 900 },
-    { x: 0, y: 900 }
-  ],
-  { lon: -122.5235, lat: 47.2178 }
-);
+export const southRoute: Route = new Route(thursdayRoute);
 
-export const southStops: Stop[] = [
-  { id: 'fir', label: 'Fir Place', m: 300 },
-  { id: 'grove', label: 'Grove Street', m: 900 },
-  { id: 'holly', label: 'Holly Lane', m: 1450 },
-  { id: 'ivy', label: 'Ivy Court', m: 2050 },
-  { id: 'juniper', label: 'Juniper Way', m: 2750 }
-];
+export const southStops: Stop[] = stopsAlong(southRoute, [
+  ['fir', 'Fir Place', 0.1],
+  ['grove', 'Grove Street', 0.3],
+  ['holly', 'Holly Lane', 0.5],
+  ['ivy', 'Ivy Court', 0.7],
+  ['juniper', 'Juniper Way', 0.9]
+]);
 
 export interface Night {
   id: 'north' | 'south';
@@ -87,11 +63,11 @@ export const demoNights: Night[] = [
         demoRoute,
         {
           dwells: [
-            { atM: 700, seconds: 40 },
-            { atM: 1700, seconds: 30 }
+            { atM: demoStops[1].m, seconds: 40 },
+            { atM: demoStops[3].m, seconds: 30 }
           ],
           dropouts: [{ fromS: 150, toS: 200 }],
-          detour: { fromM: 1300, toM: 1450, offset: 80 }
+          detour: { fromM: demoStops[2].m, toM: demoStops[2].m + 150, offset: 80 }
         },
         7
       )
@@ -107,11 +83,11 @@ export const demoNights: Night[] = [
         southRoute,
         {
           dwells: [
-            { atM: 900, seconds: 35 },
-            { atM: 2050, seconds: 45 }
+            { atM: southStops[1].m, seconds: 35 },
+            { atM: southStops[3].m, seconds: 45 }
           ],
           dropouts: [{ fromS: 280, toS: 340 }],
-          detour: { fromM: 1700, toM: 1850, offset: 70 }
+          detour: { fromM: southStops[2].m, toM: southStops[2].m + 150, offset: 70 }
         },
         11
       )

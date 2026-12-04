@@ -21,4 +21,18 @@ test.describe('App', () => {
     await page.locator('calcite-shell').waitFor({ timeout: 60000 });
     await expect(page.locator('[data-testid=info-sheet]')).toBeVisible({ timeout: 30000 });
   });
+
+  test('switches 2D to 3D and back without errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    await page.locator('arcgis-map').waitFor({ timeout: 60000 });
+    for (const mode of ['3D', '2D']) {
+      await page.getByRole('button', { name: mode, exact: true }).click();
+      await expect(page.locator(mode === '3D' ? 'arcgis-scene' : 'arcgis-map')).toBeVisible({ timeout: 30000 });
+      await page.waitForTimeout(3000);
+    }
+    await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
+  });
 });

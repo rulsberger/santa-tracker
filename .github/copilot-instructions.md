@@ -18,7 +18,7 @@ npm run test:e2e      # end-to-end tests (Playwright)
 
 React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-shell>` with:
 - **AppHeader** (header slot) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio; header shows the status chip
-- **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: OSM base tiles, route, stops, sleigh marker) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens) with **StatusCard** inside
+- **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: OSM base tiles, route, stops, sleigh marker), **TrackerScene** (lazy-loaded 3D `<arcgis-scene>`, flat ground, sleigh as a 3D cone; both views draw from the shared builders in `TrackerMap/layers.ts`; **ViewToggle** switches 2D/3D, default 2D) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens) with **StatusCard** inside
 - **ErrorAlert** as an overlaid status component
 
 Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, not React wrappers.

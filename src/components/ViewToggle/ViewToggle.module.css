@@ -1,0 +1,33 @@
+.group {
+  position: absolute;
+  top: 100px;
+  left: 15px;
+  z-index: 2;
+  display: flex;
+  padding: 3px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.option {
+  min-width: 40px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #14452f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.option[aria-pressed='true'] {
+  background: #14452f;
+  color: #fff;
+}
+
+.option:focus-visible {
+  outline: 3px solid #d99b26;
+  outline-offset: 2px;
+}

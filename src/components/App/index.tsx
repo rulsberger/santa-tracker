@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { ErrorAlert } from '../ErrorAlert';
 import { TrackerMap } from '../TrackerMap';
@@ -25,15 +25,47 @@ import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
+import { ViewToggle } from '../ViewToggle';
+import type { ViewMode } from '../TrackerMap/layers';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
 
 const ALL = 'all';
+const VIEW_KEY = 'santa.viewMode';
+
+// The 3D code is only downloaded the first time someone asks for it.
+const TrackerScene = lazy(() => import('../TrackerScene'));
+
+const supportsWebGL2 = () => {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
+};
+
+const readViewMode = (): ViewMode => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === '3d' && supportsWebGL2() ? '3d' : '2d';
+  } catch {
+    return '2d';
+  }
+};
 
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
   const [showAll, setShowAll] = useState(true);
+  const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
+  const canShow3d = useMemo(supportsWebGL2, []);
+  const chooseView = (mode: ViewMode) => {
+    setViewMode(mode);
+    try {
+      localStorage.setItem(VIEW_KEY, mode);
+    } catch {
+      /* storage unavailable; the choice just won't be remembered */
+    }
+  };
   const night = demoNights.find((n) => n.id === nightId) ?? demoNights[0];
   const options = useMemo(() => [{ id: ALL, label: 'Fircrest' }, ...demoNights], []);
   const choose = (id: string) => {
@@ -62,13 +94,26 @@ const App = observer(() => {
       <calcite-shell>
         <AppHeader statusLabel={state ? STATE_LABEL[state] : undefined}></AppHeader>
         <Stage>
-          <TrackerMap
-            route={night.route}
-            stops={night.stops}
-            annotation={`${night.label} · ${night.date}`}
-            others={others}
-            showAll={showAll}
-          ></TrackerMap>
+          {viewMode === '3d' ? (
+            <Suspense fallback={null}>
+              <TrackerScene
+                route={night.route}
+                stops={night.stops}
+                annotation={` · `}
+                others={others}
+                showAll={showAll}
+              />
+            </Suspense>
+          ) : (
+            <TrackerMap
+              route={night.route}
+              stops={night.stops}
+              annotation={` · `}
+              others={others}
+              showAll={showAll}
+            ></TrackerMap>
+          )}
+          {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
           <InfoSheet heading='Where is Santa?'>
             <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
             <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>

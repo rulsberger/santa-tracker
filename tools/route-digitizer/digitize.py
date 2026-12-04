@@ -31,7 +31,10 @@ def run(night: str, year: str, out_dir: Path, source_dir: Path | None, cache_dir
     graph, osm_sha = load_graph(cache_dir)
     image = src / "map.jpg"
     rgb = extract.load_rgb(image)
-    mask = extract.clean(extract.apply_ignore(extract.black_mask(rgb), cp.get("ignore_boxes", [])))
+    base = extract.black_mask(rgb)
+    if cp.get("include_red"):
+        base = base | extract.red_mask(rgb)
+    mask = extract.clean(extract.apply_ignore(base, cp.get("ignore_boxes", [])))
     skel = match.make_skeleton(mask)
 
     street = np.vstack(

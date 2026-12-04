@@ -137,7 +137,7 @@ def eulerize(chains: list[Chain], arcs: list[Arc], start, end) -> tuple[list[Arc
         for tail, head, cost in ((a.tail, a.head, w), (a.head, a.tail, int(w * U_TURN_PENALTY))):
             if flow.has_edge(tail, head) and flow.edges[tail, head]["weight"] <= cost:
                 continue
-            flow.add_edge(tail, head, weight=cost, chain=a.chain, forward=(tail == a.tail))
+            flow.add_edge(tail, head, weight=cost, chain=a.chain, forward=(tail == chains[a.chain].a))
     for n in flow.nodes:
         flow.nodes[n].setdefault("demand", 0)
     leftover = 0
