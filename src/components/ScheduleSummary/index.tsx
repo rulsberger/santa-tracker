@@ -3,10 +3,7 @@ import styles from './ScheduleSummary.module.css';
 
 /** Legend for the schedule view: which night is which neighborhood, in the same colors as the map routes. */
 export const ScheduleSummary = () => (
-  <section aria-labelledby='schedule-heading'>
-    <h3 id='schedule-heading' className={styles.heading}>
-      When does Santa come?
-    </h3>
+  <section aria-label='When does Santa come?'>
     <ul className={styles.list}>
       {(Object.keys(SCHEDULE.nights) as NightId[]).map((id) => {
         const night = SCHEDULE.nights[id];

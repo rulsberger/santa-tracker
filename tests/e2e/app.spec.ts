@@ -27,7 +27,7 @@ test.describe('App', () => {
     await page.locator('calcite-switch').waitFor({ timeout: 60000 });
     await expect(page.locator('calcite-switch')).toHaveAttribute('disabled', '');
     await expect(page.getByText('Available on the night')).toBeVisible();
-    await expect(page.getByText('When does Santa come?')).toBeVisible();
+    await expect(page.getByText('Wednesday, Dec 16')).toBeVisible();
     await expect(page.getByRole('button', { name: 'North End' })).toBeVisible();
     await expect(page.getByText('Find my street')).toHaveCount(0);
 
