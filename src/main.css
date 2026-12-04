@@ -98,9 +98,9 @@ arcgis-zoom[slot='bottom-left'] {
 }
 
 @media (max-width: 600px) {
-  /* Also clears the collapsed info sheet. */
+  /* Phones zoom by pinching, so the buttons would only crowd the popup and the sheet. */
   arcgis-zoom[slot='bottom-left'] {
-    margin-bottom: 148px;
+    display: none;
   }
 }
 
