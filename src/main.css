@@ -91,3 +91,18 @@ arcgis-scene > [slot='top-left']:first-child {
     margin-top: 16px;
   }
 }
+
+/* Address search: wider, rounded and in the app's green and gold, to match the chips below it. */
+arcgis-search {
+  width: min(360px, calc(100vw - 30px));
+  --calcite-color-brand: #14452f;
+  --calcite-color-brand-hover: #1f6b49;
+  --calcite-color-brand-press: #0e3322;
+  --calcite-color-focus: #d99b26;
+  --calcite-corner-radius: 22px;
+  --calcite-input-text-size: 16px;
+  --calcite-font-size--1: 16px;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-size: 16px;
+}
