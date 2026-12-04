@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react';
 import Map from '@arcgis/core/Map';
-import WebScene from '@arcgis/core/WebScene';
 import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
-import { getConfig } from '../../config';
 import {
   buildContent,
   buildScheduleContent,
@@ -48,22 +46,16 @@ const TrackerScene = ({
       ? buildScheduleContent(schedule, '3d')
       : buildContent({ route, stops, annotation, others, mode: '3d' });
     const resultLayer = new GraphicsLayer({ elevationInfo: { mode: 'relative-to-ground' } });
-    let scene: Map | WebScene;
+    let scene: Map;
     if (hasApiKey()) {
-      // The item's basemap and terrain; its operational layers are dropped because the content is drawn here.
-      const webScene = new WebScene({ portalItem: { id: getConfig().mapConfig['web-scene-id'] } });
-      // The item's own layers are dropped, and the content is attached even if the item only partly loads
-      // (for example when its Google mesh layer is rejected).
-      const attach = () => {
-        const mesh = createGoogleMesh();
-        webScene.layers.removeAll();
-        webScene.layers.addMany([...(mesh ? [mesh] : []), content.layer, resultLayer]);
-      };
-      webScene.when(attach, (error: unknown) => {
-        console.error('Failed to fully load the web scene', error);
-        attach();
+      // A standard ArcGIS basemap over world terrain. The scene item itself is not loaded because its Google mesh
+      // layer fails to initialize and takes the whole item down with it.
+      const mesh = createGoogleMesh();
+      scene = new Map({
+        basemap: 'osm-3d',
+        ground: 'world-elevation',
+        layers: [...(mesh ? [mesh] : []), content.layer, resultLayer]
       });
-      scene = webScene;
     } else {
       // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D services.
       scene = new Map({
