@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from route_digitizer import extract, export, match, order, overlay
+from route_digitizer import extract, export, match, order, overlay, segments as seg_mod
 from route_digitizer.georef import load_control_points, refine
 from route_digitizer.network import load_graph
 
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOOL = Path(__file__).resolve().parent
 
 
-def run(night: str, year: str, out_dir: Path, source_dir: Path | None, cache_dir: Path) -> dict:
+def run(night: str, year: str, out_dir: Path, source_dir: Path | None, cache_dir: Path, max_segment_m: float = 100.0) -> dict:
     src = source_dir or ROOT / "data" / "source" / year / night
     cp, georef = load_control_points(src / "control_points.json")
     overrides = {}
@@ -60,7 +60,12 @@ def run(night: str, year: str, out_dir: Path, source_dir: Path | None, cache_dir
         "osm_graph_sha256": osm_sha,
         "attribution": "Street geometry (c) OpenStreetMap contributors, ODbL",
     }
-    geojson, ts = export.write_outputs(night, lonlat, provenance, out_dir)
+    arc_lengths = [seg_mod._length(order.arc_coords(tgraph, chains, a)) for a in result.arcs]
+    scale = seg_mod.chainage_m(lonlat) / sum(arc_lengths)
+    segs = seg_mod.build_segments(
+        result.arcs, chains, arc_lengths, night[:3], max_m=max_segment_m, scale=scale
+    )
+    geojson, ts = export.write_outputs(night, lonlat, provenance, out_dir, segs)
 
     unmatched = match.unmatched_pixels(skel, fine, georef)
     route_len = float(np.hypot(*np.diff(result.coords, axis=0).T).sum())
@@ -81,6 +86,7 @@ def run(night: str, year: str, out_dir: Path, source_dir: Path | None, cache_dir
         "unbalanced_nodes": result.unbalanced,
         "streets": streets,
         "vertices": len(lonlat),
+        "segments": len(segs),
     }
     review = TOOL / "output" / f"{night}_review.png"
     review.parent.mkdir(exist_ok=True)
@@ -103,8 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, default=ROOT / "src" / "data" / "routes")
     p.add_argument("--source-dir", type=Path, default=None)
     p.add_argument("--cache", type=Path, default=TOOL / "cache")
+    p.add_argument("--max-segment-m", type=float, default=100.0, help="Subdivide blocks longer than this")
     args = p.parse_args(argv)
-    report = run(args.night, args.year, args.out, args.source_dir, args.cache)
+    report = run(args.night, args.year, args.out, args.source_dir, args.cache, args.max_segment_m)
     print(json.dumps(report, indent=2))
     return 0
 

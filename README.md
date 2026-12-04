@@ -18,7 +18,7 @@ Application template using [ArcGIS Maps SDK for JavaScript](https://developers.a
 
 ## Route digitizer
 
-`tools/route-digitizer/` is a Python pipeline that turns the Fircrest PD's raster route maps into street-accurate data. It georeferences the map from control points, extracts the black route lines, snaps them to OpenStreetMap street centerlines, orders them into one continuous start-to-end walk and writes `src/data/routes/<night>.geojson` and `<night>.ts` (generated, do not edit).
+`tools/route-digitizer/` is a Python pipeline that turns the Fircrest PD's raster route maps into street-accurate data. It georeferences the map from control points, extracts the black route lines, snaps them to OpenStreetMap street centerlines, orders them into one continuous start-to-end walk and writes `src/data/routes/<night>.geojson` and `<night>.ts` (generated, do not edit). Each file also exports <night>Segments (RouteSegment[]: id, street, chainage range): intersection-to-intersection pieces, with blocks over 100 m split into equal parts (--max-segment-m). They are defined by distance along the route, so a street driven twice has separate segments.
 
 ```sh
 cd tools/route-digitizer

@@ -83,3 +83,15 @@ def test_bridge_reports_gap():
     fine.add_edge("f", "g", key=("f", "g"), start="f", coords=np.array([[300.0, 0], [300, 100]]), length=100.0, name="far", traveled=True, fw=0, bw=0)
     gaps = order.bridge_components(fine, "a")
     assert len(gaps) == 1 and gaps[0]["streets"] == ["gap"]
+
+
+def test_segments_split_long_arcs_and_merge_short_ones():
+    from route_digitizer.order import Arc, Chain
+    from route_digitizer.segments import build_segments
+
+    chains = [Chain(0, 1, [0, 1], [0], 250.0, names={'A St'}), Chain(1, 2, [1, 2], [0], 4.0, names={'B St'})]
+    arcs = [Arc(0, 1, 0, True, 250.0), Arc(1, 2, 1, True, 4.0)]
+    segs = build_segments(arcs, chains, [250.0, 4.0], 'x', max_m=100)
+    assert [s['id'] for s in segs] == ['x-0000', 'x-0001', 'x-0002']
+    assert segs[0]['startM'] == 0 and segs[-1]['endM'] == 254.0
+    assert all(a['endM'] == b['startM'] for a, b in zip(segs, segs[1:]))
