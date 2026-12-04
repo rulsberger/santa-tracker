@@ -21,10 +21,10 @@
   height: 130px;
 }
 .sheet[data-snap='half'] {
-  height: 42%;
+  height: 34%;
 }
 .sheet[data-snap='full'] {
-  height: 85%;
+  height: 72%;
 }
 
 .handle {

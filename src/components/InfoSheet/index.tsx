@@ -9,6 +9,8 @@ export interface InfoSheetProps {
   /** Heading shown at the top of the sheet; also names the region for screen readers. */
   heading: string;
   initialSnap?: SheetSnap;
+  /** Drops the sheet to its peek height when this turns true (e.g. a map popup opens); the user can re-expand it. */
+  collapse?: boolean;
   children?: React.ReactNode;
 }
 
@@ -16,8 +18,13 @@ export interface InfoSheetProps {
  * Overlay panel: a bottom sheet on phones (three snap heights) and a floating card
  * on wider screens. Layout is pure CSS; the snap state only affects the phone layout.
  */
-export const InfoSheet: React.FC<InfoSheetProps> = ({ heading, initialSnap = 'half', children }) => {
+export const InfoSheet: React.FC<InfoSheetProps> = ({ heading, initialSnap = 'half', collapse = false, children }) => {
   const [snap, setSnap] = useState<SheetSnap>(initialSnap);
+  const [seenCollapse, setSeenCollapse] = useState(collapse);
+  if (collapse !== seenCollapse) {
+    setSeenCollapse(collapse);
+    if (collapse) setSnap('peek');
+  }
   const headingId = useId();
   const contentId = useId();
 

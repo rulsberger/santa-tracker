@@ -163,7 +163,7 @@ const App = observer(() => {
             </StageLayer>
           ))}
           {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
-          <InfoSheet heading='Where is Santa?'>
+          <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen}>
             {live ? (
               <>
                 <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>

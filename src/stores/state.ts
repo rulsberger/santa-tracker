@@ -28,6 +28,8 @@ class State {
   error: Error = null;
   readonly liveEnabled: boolean = typeof window !== 'undefined' && isDemoLive(window.location.search);
   liveMode: boolean = false;
+  /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
+  addressPopupOpen: boolean = false;
 
   constructor() {
     makeObservable(this, {
@@ -36,8 +38,14 @@ class State {
       error: observable,
       setError: action,
       liveMode: observable,
-      setLiveMode: action
+      setLiveMode: action,
+      addressPopupOpen: observable,
+      setAddressPopupOpen: action
     });
+  }
+
+  setAddressPopupOpen(open: boolean) {
+    this.addressPopupOpen = open;
   }
 
   setLiveMode(on: boolean) {

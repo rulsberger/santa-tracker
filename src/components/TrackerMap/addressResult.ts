@@ -2,8 +2,10 @@ import Graphic from '@arcgis/core/Graphic';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import Polyline from '@arcgis/core/geometry/Polyline';
+import { watch } from '@arcgis/core/core/reactiveUtils';
 import LocatorSearchSource from '@arcgis/core/widgets/Search/LocatorSearchSource';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
+import state from '../../stores/state';
 import { classifyAddress, describeAddress, type AddressResult, type NightRoute } from '../../utils/addressLookup';
 import { BERRY, EVERGREEN, GOLD } from './layers';
 
@@ -98,6 +100,13 @@ export const showAddressResult = (
   view.openPopup({ title: message.title, content: popupContent(message.lines), location: point });
   return result;
 };
+
+/** Mirrors the view's popup visibility into app state; returns a handle to stop watching. */
+export const watchPopupOpen = (view: { popup?: { visible: boolean } | null }) =>
+  watch(
+    () => view.popup?.visible,
+    (visible) => state.setAddressPopupOpen(Boolean(visible))
+  );
 
 export const clearAddressResult = (view: Pick<PopupView, 'closePopup'>, layer: GraphicsLayer) => {
   layer.removeAll();

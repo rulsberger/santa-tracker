@@ -302,7 +302,7 @@ export const pickStop = (
 /** Padding that keeps the route clear of the info sheet (bottom on phones, right card on wider screens). */
 export const sheetPadding = (elementHeight: number) => {
   const phone = window.matchMedia('(max-width: 600px)').matches;
-  return { top: 0, left: 0, right: phone ? 0 : 392, bottom: phone ? Math.round(elementHeight * 0.42) : 0 };
+  return { top: 0, left: 0, right: phone ? 0 : 392, bottom: phone ? Math.round(elementHeight * 0.34) : 0 };
 };
 
 export const fitExtent = (route: Route, showAll: boolean) =>

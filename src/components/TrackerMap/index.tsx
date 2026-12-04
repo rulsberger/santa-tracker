@@ -15,7 +15,8 @@ import {
   sheetPadding,
   type NightLayerInput
 } from './layers';
-import { clearAddressResult, createSearchSource, showAddressResult } from './addressResult';
+import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
+import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
 import { revealWhenReady } from './reveal';
 
@@ -114,8 +115,11 @@ export const TrackerMap = ({
       search.addEventListener('arcgisSearchClear', onClear);
     }
 
+    let popupWatch: __esri.WatchHandle | undefined;
     const onReady = () => {
       installPopupTheme(el);
+      popupWatch?.remove();
+      popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
@@ -126,6 +130,8 @@ export const TrackerMap = ({
     const stopReveal = revealWhenReady(el);
 
     return () => {
+      popupWatch?.remove();
+      state.setAddressPopupOpen(false);
       stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
