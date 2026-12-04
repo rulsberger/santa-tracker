@@ -63,7 +63,7 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
       if (!frame.current.live) return;
-      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y);
+      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y, frame.current.nightId);
       if (id) tracker.selectStop(id);
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);

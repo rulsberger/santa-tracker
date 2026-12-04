@@ -56,6 +56,22 @@ describe('classifyAddress', () => {
     expect(r.matches.map((m) => m.nightId).sort()).toEqual(['north', 'south']);
   });
 
+  it('does not report a tied route beyond the visiting range', () => {
+    const far = [
+      {
+        id: 'north' as const,
+        route: new Route([
+          { lon: lon0, lat: lat0 + dLat(1620) },
+          { lon: lon0 + 0.01, lat: lat0 + dLat(1620) }
+        ])
+      },
+      { id: 'south' as const, route: south }
+    ];
+    const r = classifyAddress(at(790), far, boundary);
+    expect(r.kind).toBe('nearby');
+    expect(r.matches.map((m) => m.nightId)).toEqual(['south']);
+  });
+
   it('is too far beyond 800 ft from every route', () => {
     const r = classifyAddress(at(-900), routes, boundary);
     expect(r.kind).toBe('too-far');

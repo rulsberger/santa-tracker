@@ -55,7 +55,11 @@ export const classifyAddress = (point: LonLat, routes: NightRoute[], boundary: L
     best.distanceFt <= SCHEDULE.onRouteFt ? 'on-route' : best.distanceFt <= SCHEDULE.nearbyFt ? 'nearby' : 'too-far';
 
   const runnerUp = matches[1];
-  const tied = runnerUp && kind !== 'too-far' && runnerUp.distanceFt - best.distanceFt <= SCHEDULE.tieFt;
+  const tied =
+    runnerUp &&
+    kind !== 'too-far' &&
+    runnerUp.distanceFt <= SCHEDULE.nearbyFt &&
+    runnerUp.distanceFt - best.distanceFt <= SCHEDULE.tieFt;
   return { kind, matches: tied ? [best, runnerUp] : [best] };
 };
 

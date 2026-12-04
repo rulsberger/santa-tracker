@@ -183,7 +183,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       (s) =>
         new Graphic({
           geometry: toPoint(route.lonLatAt(s.m)),
-          attributes: { id: s.id, label: s.label },
+          attributes: { id: s.id, label: s.label, nightId: id },
           symbol: stopSymbol(false)
         })
     );
@@ -281,16 +281,17 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
 
 const TAP_RADIUS_PX = 32;
 
-/** Nearest stop within a finger-sized radius, so taps don't need pixel precision. */
+/** Nearest stop of the active night within a finger-sized radius, so taps don't need pixel precision. */
 export const pickStop = (
   view: { toScreen: (p: Point) => { x: number; y: number } | null | undefined },
   stopGraphics: Graphic[],
   x: number,
-  y: number
+  y: number,
+  nightId?: string
 ) => {
   let best: { id: string; d: number } | undefined;
   for (const g of stopGraphics) {
-    if (!g.visible) continue;
+    if (!g.visible || (nightId && g.attributes.nightId !== nightId)) continue;
     const p = view.toScreen(g.geometry as Point);
     if (!p) continue;
     const d = Math.hypot(p.x - x, p.y - y);
