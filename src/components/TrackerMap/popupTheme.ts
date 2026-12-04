@@ -4,9 +4,17 @@ const TILE_W = 168;
 const TILE_H = 26;
 const WIRE = '#0e3322';
 
+/** White glass vanishes on the cream body, so white bulbs get a wider, warm-gold layered halo; others a soft one. */
+const halo = (cx: number, color: string) =>
+  color === WHITE
+    ? `<circle cx="${cx}" cy="15" r="12" fill="#ffd45e" opacity=".22"/>` +
+      `<circle cx="${cx}" cy="15" r="9.500" fill="#ffd45e" opacity=".4"/>` +
+      `<circle cx="${cx}" cy="15" r="6.500" fill="#fff3b0" opacity=".8"/>`
+    : `<circle cx="${cx}" cy="15" r="9" fill="${color}" opacity=".3"/>`;
+
 /** A C9-style bulb: socket cap, teardrop glass, soft glow and a glossy highlight, hanging from the wire at cx. */
 const bulbSvg = (cx: number, color: string, lit: number) =>
-  `<g opacity="${lit}"><circle cx="${cx}" cy="15" r="9" fill="${color}" opacity=".3"/>` +
+  `<g opacity="${lit}">${halo(cx, color)}` +
   `<rect x="${cx - 3}" y="4" width="6" height="5" rx="1" fill="#2b2b2b"/>` +
   `<path d="M${cx - 3} 8h6c4 4 3.5 12-3 13.500-6.500-1.500-7-9.500-3-13.500z" fill="${color}" stroke="#00000066" stroke-width=".6"/>` +
   `<ellipse cx="${cx - 1.8}" cy="13.500" rx="1.200" ry="2.600" fill="#fff" opacity=".65"/></g>`;
