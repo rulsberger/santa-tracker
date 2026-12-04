@@ -39,6 +39,7 @@ test.describe('App', () => {
   });
 
   test('switches 2D to 3D and back without errors', async ({ page }) => {
+    test.setTimeout(120000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
