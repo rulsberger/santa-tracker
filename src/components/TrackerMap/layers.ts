@@ -25,20 +25,9 @@ const SLEIGH_HEIGHT_M = 45;
 /** Distance either side of Santa used to read the direction of travel from the route. */
 const HEADING_SPAN_M = 15;
 
-export interface OtherNight {
-  id: string;
-  annotation: string;
-  route: Route;
-}
-
-export interface ContentOptions {
-  route: Route;
-  stops: Stop[];
-  /** Annotation shown on the active route, e.g. "North End · Wed, Dec 16". */
-  annotation: string;
-  /** Other nights, drawn dimmed so both routes are visible by default. */
-  others: OtherNight[];
-  mode: ViewMode;
+export interface NightLayerInput extends NightRoute {
+  /** Live only: the stops drawn along this night's route. */
+  stops?: Stop[];
 }
 
 type LonLat = { lon: number; lat: number };
@@ -161,87 +150,88 @@ const boundaryGraphic = () =>
   });
 
 /**
- * Schedule view: every night's route in its own color, with no sleigh, stops or progress. All nights are drawn once;
- * `showNight` just toggles their visibility so switching nights never rebuilds the map.
+ * Every night's route, drawn once; `showNight` just toggles visibility so switching nights never rebuilds the map.
+ * Schedule: each night in its own color. Live: the same routes restyled by tracker progress, plus stops and the sleigh.
  */
-export const buildScheduleContent = (nights: NightRoute[], mode: ViewMode) => {
+export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, live: boolean) => {
   const byNight = new Map<string, Graphic[]>();
-  for (const { id, route } of nights) {
+  const progress = new Map<string, { route: Route; upcoming: Graphic; traveled: Graphic }>();
+  const stopGraphics: Graphic[] = [];
+  for (const { id, route, stops = [] } of nights) {
     const night = SCHEDULE.nights[id];
-    byNight.set(id, [
-      new Graphic({
-        geometry: toPolyline(route.slice(0, route.length)),
-        symbol: { type: 'simple-line', color: night.color, width: 4 }
-      }),
-      routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode)
-    ]);
+    const label = routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode);
+    if (!live) {
+      byNight.set(id, [
+        new Graphic({
+          geometry: toPolyline(route.slice(0, route.length)),
+          symbol: { type: 'simple-line', color: night.color, width: 4 }
+        }),
+        label
+      ]);
+      continue;
+    }
+    // Live: the same routes, restyled as upcoming (gold dashes) and traveled (solid green) by the tracker.
+    const upcoming = new Graphic({
+      geometry: toPolyline(route.slice(0, route.length)),
+      symbol: { type: 'simple-line', color: GOLD, width: 4, style: 'dash' }
+    });
+    const traveled = new Graphic({
+      geometry: toPolyline(route.slice(0, 0)),
+      symbol: { type: 'simple-line', color: EVERGREEN, width: 5 }
+    });
+    const stopsOfNight = stops.map(
+      (s) =>
+        new Graphic({
+          geometry: toPoint(route.lonLatAt(s.m)),
+          attributes: { id: s.id, label: s.label },
+          symbol: stopSymbol(false)
+        })
+    );
+    stopGraphics.push(...stopsOfNight);
+    progress.set(id, { route, upcoming, traveled });
+    byNight.set(id, [upcoming, traveled, ...stopsOfNight, label]);
   }
   const boundary = boundaryGraphic();
-  const layer = new GraphicsLayer({ graphics: [boundary, ...[...byNight.values()].flat()] });
-  /** Shows one night's route, or every night when `id` is undefined. */
-  const showNight = (id?: string) => {
-    for (const [nightId, graphics] of byNight) graphics.forEach((g) => (g.visible = !id || id === nightId));
-  };
-  return { layer, boundary, stopGraphics: [] as Graphic[], bind: (): (() => void) => () => undefined, showNight };
-};
-
-/** Everything both views draw, so the 2D map and 3D scene cannot drift apart. */
-export const buildContent = ({ route, stops, annotation, others, mode }: ContentOptions) => {
-  const upcoming = new Graphic({
-    geometry: toPolyline(route.slice(0, route.length)),
-    symbol: { type: 'simple-line', color: GOLD, width: 4, style: 'dash' }
-  });
-  const traveled = new Graphic({
-    geometry: toPolyline(route.slice(0, 0)),
-    symbol: { type: 'simple-line', color: EVERGREEN, width: 5 }
-  });
   const sleigh = new Graphic({ symbol: sleighSymbol(mode) });
-  const stopGraphics = stops.map(
-    (s) =>
-      new Graphic({
-        geometry: toPoint(route.lonLatAt(s.m)),
-        attributes: { id: s.id, label: s.label },
-        symbol: stopSymbol(false)
-      })
-  );
-  const otherGraphics = others.flatMap((o) => [
-    new Graphic({
-      geometry: toPolyline(o.route.slice(0, o.route.length)),
-      symbol: { type: 'simple-line', color: '#8a9a92', width: 3, style: 'dash' }
-    }),
-    routeLabel(o.route, o.annotation, false, mode)
-  ]);
-  const boundary = boundaryGraphic();
   const layer = new GraphicsLayer({
-    graphics: [
-      boundary,
-      ...otherGraphics,
-      upcoming,
-      traveled,
-      ...stopGraphics,
-      routeLabel(route, annotation, true, mode),
-      sleigh
-    ],
+    graphics: [boundary, ...[...byNight.values()].flat(), ...(live ? [sleigh] : [])],
     // Lift the 3D sleigh so the object sits on the ground instead of being half buried.
     elevationInfo: mode === '3d' ? { mode: 'relative-to-ground', offset: 0 } : undefined
   });
 
-  /** Keeps the graphics in step with the tracker store. Returns a disposer. */
-  const bind = () => {
-    const disposeSnapshot = reaction(
-      () => tracker.snapshot,
-      (snap) => {
-        if (!snap) return;
-        traveled.geometry = toPolyline(route.slice(0, snap.mHigh));
-        upcoming.geometry = toPolyline(route.slice(snap.mHigh, route.length));
-        sleigh.geometry = snap.snapped
-          ? toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined)
-          : undefined;
-        if (mode === '3d')
-          sleigh.symbol = sleighSymbol(mode, routeHeading(route, snap.mHigh)) as unknown as typeof sleigh.symbol;
-      },
-      { fireImmediately: true }
-    );
+  /** Shows one night's route, or every night when `id` is undefined. */
+  const showNight = (id?: string) => {
+    for (const [nightId, graphics] of byNight) graphics.forEach((g) => (g.visible = !id || id === nightId));
+  };
+
+  let active: string | undefined;
+  const applySnapshot = () => {
+    const snap = tracker.snapshot;
+    const night = active ? progress.get(active) : undefined;
+    if (!night || !snap) return;
+    night.traveled.geometry = toPolyline(night.route.slice(0, snap.mHigh));
+    night.upcoming.geometry = toPolyline(night.route.slice(snap.mHigh, night.route.length));
+    sleigh.geometry = snap.snapped ? toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined) : undefined;
+    if (mode === '3d')
+      sleigh.symbol = sleighSymbol(mode, routeHeading(night.route, snap.mHigh)) as unknown as typeof sleigh.symbol;
+  };
+  /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is cleared. */
+  const setActiveNight = (id: string) => {
+    if (id === active) return;
+    active = id;
+    for (const [nightId, p] of progress) {
+      if (nightId === id) continue;
+      p.traveled.geometry = toPolyline(p.route.slice(0, 0));
+      p.upcoming.geometry = toPolyline(p.route.slice(0, p.route.length));
+    }
+    sleigh.geometry = undefined;
+    applySnapshot();
+  };
+
+  /** Live: keeps the graphics in step with the tracker store. Returns a disposer. */
+  const bind = (): (() => void) => {
+    if (!live) return () => undefined;
+    const disposeSnapshot = reaction(() => tracker.snapshot, applySnapshot, { fireImmediately: true });
     const disposeSelection = reaction(
       () => tracker.selectedStopId,
       (id) => {
@@ -257,7 +247,7 @@ export const buildContent = ({ route, stops, annotation, others, mode }: Content
     };
   };
 
-  return { layer, boundary, stopGraphics, bind, showNight: undefined as ((id?: string) => void) | undefined };
+  return { layer, boundary, stopGraphics, bind, showNight, setActiveNight };
 };
 
 const TAP_RADIUS_PX = 32;
@@ -271,6 +261,7 @@ export const pickStop = (
 ) => {
   let best: { id: string; d: number } | undefined;
   for (const g of stopGraphics) {
+    if (!g.visible) continue;
     const p = view.toScreen(g.geometry as Point);
     if (!p) continue;
     const d = Math.hypot(p.x - x, p.y - y);

@@ -1,18 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Map from '@arcgis/core/Map';
 import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
-import {
-  buildContent,
-  buildScheduleContent,
-  fitExtent,
-  hasApiKey,
-  osmBasemap,
-  pickStop,
-  sheetPadding
-} from '../TrackerMap/layers';
+import { buildNightsContent, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from '../TrackerMap/addressResult';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
@@ -25,41 +17,24 @@ import '@arcgis/map-components/components/arcgis-zoom';
 const TILT_DEGREES = 50;
 
 /** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
-const TrackerScene = ({
-  route,
-  stops,
-  annotation,
-  others = [],
-  showAll,
-  schedule,
-  lookup,
-  visibleNight,
-  viewToggle
-}: TrackerMapProps) => {
+const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNight, viewToggle }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
-  const showNightRef = useRef<((id?: string) => void) | null>(null);
+  const contentRef = useRef<ReturnType<typeof buildNightsContent> | null>(null);
   // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
-  const frame = useRef({ route, showAll, visibleNight });
+  const frame = useRef({ route, showAll, visibleNight, nightId });
   useEffect(() => {
-    frame.current = { route, showAll, visibleNight };
-  }, [route, showAll, visibleNight]);
-  const scheduleMode = Boolean(schedule);
-  // Only the live view draws per-night content; the schedule view draws every night once and toggles visibility.
-  const liveInputs = useMemo(
-    () => (scheduleMode ? undefined : { route, stops, annotation, others }),
-    [scheduleMode, route, stops, annotation, others]
-  );
+    frame.current = { route, showAll, visibleNight, nightId };
+  }, [route, showAll, visibleNight, nightId]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = liveInputs
-      ? buildContent({ ...liveInputs, mode: '3d' })
-      : buildScheduleContent(schedule ?? [], '3d');
-    content.showNight?.(frame.current.visibleNight);
-    showNightRef.current = content.showNight ?? null;
+    const content = buildNightsContent(nights, '3d', live);
+    content.showNight(frame.current.visibleNight);
+    content.setActiveNight(frame.current.nightId);
+    contentRef.current = content;
     const resultLayer = new GraphicsLayer({ elevationInfo: { mode: 'relative-to-ground' } });
     let scene: Map;
     if (hasApiKey()) {
@@ -92,11 +67,11 @@ const TrackerScene = ({
     const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
       const result = e.detail?.result;
       const geometry = result?.feature?.geometry;
-      if (!schedule || !result || !(geometry instanceof Point)) return;
-      showAddressResult(el.view, resultLayer, lookup ?? schedule, geometry, result.name);
+      if (live || !result || !(geometry instanceof Point)) return;
+      showAddressResult(el.view, resultLayer, nights, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
-    if (search && schedule) {
+    if (search && !live) {
       search.sources.removeAll();
       search.sources.add(createSearchSource());
       search.addEventListener('arcgisSelectResult', onSelect as EventListener);
@@ -129,21 +104,22 @@ const TrackerScene = ({
         if (el.map !== scene) scene.destroy();
       }, 1000);
     };
-  }, [schedule, lookup, liveInputs]);
+  }, [nights, live]);
 
-  // Switching night in the schedule view only toggles visibility and re-frames the existing scene.
+  // Switching night only toggles visibility, re-points the tracker styling and re-frames the existing scene.
   useEffect(() => {
-    showNightRef.current?.(visibleNight);
+    contentRef.current?.showNight(visibleNight);
+    contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
-    if (!scheduleMode || !view?.ready) return;
+    if (!view?.ready) return;
     view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
-  }, [visibleNight, showAll, route, scheduleMode]);
+  }, [visibleNight, nightId, showAll, route]);
 
   return (
     <arcgis-scene ref={ref}>
-      {schedule ? (
+      {live ? null : (
         <arcgis-search
           ref={searchRef}
           slot='top-left'
@@ -151,7 +127,7 @@ const TrackerScene = ({
           popupDisabled
           resultGraphicDisabled
         ></arcgis-search>
-      ) : null}
+      )}
       {viewToggle}
       <arcgis-zoom slot='bottom-left'></arcgis-zoom>
     </arcgis-scene>

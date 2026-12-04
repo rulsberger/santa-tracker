@@ -104,18 +104,8 @@ const App = observer(() => {
     if (id !== ALL) setNightId(id);
   };
 
-  const others = useMemo(
-    () =>
-      demoNights
-        .filter((n) => n.id !== night.id)
-        .map((n) => ({ id: n.id, annotation: `${n.label} · ${n.date}`, route: n.route })),
-    [night]
-  );
-
   const live = state.liveMode;
-  // The schedule view honors the night switcher: all nights, or just the chosen one.
-  const allNights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route })), []);
-  const schedule = allNights;
+  const nights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops })), []);
   const visibleNight = showAll ? undefined : night.id;
 
   useEffect(() => {
@@ -137,26 +127,22 @@ const App = observer(() => {
     mode === '3d' ? (
       <Suspense fallback={null}>
         <TrackerScene
+          nights={nights}
+          nightId={night.id}
           route={night.route}
-          stops={night.stops}
-          annotation={` · `}
-          others={others}
+          live={live}
           showAll={showAll}
-          schedule={live ? undefined : schedule}
-          lookup={allNights}
           visibleNight={visibleNight}
           viewToggle={viewToggle}
         />
       </Suspense>
     ) : (
       <TrackerMap
+        nights={nights}
+        nightId={night.id}
         route={night.route}
-        stops={night.stops}
-        annotation={` · `}
-        others={others}
+        live={live}
         showAll={showAll}
-        schedule={live ? undefined : schedule}
-        lookup={allNights}
         visibleNight={visibleNight}
         viewToggle={viewToggle}
       ></TrackerMap>
