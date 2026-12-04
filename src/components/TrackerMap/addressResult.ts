@@ -68,8 +68,10 @@ export const resultGraphics = (point: Point, result: AddressResult): Graphic[] =
 
 const popupContent = (lines: string[]) => {
   const div = document.createElement('div');
+  div.className = 'santa-popup';
   for (const line of lines) {
     const p = document.createElement('p');
+    if (line.includes('will pass on')) p.className = 'santa-popup__date';
     p.textContent = line;
     div.appendChild(p);
   }

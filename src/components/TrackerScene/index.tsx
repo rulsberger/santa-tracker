@@ -6,6 +6,7 @@ import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
 import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from '../TrackerMap/addressResult';
+import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
 import type { TrackerMapProps } from '../TrackerMap';
@@ -56,6 +57,7 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       });
     }
     el.map = scene;
+    installPopupTheme(el);
     const unbind = content.bind();
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
@@ -70,6 +72,7 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       const result = e.detail?.result;
       const geometry = result?.feature?.geometry;
       if (!result || !(geometry instanceof Point)) return;
+      installPopupTheme(el);
       showAddressResult(el.view, resultLayer, nights, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
@@ -81,6 +84,7 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     }
 
     const onReady = () => {
+      installPopupTheme(el);
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.environment.lighting.directShadowsEnabled = false;
       el.view

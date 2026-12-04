@@ -16,6 +16,7 @@ import {
   type NightLayerInput
 } from './layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from './addressResult';
+import { installPopupTheme } from './popupTheme';
 import { revealWhenReady } from './reveal';
 
 import '@arcgis/map-components/components/arcgis-map';
@@ -87,6 +88,7 @@ export const TrackerMap = ({
       map = new Map({ basemap: osmBasemap(), layers: [...content.layers, resultLayer] });
     }
     el.map = map;
+    installPopupTheme(el);
     const unbind = content.bind();
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
@@ -101,6 +103,7 @@ export const TrackerMap = ({
       const result = e.detail?.result;
       const geometry = result?.feature?.geometry;
       if (!result || !(geometry instanceof Point)) return;
+      installPopupTheme(el);
       showAddressResult(el.view, resultLayer, nights, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
@@ -112,6 +115,7 @@ export const TrackerMap = ({
     }
 
     const onReady = () => {
+      installPopupTheme(el);
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
