@@ -23,6 +23,9 @@ import { Stage } from '../Stage';
 import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
+import state from '../../stores/state';
+import { LiveToggle } from '../LiveToggle';
+import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
@@ -81,18 +84,24 @@ const App = observer(() => {
     [night]
   );
 
+  const live = state.liveMode;
+  const schedule = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route })), []);
+
   useEffect(() => {
+    if (!live) return;
     const source = night.createSource();
     tracker.start(night.route, source, () => source.virtualNow());
     return () => tracker.stop();
-  }, [night]);
+  }, [night, live]);
 
-  const state = tracker.snapshot?.state;
+  const trackerState = live ? tracker.snapshot?.state : undefined;
 
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={state ? STATE_LABEL[state] : undefined}></AppHeader>
+        <AppHeader statusLabel={trackerState ? STATE_LABEL[trackerState] : undefined}>
+          <LiveToggle></LiveToggle>
+        </AppHeader>
         <Stage>
           {viewMode === '3d' ? (
             <Suspense fallback={null}>
@@ -101,7 +110,8 @@ const App = observer(() => {
                 stops={night.stops}
                 annotation={` · `}
                 others={others}
-                showAll={showAll}
+                showAll={showAll || !live}
+                schedule={live ? undefined : schedule}
               />
             </Suspense>
           ) : (
@@ -110,14 +120,21 @@ const App = observer(() => {
               stops={night.stops}
               annotation={` · `}
               others={others}
-              showAll={showAll}
+              showAll={showAll || !live}
+              schedule={live ? undefined : schedule}
             ></TrackerMap>
           )}
           {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
           <InfoSheet heading='Where is Santa?'>
-            <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
-            <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
-            <FindMyStreet stops={night.stops}></FindMyStreet>
+            {live ? (
+              <>
+                <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
+                <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
+                <FindMyStreet stops={night.stops}></FindMyStreet>
+              </>
+            ) : (
+              <ScheduleSummary></ScheduleSummary>
+            )}
           </InfoSheet>
         </Stage>
         <AppFooter></AppFooter>

@@ -12,7 +12,21 @@ vi.mock('@arcgis/core/identity/IdentityManager', () => ({
   }
 }));
 
-import state from '../../../src/stores/state';
+import state, { isDemoLive } from '../../../src/stores/state';
+
+describe('live mode', () => {
+  it('is only enabled by ?demo=live', () => {
+    expect(isDemoLive('?demo=live')).toBe(true);
+    expect(isDemoLive('')).toBe(false);
+    expect(isDemoLive('?demo=other')).toBe(false);
+  });
+
+  it('stays off when demo mode is not enabled', () => {
+    expect(state.liveEnabled).toBe(false);
+    state.setLiveMode(true);
+    expect(state.liveMode).toBe(false);
+  });
+});
 
 describe('State store', () => {
   beforeEach(() => {

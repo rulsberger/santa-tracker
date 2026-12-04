@@ -8,6 +8,8 @@ import Polygon from '@arcgis/core/geometry/Polygon';
 import { reaction } from 'mobx';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
+import { SCHEDULE } from '../../data/schedule';
+import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
 
@@ -144,6 +146,33 @@ export const boundaryGeometry = () =>
     spatialReference: { wkid: 4326 }
   });
 
+const boundaryGraphic = () =>
+  new Graphic({
+    geometry: boundaryGeometry(),
+    symbol: {
+      type: 'simple-fill',
+      color: [20, 69, 47, 0.06],
+      outline: { color: EVERGREEN, width: 2, style: 'short-dash' }
+    }
+  });
+
+/** Schedule view: both nights' routes in their own colors, with no sleigh, stops or progress. */
+export const buildScheduleContent = (nights: NightRoute[], mode: ViewMode) => {
+  const graphics = nights.flatMap(({ id, route }) => {
+    const night = SCHEDULE.nights[id];
+    return [
+      new Graphic({
+        geometry: toPolyline(route.slice(0, route.length)),
+        symbol: { type: 'simple-line', color: night.color, width: 4 }
+      }),
+      routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode)
+    ];
+  });
+  const boundary = boundaryGraphic();
+  const layer = new GraphicsLayer({ graphics: [boundary, ...graphics] });
+  return { layer, boundary, stopGraphics: [] as Graphic[], bind: (): (() => void) => () => undefined };
+};
+
 /** Everything both views draw, so the 2D map and 3D scene cannot drift apart. */
 export const buildContent = ({ route, stops, annotation, others, mode }: ContentOptions) => {
   const upcoming = new Graphic({
@@ -170,14 +199,7 @@ export const buildContent = ({ route, stops, annotation, others, mode }: Content
     }),
     routeLabel(o.route, o.annotation, false, mode)
   ]);
-  const boundary = new Graphic({
-    geometry: boundaryGeometry(),
-    symbol: {
-      type: 'simple-fill',
-      color: [20, 69, 47, 0.06],
-      outline: { color: EVERGREEN, width: 2, style: 'short-dash' }
-    }
-  });
+  const boundary = boundaryGraphic();
   const layer = new GraphicsLayer({
     graphics: [
       boundary,

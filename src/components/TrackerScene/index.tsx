@@ -2,7 +2,14 @@ import { useEffect, useRef } from 'react';
 import Map from '@arcgis/core/Map';
 import Ground from '@arcgis/core/Ground';
 import tracker from '../../stores/tracker';
-import { buildContent, fitExtent, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
+import {
+  buildContent,
+  buildScheduleContent,
+  fitExtent,
+  osmBasemap,
+  pickStop,
+  sheetPadding
+} from '../TrackerMap/layers';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
@@ -11,14 +18,16 @@ import '@arcgis/map-components/components/arcgis-zoom';
 const TILT_DEGREES = 50;
 
 /** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
-const TrackerScene = ({ route, stops, annotation, others = [], showAll }: TrackerMapProps) => {
+const TrackerScene = ({ route, stops, annotation, others = [], showAll, schedule }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = buildContent({ route, stops, annotation, others, mode: '3d' });
+    const content = schedule
+      ? buildScheduleContent(schedule, '3d')
+      : buildContent({ route, stops, annotation, others, mode: '3d' });
     // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D building services.
     const scene = new Map({ basemap: osmBasemap(), ground: new Ground({ layers: [] }), layers: [content.layer] });
     el.map = scene;
@@ -50,7 +59,7 @@ const TrackerScene = ({ route, stops, annotation, others = [], showAll }: Tracke
         if (el.map !== scene) scene.destroy();
       }, 1000);
     };
-  }, [route, stops, annotation, others, showAll]);
+  }, [route, stops, annotation, others, showAll, schedule]);
 
   return (
     <arcgis-scene ref={ref}>
