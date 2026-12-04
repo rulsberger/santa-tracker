@@ -29,6 +29,7 @@ import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
+import { MapChips } from '../MapChips';
 import type { ViewMode } from '../TrackerMap/layers';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
@@ -97,7 +98,12 @@ const App = observer(() => {
   }, [night, live]);
 
   const trackerState = live ? tracker.snapshot?.state : undefined;
-  const viewToggle = canShow3d ? <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle> : null;
+  const viewToggle = (
+    <MapChips>
+      <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose} compact></NightSwitcher>
+      {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
+    </MapChips>
+  );
 
   return (
     <>
@@ -133,7 +139,6 @@ const App = observer(() => {
             ></TrackerMap>
           )}
           <InfoSheet heading='Where is Santa?'>
-            <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
             {live ? (
               <>
                 <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
