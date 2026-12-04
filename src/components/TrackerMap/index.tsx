@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import Map from '@arcgis/core/Map';
 import WebMap from '@arcgis/core/WebMap';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
@@ -38,6 +38,8 @@ export interface TrackerMapProps {
   schedule?: NightRoute[];
   /** Routes an address is matched against. Defaults to `schedule`; pass all nights when the view is filtered. */
   lookup?: NightRoute[];
+  /** Schedule view: show only this night's route. All nights show when undefined. Toggles visibility, no rebuild. */
+  visibleNight?: string;
   /** Rendered in the map's top-left stack, between the search and the zoom buttons. */
   viewToggle?: ReactNode;
 }
@@ -51,18 +53,33 @@ export const TrackerMap = ({
   showAll,
   schedule,
   lookup,
+  visibleNight,
   viewToggle
 }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
+  const showNightRef = useRef<((id?: string) => void) | null>(null);
+  // Latest framing inputs, read by the view-ready handler without rebuilding the map when they change.
+  const frame = useRef({ route, showAll, visibleNight });
+  useEffect(() => {
+    frame.current = { route, showAll, visibleNight };
+  }, [route, showAll, visibleNight]);
+  const scheduleMode = Boolean(schedule);
+  // Only the live view draws per-night content; the schedule view draws every night once and toggles visibility.
+  const liveInputs = useMemo(
+    () => (scheduleMode ? undefined : { route, stops, annotation, others }),
+    [scheduleMode, route, stops, annotation, others]
+  );
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = schedule
-      ? buildScheduleContent(schedule, '2d')
-      : buildContent({ route, stops, annotation, others, mode: '2d' });
+    const content = liveInputs
+      ? buildContent({ ...liveInputs, mode: '2d' })
+      : buildScheduleContent(schedule ?? [], '2d');
+    content.showNight?.(frame.current.visibleNight);
+    showNightRef.current = content.showNight ?? null;
     const resultLayer = new GraphicsLayer();
     let map: Map | WebMap;
     if (hasApiKey()) {
@@ -107,7 +124,7 @@ export const TrackerMap = ({
 
     const onReady = () => {
       el.view.padding = sheetPadding(el.clientHeight);
-      el.view.goTo(fitExtent(route, showAll), { animate: false }).catch(() => {
+      el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
       });
     };
@@ -128,7 +145,17 @@ export const TrackerMap = ({
         if (el.map !== map) map.destroy();
       }, 1000);
     };
-  }, [route, stops, annotation, others, showAll, schedule, lookup]);
+  }, [schedule, lookup, liveInputs]);
+
+  // Switching night in the schedule view only toggles visibility and re-frames the existing map.
+  useEffect(() => {
+    showNightRef.current?.(visibleNight);
+    const view = ref.current?.view;
+    if (!scheduleMode || !view?.ready) return;
+    view.goTo(fitExtent(route, showAll), { duration: 600 }).catch(() => {
+      /* interrupted by user navigation; nothing to do */
+    });
+  }, [visibleNight, showAll, route, scheduleMode]);
 
   return (
     <arcgis-map ref={ref}>

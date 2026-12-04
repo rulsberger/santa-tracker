@@ -115,7 +115,8 @@ const App = observer(() => {
   const live = state.liveMode;
   // The schedule view honors the night switcher: all nights, or just the chosen one.
   const allNights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route })), []);
-  const schedule = useMemo(() => allNights.filter((n) => showAll || n.id === night.id), [allNights, showAll, night]);
+  const schedule = allNights;
+  const visibleNight = showAll ? undefined : night.id;
 
   useEffect(() => {
     if (!live) return;
@@ -143,6 +144,7 @@ const App = observer(() => {
           showAll={showAll}
           schedule={live ? undefined : schedule}
           lookup={allNights}
+          visibleNight={visibleNight}
           viewToggle={viewToggle}
         />
       </Suspense>
@@ -155,6 +157,7 @@ const App = observer(() => {
         showAll={showAll}
         schedule={live ? undefined : schedule}
         lookup={allNights}
+        visibleNight={visibleNight}
         viewToggle={viewToggle}
       ></TrackerMap>
     );

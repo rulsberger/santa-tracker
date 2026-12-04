@@ -160,21 +160,29 @@ const boundaryGraphic = () =>
     }
   });
 
-/** Schedule view: both nights' routes in their own colors, with no sleigh, stops or progress. */
+/**
+ * Schedule view: every night's route in its own color, with no sleigh, stops or progress. All nights are drawn once;
+ * `showNight` just toggles their visibility so switching nights never rebuilds the map.
+ */
 export const buildScheduleContent = (nights: NightRoute[], mode: ViewMode) => {
-  const graphics = nights.flatMap(({ id, route }) => {
+  const byNight = new Map<string, Graphic[]>();
+  for (const { id, route } of nights) {
     const night = SCHEDULE.nights[id];
-    return [
+    byNight.set(id, [
       new Graphic({
         geometry: toPolyline(route.slice(0, route.length)),
         symbol: { type: 'simple-line', color: night.color, width: 4 }
       }),
       routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode)
-    ];
-  });
+    ]);
+  }
   const boundary = boundaryGraphic();
-  const layer = new GraphicsLayer({ graphics: [boundary, ...graphics] });
-  return { layer, boundary, stopGraphics: [] as Graphic[], bind: (): (() => void) => () => undefined };
+  const layer = new GraphicsLayer({ graphics: [boundary, ...[...byNight.values()].flat()] });
+  /** Shows one night's route, or every night when `id` is undefined. */
+  const showNight = (id?: string) => {
+    for (const [nightId, graphics] of byNight) graphics.forEach((g) => (g.visible = !id || id === nightId));
+  };
+  return { layer, boundary, stopGraphics: [] as Graphic[], bind: (): (() => void) => () => undefined, showNight };
 };
 
 /** Everything both views draw, so the 2D map and 3D scene cannot drift apart. */
@@ -249,7 +257,7 @@ export const buildContent = ({ route, stops, annotation, others, mode }: Content
     };
   };
 
-  return { layer, boundary, stopGraphics, bind };
+  return { layer, boundary, stopGraphics, bind, showNight: undefined as ((id?: string) => void) | undefined };
 };
 
 const TAP_RADIUS_PX = 32;

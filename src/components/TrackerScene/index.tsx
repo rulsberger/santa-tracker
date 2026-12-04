@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Map from '@arcgis/core/Map';
 import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
@@ -33,18 +33,33 @@ const TrackerScene = ({
   showAll,
   schedule,
   lookup,
+  visibleNight,
   viewToggle
 }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
+  const showNightRef = useRef<((id?: string) => void) | null>(null);
+  // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
+  const frame = useRef({ route, showAll, visibleNight });
+  useEffect(() => {
+    frame.current = { route, showAll, visibleNight };
+  }, [route, showAll, visibleNight]);
+  const scheduleMode = Boolean(schedule);
+  // Only the live view draws per-night content; the schedule view draws every night once and toggles visibility.
+  const liveInputs = useMemo(
+    () => (scheduleMode ? undefined : { route, stops, annotation, others }),
+    [scheduleMode, route, stops, annotation, others]
+  );
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = schedule
-      ? buildScheduleContent(schedule, '3d')
-      : buildContent({ route, stops, annotation, others, mode: '3d' });
+    const content = liveInputs
+      ? buildContent({ ...liveInputs, mode: '3d' })
+      : buildScheduleContent(schedule ?? [], '3d');
+    content.showNight?.(frame.current.visibleNight);
+    showNightRef.current = content.showNight ?? null;
     const resultLayer = new GraphicsLayer({ elevationInfo: { mode: 'relative-to-ground' } });
     let scene: Map;
     if (hasApiKey()) {
@@ -91,9 +106,11 @@ const TrackerScene = ({
     const onReady = () => {
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.environment.lighting.directShadowsEnabled = false;
-      el.view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { animate: false }).catch(() => {
-        /* interrupted by user navigation; nothing to do */
-      });
+      el.view
+        .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
+        .catch(() => {
+          /* interrupted by user navigation; nothing to do */
+        });
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
@@ -112,7 +129,17 @@ const TrackerScene = ({
         if (el.map !== scene) scene.destroy();
       }, 1000);
     };
-  }, [route, stops, annotation, others, showAll, schedule, lookup]);
+  }, [schedule, lookup, liveInputs]);
+
+  // Switching night in the schedule view only toggles visibility and re-frames the existing scene.
+  useEffect(() => {
+    showNightRef.current?.(visibleNight);
+    const view = ref.current?.view;
+    if (!scheduleMode || !view?.ready) return;
+    view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { duration: 600 }).catch(() => {
+      /* interrupted by user navigation; nothing to do */
+    });
+  }, [visibleNight, showAll, route, scheduleMode]);
 
   return (
     <arcgis-scene ref={ref}>
