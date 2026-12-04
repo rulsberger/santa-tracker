@@ -5,12 +5,12 @@
     "median_before_m": 7.26,
     "median_after_m": 5.33
   },
-  "route_length_m": 34996,
+  "route_length_m": 35521,
   "unique_street_length_m": 17815,
-  "duplicated_arcs": 193,
+  "duplicated_arcs": 211,
   "arrowhead_votes_used": 156,
-  "directed_chains": 80,
-  "total_chains": 195,
+  "directed_chains": 87,
+  "total_chains": 213,
   "unmatched_skeleton_px": 4572,
   "skeleton_px": 26368,
   "bridged_gaps": [
@@ -254,6 +254,6 @@
     "Woodside Court",
     "Woodside Drive"
   ],
-  "vertices": 3577,
-  "segments": 576
+  "vertices": 3631,
+  "segments": 599
 }

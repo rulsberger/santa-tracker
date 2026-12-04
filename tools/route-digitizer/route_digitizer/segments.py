@@ -37,9 +37,9 @@ def build_segments(
     """Return [{id, street, startM, endM}] covering the route end to end with no gaps.
 
     Each arc (street piece between two intersections) becomes one segment, or equal parts if it exceeds
-    `max_m`. Arcs shorter than `min_m` are merged into the previous segment to avoid noise.
+    `max_m`. Arcs shorter than `min_m` are folded into the previous arc of the same street to avoid noise.
     """
-    segments: list[dict] = []
+    ranges: list[list] = []  # [start, end, street] per arc, short arcs folded into the previous one
     pos = 0.0
     for arc, raw in zip(arcs, arc_lengths):
         length = raw * scale  # scale maps UTM metres onto the app's chainage metric
@@ -48,19 +48,23 @@ def build_segments(
         names = sorted(n for n in chains[arc.chain].names if n)
         street = names[0] if names else ""
         end = pos + length
-        if length < min_m and segments:
-            segments[-1]["endM"] = round(end, 1)
+        if length < min_m and ranges and ranges[-1][2] == street:
+            ranges[-1][1] = end
         else:
-            parts = max(1, math.ceil(length / max_m))
-            for i in range(parts):
-                segments.append(
-                    {
-                        "street": street,
-                        "startM": round(pos + length * i / parts, 1),
-                        "endM": round(pos + length * (i + 1) / parts, 1),
-                    }
-                )
+            ranges.append([pos, end, street])
         pos = end
+    # Subdividing after merging keeps every segment within max_m.
+    segments: list[dict] = []
+    for start, end, street in ranges:
+        parts = max(1, math.ceil((end - start) / max_m))
+        for i in range(parts):
+            segments.append(
+                {
+                    "street": street,
+                    "startM": round(start + (end - start) * i / parts, 1),
+                    "endM": round(start + (end - start) * (i + 1) / parts, 1),
+                }
+            )
     for n, seg in enumerate(segments):
         seg["id"] = f"{prefix}-{n:04d}"
     return [{"id": s["id"], "street": s["street"], "startM": s["startM"], "endM": s["endM"]} for s in segments]

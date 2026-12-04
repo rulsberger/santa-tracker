@@ -23,4 +23,9 @@ describe('segmentStatusAt', () => {
     expect(segmentStatusAt(seg, 150)).toBe('current');
     expect(segmentStatusAt(seg, 200)).toBe('visited');
   });
+
+  it('is visited at the true route end when the rounded endM sits just beyond it', () => {
+    expect(segmentStatusAt({ ...seg, endM: 200.04 }, 200)).toBe('visited');
+    expect(segmentStatusAt({ ...seg, endM: 200.4 }, 200)).toBe('current');
+  });
 });

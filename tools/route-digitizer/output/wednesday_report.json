@@ -5,12 +5,12 @@
     "median_before_m": 8.28,
     "median_after_m": 4.3
   },
-  "route_length_m": 32169,
+  "route_length_m": 32803,
   "unique_street_length_m": 20327,
-  "duplicated_arcs": 161,
+  "duplicated_arcs": 174,
   "arrowhead_votes_used": 189,
-  "directed_chains": 94,
-  "total_chains": 206,
+  "directed_chains": 103,
+  "total_chains": 222,
   "unmatched_skeleton_px": 2918,
   "skeleton_px": 30033,
   "bridged_gaps": [
@@ -104,6 +104,6 @@
     "West Summit Avenue",
     "Yale Street"
   ],
-  "vertices": 3348,
-  "segments": 555
+  "vertices": 3416,
+  "segments": 581
 }

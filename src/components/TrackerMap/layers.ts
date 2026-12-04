@@ -103,9 +103,12 @@ const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode)
 
 export type SegmentStatus = 'upcoming' | 'current' | 'visited';
 
+/** Exported chainages are rounded to 0.1 m, so the route's true end can fall just short of the last endM. */
+const END_TOLERANCE_M = 0.1;
+
 /** Visited once the last-viewed position has passed the segment's end; current while it is inside it. */
 export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =>
-  mHigh >= s.endM ? 'visited' : mHigh > s.startM ? 'current' : 'upcoming';
+  mHigh >= s.endM - END_TOLERANCE_M ? 'visited' : mHigh > s.startM ? 'current' : 'upcoming';
 
 const segmentSymbol = (status: SegmentStatus) =>
   status === 'visited'
