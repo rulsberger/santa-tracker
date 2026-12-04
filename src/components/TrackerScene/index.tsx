@@ -17,6 +17,7 @@ import {
 } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult } from '../TrackerMap/addressResult';
 import { revealWhenReady } from '../TrackerMap/reveal';
+import { createGoogleMesh } from './googleMesh';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
@@ -54,8 +55,9 @@ const TrackerScene = ({
       // The item's own layers are dropped, and the content is attached even if the item only partly loads
       // (for example when its Google mesh layer is rejected).
       const attach = () => {
+        const mesh = createGoogleMesh();
         webScene.layers.removeAll();
-        webScene.layers.addMany([content.layer, resultLayer]);
+        webScene.layers.addMany([...(mesh ? [mesh] : []), content.layer, resultLayer]);
       };
       webScene.when(attach, (error: unknown) => {
         console.error('Failed to fully load the web scene', error);
