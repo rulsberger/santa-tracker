@@ -12,7 +12,7 @@ export const appConfig: AppConfig = {
     'zoom': 10
   },
   portalUrl: 'https://apl.maps.arcgis.com/',
-  applicationTitle: 'Application Title',
-  applicationDescription: 'Application Description',
+  applicationTitle: 'Fircrest Santa Tracker',
+  applicationDescription: 'A community companion to the Fircrest Santa Sleigh Ride',
   applicationId: '55DVg0Bhw8eNhX7V'
 };
