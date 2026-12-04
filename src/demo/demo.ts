@@ -2,8 +2,9 @@ import { Route } from '../eta/route';
 import { drive } from '../../tools/sim/simulate';
 import type { DriveOptions } from '../../tools/sim/simulate';
 import { MockSource } from '../source/mock';
-import { wednesdayRoute } from '../data/routes/wednesday';
-import { thursdayRoute } from '../data/routes/thursday';
+import { wednesdayRoute, wednesdaySegments } from '../data/routes/wednesday';
+import { thursdayRoute, thursdaySegments } from '../data/routes/thursday';
+import type { RouteSegment } from '../data/routes/types';
 
 export interface Stop {
   id: string;
@@ -43,6 +44,8 @@ export interface Night {
   /** Display date for the night. */
   date: string;
   route: Route;
+  /** Progress segments along the route, drawn visited or upcoming. */
+  segments: RouteSegment[];
   stops: Stop[];
   createSource: () => MockSource;
 }
@@ -57,6 +60,7 @@ export const demoNights: Night[] = [
     label: 'North End',
     date: 'Wed, Dec 16',
     route: demoRoute,
+    segments: wednesdaySegments,
     stops: demoStops,
     createSource: () =>
       simulate(
@@ -77,6 +81,7 @@ export const demoNights: Night[] = [
     label: 'South End',
     date: 'Thu, Dec 17',
     route: southRoute,
+    segments: thursdaySegments,
     stops: southStops,
     createSource: () =>
       simulate(

@@ -13,6 +13,7 @@ import { SCHEDULE } from '../../data/schedule';
 import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
+import type { RouteSegment } from '../../data/routes/types';
 
 export type ViewMode = '2d' | '3d';
 
@@ -28,6 +29,8 @@ const HEADING_SPAN_M = 15;
 export interface NightLayerInput extends NightRoute {
   /** Live only: the stops drawn along this night's route. */
   stops?: Stop[];
+  /** Live only: progress segments, drawn upcoming, current or visited as the sleigh passes. */
+  segments?: RouteSegment[];
 }
 
 type LonLat = { lon: number; lat: number };
@@ -98,6 +101,31 @@ const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode)
   return new Graphic({ geometry: toPoint(route.lonLatAt(route.length / 2)), symbol });
 };
 
+export type SegmentStatus = 'upcoming' | 'current' | 'visited';
+
+/** Visited once the last-viewed position has passed the segment's end; current while it is inside it. */
+export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =>
+  mHigh >= s.endM ? 'visited' : mHigh > s.startM ? 'current' : 'upcoming';
+
+const segmentSymbol = (status: SegmentStatus) =>
+  status === 'visited'
+    ? { type: 'simple-line' as const, color: EVERGREEN, width: 5 }
+    : status === 'current'
+      ? { type: 'simple-line' as const, color: GOLD, width: 6 }
+      : { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const };
+
+/** Restyles only the segments whose state changed since the last paint. */
+const paintSegments = (
+  night: { segments: RouteSegment[]; graphics: Graphic[]; status: SegmentStatus[] },
+  mHigh: number
+) =>
+  night.segments.forEach((s, i) => {
+    const status = segmentStatusAt(s, mHigh);
+    if (status === night.status[i]) return;
+    night.status[i] = status;
+    night.graphics[i].symbol = segmentSymbol(status) as unknown as Graphic['symbol'];
+  });
+
 const stopSymbol = (selected: boolean) => ({
   type: 'simple-marker' as const,
   style: 'circle' as const,
@@ -155,9 +183,12 @@ const boundaryGraphic = () =>
  */
 export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, live: boolean) => {
   const byNight = new Map<string, Graphic[]>();
-  const progress = new Map<string, { route: Route; upcoming: Graphic; traveled: Graphic }>();
+  const progress = new Map<
+    string,
+    { route: Route; segments: RouteSegment[]; graphics: Graphic[]; status: SegmentStatus[] }
+  >();
   const stopGraphics: Graphic[] = [];
-  for (const { id, route, stops = [] } of nights) {
+  for (const { id, route, stops = [], segments = [] } of nights) {
     const night = SCHEDULE.nights[id];
     const label = routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode);
     if (!live) {
@@ -170,15 +201,15 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       ]);
       continue;
     }
-    // Live: the same routes, restyled as upcoming (gold dashes) and traveled (solid green) by the tracker.
-    const upcoming = new Graphic({
-      geometry: toPolyline(route.slice(0, route.length)),
-      symbol: { type: 'simple-line', color: GOLD, width: 4, style: 'dash' }
-    });
-    const traveled = new Graphic({
-      geometry: toPolyline(route.slice(0, 0)),
-      symbol: { type: 'simple-line', color: EVERGREEN, width: 5 }
-    });
+    // Live: the route as segments, restyled upcoming, current or visited by the tracker.
+    const segmentGraphics = segments.map(
+      (s) =>
+        new Graphic({
+          geometry: toPolyline(route.slice(s.startM, s.endM)),
+          attributes: { id: s.id, street: s.street },
+          symbol: segmentSymbol('upcoming')
+        })
+    );
     const stopsOfNight = stops.map(
       (s) =>
         new Graphic({
@@ -188,8 +219,8 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
         })
     );
     stopGraphics.push(...stopsOfNight);
-    progress.set(id, { route, upcoming, traveled });
-    byNight.set(id, [upcoming, traveled, ...stopsOfNight, label]);
+    progress.set(id, { route, segments, graphics: segmentGraphics, status: segments.map(() => 'upcoming') });
+    byNight.set(id, [...segmentGraphics, ...stopsOfNight, label]);
   }
   const boundary = boundaryGraphic();
   // Hidden until the tracker reports a position. It starts at the first route point because a graphic without a
@@ -216,8 +247,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     const snap = tracker.snapshot;
     const night = active ? progress.get(active) : undefined;
     if (!night || !snap) return;
-    night.traveled.geometry = toPolyline(night.route.slice(0, snap.mHigh));
-    night.upcoming.geometry = toPolyline(night.route.slice(snap.mHigh, night.route.length));
+    paintSegments(night, snap.mHigh);
     sleigh.visible = Boolean(snap.snapped);
     if (snap.snapped) sleigh.geometry = toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
     if (mode === '3d')
@@ -229,8 +259,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     active = id;
     for (const [nightId, p] of progress) {
       if (nightId === id) continue;
-      p.traveled.geometry = toPolyline(p.route.slice(0, 0));
-      p.upcoming.geometry = toPolyline(p.route.slice(0, p.route.length));
+      paintSegments(p, 0);
     }
     sleigh.visible = false;
     applySnapshot();
