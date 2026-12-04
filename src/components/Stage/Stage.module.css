@@ -2,9 +2,36 @@
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  /* Shown while a map or scene loads and fades in, so there is never a blank white flash. */
+  background: linear-gradient(180deg, #cfe0e8 0%, #eef3f1 100%);
 }
 
 .stage > :first-child {
   position: absolute;
   inset: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.loading {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 18px;
+  background: #fff;
+  color: #14452f;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+  pointer-events: none;
 }

@@ -13,41 +13,59 @@
  * limitations under the License.
  */
 
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable } from 'mobx';
 
 export interface Error {
-    name: string | null;
-    message: string | null;
+  name: string | null;
+  message: string | null;
 }
 
+/** Live mode is only selectable when the URL carries `?demo=live`; until a real feed exists it uses synthetic data. */
+export const isDemoLive = (search: string) => new URLSearchParams(search).get('demo') === 'live';
+
 class State {
-    viewLoaded: boolean = false
-    error: Error = null
+  viewLoaded: boolean = false;
+  error: Error = null;
+  readonly liveEnabled: boolean = typeof window !== 'undefined' && isDemoLive(window.location.search);
+  liveMode: boolean = false;
+  /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
+  addressPopupOpen: boolean = false;
 
-    constructor() {
-        makeObservable(this, {
-            viewLoaded: observable,
-            setViewLoaded: action,
-            error: observable,
-            setError: action
-        })
+  constructor() {
+    makeObservable(this, {
+      viewLoaded: observable,
+      setViewLoaded: action,
+      error: observable,
+      setError: action,
+      liveMode: observable,
+      setLiveMode: action,
+      addressPopupOpen: observable,
+      setAddressPopupOpen: action
+    });
+  }
+
+  setAddressPopupOpen(open: boolean) {
+    this.addressPopupOpen = open;
+  }
+
+  setLiveMode(on: boolean) {
+    this.liveMode = on && this.liveEnabled;
+  }
+
+  setViewLoaded() {
+    this.viewLoaded = true;
+  }
+
+  setError({ name, message }: Error) {
+    if (name && message) {
+      this.error = {
+        name,
+        message
+      };
+    } else {
+      this.error = null;
     }
-
-    setViewLoaded() {
-        this.viewLoaded = true;
-    }
-
-    setError({ name, message }: Error) {
-        if (name && message) {
-            this.error = {
-                name, message
-            }
-        } else {
-            this.error = null;
-        }
-
-    }
-
+  }
 }
 
 const state = new State();

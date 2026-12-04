@@ -23,4 +23,23 @@ describe('InfoSheet', () => {
     fireEvent.click(handle);
     expect(sheet.dataset.snap).toBe('half');
   });
+
+  it('drops to peek when collapse turns true, and can be re-expanded', () => {
+    const { getByRole, getByTestId, rerender } = render(<InfoSheet heading='h'>x</InfoSheet>);
+    const sheet = getByTestId('info-sheet');
+    rerender(
+      <InfoSheet heading='h' collapse>
+        x
+      </InfoSheet>
+    );
+    expect(sheet.dataset.snap).toBe('peek');
+    fireEvent.click(getByRole('button'));
+    expect(sheet.dataset.snap).toBe('half');
+    rerender(
+      <InfoSheet heading='h' collapse>
+        x
+      </InfoSheet>
+    );
+    expect(sheet.dataset.snap).toBe('half');
+  });
 });

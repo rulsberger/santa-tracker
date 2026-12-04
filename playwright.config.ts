@@ -6,7 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // The unbundled dev server and WebGL maps stall when every test loads at once, so cap local parallelism.
+  workers: process.env.CI ? 1 : 3,
   reporter: [['html'], ['list']],
   use: {
     baseURL: 'http://localhost:3100',

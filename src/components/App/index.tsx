@@ -19,14 +19,19 @@ import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
-import { Stage } from '../Stage';
+import { Stage, StageLayer, StageLoading } from '../Stage';
 import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
+import state from '../../stores/state';
+import { LiveToggle } from '../LiveToggle';
+import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
+import { MapChips } from '../MapChips';
 import type { ViewMode } from '../TrackerMap/layers';
+import { FADE_MS, MAX_WAIT_MS, VIEW_REVEALED } from '../TrackerMap/reveal';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
@@ -57,8 +62,34 @@ const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
   const [showAll, setShowAll] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
+  // The view being replaced stays mounted underneath until the new one has faded in.
+  const [leaving, setLeaving] = useState<ViewMode | null>(null);
   const canShow3d = useMemo(supportsWebGL2, []);
+
+  useEffect(() => {
+    if (!leaving) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const clear = () => setLeaving(null);
+    const onRevealed = () => {
+      clearTimeout(timer);
+      timer = setTimeout(clear, FADE_MS);
+    };
+    // Backstop for a view that was already revealed (switching back mid-transition) or never reports in.
+    timer = setTimeout(clear, MAX_WAIT_MS + FADE_MS + 500);
+    document.addEventListener(VIEW_REVEALED, onRevealed);
+    return () => {
+      document.removeEventListener(VIEW_REVEALED, onRevealed);
+      clearTimeout(timer);
+    };
+  }, [leaving]);
+
+  // Fetch the 3D chunk in the background so switching views doesn't wait on the download.
+  useEffect(() => {
+    if (canShow3d) void import('../TrackerScene');
+  }, [canShow3d]);
   const chooseView = (mode: ViewMode) => {
+    if (mode === viewMode) return;
+    setLeaving(viewMode);
     setViewMode(mode);
     try {
       localStorage.setItem(VIEW_KEY, mode);
@@ -73,51 +104,74 @@ const App = observer(() => {
     if (id !== ALL) setNightId(id);
   };
 
-  const others = useMemo(
-    () =>
-      demoNights
-        .filter((n) => n.id !== night.id)
-        .map((n) => ({ id: n.id, annotation: `${n.label} · ${n.date}`, route: n.route })),
-    [night]
-  );
+  const live = state.liveMode;
+  const nights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops })), []);
+  const visibleNight = showAll ? undefined : night.id;
 
   useEffect(() => {
+    if (!live) return;
     const source = night.createSource();
     tracker.start(night.route, source, () => source.virtualNow());
     return () => tracker.stop();
-  }, [night]);
+  }, [night, live]);
 
-  const state = tracker.snapshot?.state;
+  const trackerState = live ? tracker.snapshot?.state : undefined;
+  const viewToggle = (
+    <MapChips>
+      <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose} compact></NightSwitcher>
+      {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
+    </MapChips>
+  );
+
+  const renderView = (mode: ViewMode) =>
+    mode === '3d' ? (
+      <Suspense fallback={null}>
+        <TrackerScene
+          nights={nights}
+          nightId={night.id}
+          route={night.route}
+          live={live}
+          showAll={showAll}
+          visibleNight={visibleNight}
+          viewToggle={viewToggle}
+        />
+      </Suspense>
+    ) : (
+      <TrackerMap
+        nights={nights}
+        nightId={night.id}
+        route={night.route}
+        live={live}
+        showAll={showAll}
+        visibleNight={visibleNight}
+        viewToggle={viewToggle}
+      ></TrackerMap>
+    );
+  const layers = leaving && leaving !== viewMode ? [leaving, viewMode] : [viewMode];
 
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={state ? STATE_LABEL[state] : undefined}></AppHeader>
+        <AppHeader statusLabel={trackerState ? STATE_LABEL[trackerState] : undefined}>
+          <LiveToggle></LiveToggle>
+        </AppHeader>
         <Stage>
-          {viewMode === '3d' ? (
-            <Suspense fallback={null}>
-              <TrackerScene
-                route={night.route}
-                stops={night.stops}
-                annotation={` · `}
-                others={others}
-                showAll={showAll}
-              />
-            </Suspense>
-          ) : (
-            <TrackerMap
-              route={night.route}
-              stops={night.stops}
-              annotation={` · `}
-              others={others}
-              showAll={showAll}
-            ></TrackerMap>
-          )}
-          {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
-          <InfoSheet heading='Where is Santa?'>
-            <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose}></NightSwitcher>
-            <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
-            <FindMyStreet stops={night.stops}></FindMyStreet>
+          {layers.map((mode) => (
+            // The previous view stays underneath, inert, until the new one has faded in.
+            <StageLayer key={mode} inert={mode !== viewMode}>
+              {renderView(mode)}
+            </StageLayer>
+          ))}
+          {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
+          <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen}>
+            {live ? (
+              <>
+                <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
+                <FindMyStreet stops={night.stops}></FindMyStreet>
+              </>
+            ) : (
+              <ScheduleSummary></ScheduleSummary>
+            )}
           </InfoSheet>
         </Stage>
         <AppFooter></AppFooter>

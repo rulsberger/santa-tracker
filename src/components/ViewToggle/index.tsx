@@ -6,7 +6,7 @@ export interface ViewToggleProps {
   onChange: (mode: ViewMode) => void;
 }
 
-/** Small 2D | 3D control that sits on the map under the zoom buttons. */
+/** Compact 2D | 3D chip. Rendered inside MapChips. */
 export const ViewToggle = ({ value, onChange }: ViewToggleProps) => (
   <div className={styles.group} role='group' aria-label='Map view'>
     {(['2d', '3d'] as const).map((mode) => (

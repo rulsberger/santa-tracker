@@ -1,60 +1,146 @@
 import { useEffect, useRef } from 'react';
 import Map from '@arcgis/core/Map';
 import Ground from '@arcgis/core/Ground';
+import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
+import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
-import { buildContent, fitExtent, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
+import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
+import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
+import state from '../../stores/state';
+import { installPopupTheme } from '../TrackerMap/popupTheme';
+import { revealWhenReady } from '../TrackerMap/reveal';
+import { createGoogleMesh } from './googleMesh';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
+import '@arcgis/map-components/components/arcgis-search';
 import '@arcgis/map-components/components/arcgis-zoom';
 
 const TILT_DEGREES = 50;
 
 /** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
-const TrackerScene = ({ route, stops, annotation, others = [], showAll }: TrackerMapProps) => {
+const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNight, viewToggle }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
+  const searchRef = useRef<HTMLArcgisSearchElement>(null);
+  const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
+  // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
+  const frame = useRef({ route, showAll, visibleNight, nightId, live });
+  useEffect(() => {
+    frame.current = { route, showAll, visibleNight, nightId, live };
+  }, [route, showAll, visibleNight, nightId, live]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = buildContent({ route, stops, annotation, others, mode: '3d' });
-    // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D building services.
-    const scene = new Map({ basemap: osmBasemap(), ground: new Ground({ layers: [] }), layers: [content.layer] });
+    const content = buildNightsLayers(nights, '3d');
+    content.showNight(frame.current.visibleNight);
+    content.setActiveNight(frame.current.nightId);
+    content.setLive(frame.current.live);
+    contentRef.current = content;
+    const resultLayer = new GraphicsLayer({ elevationInfo: { mode: 'relative-to-ground' } });
+    let scene: Map;
+    if (hasApiKey()) {
+      // A standard ArcGIS basemap over world terrain. The scene item itself is not loaded because its Google mesh
+      // layer fails to initialize and takes the whole item down with it.
+      const mesh = createGoogleMesh();
+      scene = new Map({
+        basemap: 'osm-3d',
+        ground: 'world-elevation',
+        layers: [...(mesh ? [mesh] : []), ...content.layers, resultLayer]
+      });
+    } else {
+      // Flat ground and OSM tiles keep the scene free of ArcGIS credentials and metered elevation or 3D services.
+      scene = new Map({
+        basemap: osmBasemap(),
+        ground: new Ground({ layers: [] }),
+        layers: [...content.layers, resultLayer]
+      });
+    }
     el.map = scene;
+    installPopupTheme(el);
     const unbind = content.bind();
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
-      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y);
+      if (!frame.current.live) return;
+      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y, frame.current.nightId);
       if (id) tracker.selectStop(id);
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);
 
+    const search = searchRef.current;
+    const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
+      const result = e.detail?.result;
+      const geometry = result?.feature?.geometry;
+      if (!result || !(geometry instanceof Point)) return;
+      installPopupTheme(el);
+      showAddressResult(el.view, resultLayer, nights, geometry, result.name);
+    };
+    const onClear = () => clearAddressResult(el.view, resultLayer);
+    if (search) {
+      search.sources.removeAll();
+      search.sources.add(createSearchSource());
+      search.addEventListener('arcgisSelectResult', onSelect as EventListener);
+      search.addEventListener('arcgisSearchClear', onClear);
+    }
+
+    let popupWatch: __esri.WatchHandle | undefined;
     const onReady = () => {
+      installPopupTheme(el);
+      popupWatch?.remove();
+      popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
       el.view.environment.lighting.directShadowsEnabled = false;
-      el.view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { animate: false }).catch(() => {
-        /* interrupted by user navigation; nothing to do */
-      });
+      el.view
+        .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
+        .catch(() => {
+          /* interrupted by user navigation; nothing to do */
+        });
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
+    const stopReveal = revealWhenReady(el);
 
     return () => {
+      popupWatch?.remove();
+      state.setAddressPopupOpen(false);
+      stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
+      search?.removeEventListener('arcgisSelectResult', onSelect as EventListener);
+      search?.removeEventListener('arcgisSearchClear', onClear);
       // Destroying a map under a live SceneView breaks its render loop. When the element is being removed the
       // view disposes of its map itself, so only destroy the map when this same view has moved on to a new one.
       setTimeout(() => {
         if (el.map !== scene) scene.destroy();
       }, 1000);
     };
-  }, [route, stops, annotation, others, showAll]);
+  }, [nights]);
+
+  // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing scene.
+  useEffect(() => {
+    contentRef.current?.setLive(live);
+    contentRef.current?.showNight(visibleNight);
+    contentRef.current?.setActiveNight(nightId);
+    const view = ref.current?.view;
+    if (!view?.ready) return;
+    view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { duration: 600 }).catch(() => {
+      /* interrupted by user navigation; nothing to do */
+    });
+  }, [live, visibleNight, nightId, showAll, route]);
 
   return (
     <arcgis-scene ref={ref}>
-      <arcgis-zoom slot='top-left'></arcgis-zoom>
+      <arcgis-search
+        ref={searchRef}
+        slot='top-left'
+        includeDefaultSourcesDisabled
+        popupDisabled
+        resultGraphicDisabled
+      ></arcgis-search>
+      {viewToggle}
+      <arcgis-zoom slot='bottom-left'></arcgis-zoom>
     </arcgis-scene>
   );
 };

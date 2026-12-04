@@ -1,4 +1,5 @@
 import Basemap from '@arcgis/core/Basemap';
+import esriConfig from '@arcgis/core/config';
 import WebTileLayer from '@arcgis/core/layers/WebTileLayer';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
@@ -8,6 +9,8 @@ import Polygon from '@arcgis/core/geometry/Polygon';
 import { reaction } from 'mobx';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
+import { SCHEDULE } from '../../data/schedule';
+import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
 import type { Stop } from '../../demo/demo';
 
@@ -22,20 +25,9 @@ const SLEIGH_HEIGHT_M = 45;
 /** Distance either side of Santa used to read the direction of travel from the route. */
 const HEADING_SPAN_M = 15;
 
-export interface OtherNight {
-  id: string;
-  annotation: string;
-  route: Route;
-}
-
-export interface ContentOptions {
-  route: Route;
-  stops: Stop[];
-  /** Annotation shown on the active route, e.g. "North End · Wed, Dec 16". */
-  annotation: string;
-  /** Other nights, drawn dimmed so both routes are visible by default. */
-  others: OtherNight[];
-  mode: ViewMode;
+export interface NightLayerInput extends NightRoute {
+  /** Live only: the stops drawn along this night's route. */
+  stops?: Stop[];
 }
 
 type LonLat = { lon: number; lat: number };
@@ -55,6 +47,9 @@ export const osmBasemap = () =>
       })
     ]
   });
+
+/** The items are private, so they only load when an API key is configured; otherwise the OSM basemap is used. */
+export const hasApiKey = () => Boolean(esriConfig.apiKey);
 
 /** Compass bearing in degrees (0 = north, clockwise) from a to b. */
 export const bearing = (a: LonLat, b: LonLat) => {
@@ -144,33 +139,8 @@ export const boundaryGeometry = () =>
     spatialReference: { wkid: 4326 }
   });
 
-/** Everything both views draw, so the 2D map and 3D scene cannot drift apart. */
-export const buildContent = ({ route, stops, annotation, others, mode }: ContentOptions) => {
-  const upcoming = new Graphic({
-    geometry: toPolyline(route.slice(0, route.length)),
-    symbol: { type: 'simple-line', color: GOLD, width: 4, style: 'dash' }
-  });
-  const traveled = new Graphic({
-    geometry: toPolyline(route.slice(0, 0)),
-    symbol: { type: 'simple-line', color: EVERGREEN, width: 5 }
-  });
-  const sleigh = new Graphic({ symbol: sleighSymbol(mode) });
-  const stopGraphics = stops.map(
-    (s) =>
-      new Graphic({
-        geometry: toPoint(route.lonLatAt(s.m)),
-        attributes: { id: s.id, label: s.label },
-        symbol: stopSymbol(false)
-      })
-  );
-  const otherGraphics = others.flatMap((o) => [
-    new Graphic({
-      geometry: toPolyline(o.route.slice(0, o.route.length)),
-      symbol: { type: 'simple-line', color: '#8a9a92', width: 3, style: 'dash' }
-    }),
-    routeLabel(o.route, o.annotation, false, mode)
-  ]);
-  const boundary = new Graphic({
+const boundaryGraphic = () =>
+  new Graphic({
     geometry: boundaryGeometry(),
     symbol: {
       type: 'simple-fill',
@@ -178,36 +148,98 @@ export const buildContent = ({ route, stops, annotation, others, mode }: Content
       outline: { color: EVERGREEN, width: 2, style: 'short-dash' }
     }
   });
+
+/**
+ * Every night's route, drawn once; `showNight` just toggles visibility so switching nights never rebuilds the map.
+ * Schedule: each night in its own color. Live: the same routes restyled by tracker progress, plus stops and the sleigh.
+ */
+export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, live: boolean) => {
+  const byNight = new Map<string, Graphic[]>();
+  const progress = new Map<string, { route: Route; upcoming: Graphic; traveled: Graphic }>();
+  const stopGraphics: Graphic[] = [];
+  for (const { id, route, stops = [] } of nights) {
+    const night = SCHEDULE.nights[id];
+    const label = routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode);
+    if (!live) {
+      byNight.set(id, [
+        new Graphic({
+          geometry: toPolyline(route.slice(0, route.length)),
+          symbol: { type: 'simple-line', color: night.color, width: 4 }
+        }),
+        label
+      ]);
+      continue;
+    }
+    // Live: the same routes, restyled as upcoming (gold dashes) and traveled (solid green) by the tracker.
+    const upcoming = new Graphic({
+      geometry: toPolyline(route.slice(0, route.length)),
+      symbol: { type: 'simple-line', color: GOLD, width: 4, style: 'dash' }
+    });
+    const traveled = new Graphic({
+      geometry: toPolyline(route.slice(0, 0)),
+      symbol: { type: 'simple-line', color: EVERGREEN, width: 5 }
+    });
+    const stopsOfNight = stops.map(
+      (s) =>
+        new Graphic({
+          geometry: toPoint(route.lonLatAt(s.m)),
+          attributes: { id: s.id, label: s.label, nightId: id },
+          symbol: stopSymbol(false)
+        })
+    );
+    stopGraphics.push(...stopsOfNight);
+    progress.set(id, { route, upcoming, traveled });
+    byNight.set(id, [upcoming, traveled, ...stopsOfNight, label]);
+  }
+  const boundary = boundaryGraphic();
+  // Hidden until the tracker reports a position. It starts at the first route point because a graphic without a
+  // geometry makes the 3D view warn.
+  const first = nights[0]?.route.lonLatAt(0);
+  const sleigh = new Graphic({
+    geometry: first ? toPoint(first, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined) : undefined,
+    symbol: sleighSymbol(mode),
+    visible: false
+  });
   const layer = new GraphicsLayer({
-    graphics: [
-      boundary,
-      ...otherGraphics,
-      upcoming,
-      traveled,
-      ...stopGraphics,
-      routeLabel(route, annotation, true, mode),
-      sleigh
-    ],
+    graphics: [boundary, ...[...byNight.values()].flat(), ...(live ? [sleigh] : [])],
     // Lift the 3D sleigh so the object sits on the ground instead of being half buried.
     elevationInfo: mode === '3d' ? { mode: 'relative-to-ground', offset: 0 } : undefined
   });
 
-  /** Keeps the graphics in step with the tracker store. Returns a disposer. */
-  const bind = () => {
-    const disposeSnapshot = reaction(
-      () => tracker.snapshot,
-      (snap) => {
-        if (!snap) return;
-        traveled.geometry = toPolyline(route.slice(0, snap.mHigh));
-        upcoming.geometry = toPolyline(route.slice(snap.mHigh, route.length));
-        sleigh.geometry = snap.snapped
-          ? toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined)
-          : undefined;
-        if (mode === '3d')
-          sleigh.symbol = sleighSymbol(mode, routeHeading(route, snap.mHigh)) as unknown as typeof sleigh.symbol;
-      },
-      { fireImmediately: true }
-    );
+  /** Shows one night's route, or every night when `id` is undefined. */
+  const showNight = (id?: string) => {
+    for (const [nightId, graphics] of byNight) graphics.forEach((g) => (g.visible = !id || id === nightId));
+  };
+
+  let active: string | undefined;
+  const applySnapshot = () => {
+    const snap = tracker.snapshot;
+    const night = active ? progress.get(active) : undefined;
+    if (!night || !snap) return;
+    night.traveled.geometry = toPolyline(night.route.slice(0, snap.mHigh));
+    night.upcoming.geometry = toPolyline(night.route.slice(snap.mHigh, night.route.length));
+    sleigh.visible = Boolean(snap.snapped);
+    if (snap.snapped) sleigh.geometry = toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
+    if (mode === '3d')
+      sleigh.symbol = sleighSymbol(mode, routeHeading(night.route, snap.mHigh)) as unknown as typeof sleigh.symbol;
+  };
+  /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is hidden. */
+  const setActiveNight = (id: string) => {
+    if (id === active) return;
+    active = id;
+    for (const [nightId, p] of progress) {
+      if (nightId === id) continue;
+      p.traveled.geometry = toPolyline(p.route.slice(0, 0));
+      p.upcoming.geometry = toPolyline(p.route.slice(0, p.route.length));
+    }
+    sleigh.visible = false;
+    applySnapshot();
+  };
+
+  /** Live: keeps the graphics in step with the tracker store. Returns a disposer. */
+  const bind = (): (() => void) => {
+    if (!live) return () => undefined;
+    const disposeSnapshot = reaction(() => tracker.snapshot, applySnapshot, { fireImmediately: true });
     const disposeSelection = reaction(
       () => tracker.selectedStopId,
       (id) => {
@@ -223,20 +255,43 @@ export const buildContent = ({ route, stops, annotation, others, mode }: Content
     };
   };
 
-  return { layer, boundary, stopGraphics, bind };
+  return { layer, boundary, stopGraphics, bind, showNight, setActiveNight };
+};
+
+/**
+ * Both the schedule and live layers, built once with the map. `setLive` swaps which one shows, so toggling live mode
+ * never rebuilds the map or scene.
+ */
+export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => {
+  const schedule = buildNightsContent(nights, mode, false);
+  const live = buildNightsContent(nights, mode, true);
+  const both = [schedule, live];
+  return {
+    layers: [schedule.layer, live.layer],
+    stopGraphics: live.stopGraphics,
+    bind: live.bind,
+    showNight: (id?: string) => both.forEach((c) => c.showNight(id)),
+    setActiveNight: (id: string) => both.forEach((c) => c.setActiveNight(id)),
+    setLive: (isLive: boolean) => {
+      schedule.layer.visible = !isLive;
+      live.layer.visible = isLive;
+    }
+  };
 };
 
 const TAP_RADIUS_PX = 32;
 
-/** Nearest stop within a finger-sized radius, so taps don't need pixel precision. */
+/** Nearest stop of the active night within a finger-sized radius, so taps don't need pixel precision. */
 export const pickStop = (
   view: { toScreen: (p: Point) => { x: number; y: number } | null | undefined },
   stopGraphics: Graphic[],
   x: number,
-  y: number
+  y: number,
+  nightId?: string
 ) => {
   let best: { id: string; d: number } | undefined;
   for (const g of stopGraphics) {
+    if (!g.visible || (nightId && g.attributes.nightId !== nightId)) continue;
     const p = view.toScreen(g.geometry as Point);
     if (!p) continue;
     const d = Math.hypot(p.x - x, p.y - y);
@@ -248,7 +303,7 @@ export const pickStop = (
 /** Padding that keeps the route clear of the info sheet (bottom on phones, right card on wider screens). */
 export const sheetPadding = (elementHeight: number) => {
   const phone = window.matchMedia('(max-width: 600px)').matches;
-  return { top: 0, left: 0, right: phone ? 0 : 392, bottom: phone ? Math.round(elementHeight * 0.42) : 0 };
+  return { top: 0, left: 0, right: phone ? 0 : 392, bottom: phone ? Math.round(elementHeight * 0.34) : 0 };
 };
 
 export const fitExtent = (route: Route, showAll: boolean) =>

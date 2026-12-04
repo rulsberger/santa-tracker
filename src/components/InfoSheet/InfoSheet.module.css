@@ -21,10 +21,42 @@
   height: 130px;
 }
 .sheet[data-snap='half'] {
-  height: 42%;
+  height: 34%;
 }
 .sheet[data-snap='full'] {
-  height: 85%;
+  height: 72%;
+}
+
+.tabLabel {
+  display: none;
+}
+
+/* Phone, collapsed: shrink the sheet to a small tab above the footer trees that reopens it. */
+@media (max-width: 600px) {
+  .sheet[data-snap='peek'] {
+    left: 50%;
+    right: auto;
+    bottom: 52px;
+    width: 200px;
+    height: 40px;
+    padding-bottom: 0;
+    transform: translateX(-50%);
+    border-radius: 14px 14px 0 0;
+  }
+  .sheet[data-snap='peek'] .heading,
+  .sheet[data-snap='peek'] .content,
+  .sheet[data-snap='peek'] .grip {
+    display: none;
+  }
+  .sheet[data-snap='peek'] .handle {
+    min-height: 40px;
+  }
+  .sheet[data-snap='peek'] .tabLabel {
+    display: inline;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 0.9375rem;
+    color: #14452f;
+  }
 }
 
 .handle {
@@ -69,7 +101,7 @@
   .sheet[data-snap] {
     left: auto;
     right: 16px;
-    top: 80px;
+    top: 56px; /* level with the search box (see the top-left margin in main.css) */
     bottom: auto;
     width: 360px;
     height: auto;

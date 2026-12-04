@@ -1,67 +1,174 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Map from '@arcgis/core/Map';
+import WebMap from '@arcgis/core/WebMap';
+import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
+import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
+import { getConfig } from '../../config';
 import type { Route } from '../../eta/route';
-import type { Stop } from '../../demo/demo';
-import { buildContent, fitExtent, osmBasemap, pickStop, sheetPadding, type OtherNight } from './layers';
+import {
+  buildNightsLayers,
+  fitExtent,
+  hasApiKey,
+  osmBasemap,
+  pickStop,
+  sheetPadding,
+  type NightLayerInput
+} from './layers';
+import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
+import state from '../../stores/state';
+import { installPopupTheme } from './popupTheme';
+import { revealWhenReady } from './reveal';
 
 import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
+import '@arcgis/map-components/components/arcgis-search';
 
 export interface TrackerMapProps {
+  /** Every night, drawn once. Address matching uses these routes too. */
+  nights: NightLayerInput[];
+  /** The night the tracker follows (live) and the route the view frames. */
+  nightId: string;
   route: Route;
-  stops: Stop[];
-  /** Annotation shown on the active route, e.g. "North End · Wed, Dec 16". */
-  annotation: string;
-  /** Other nights, drawn dimmed so both routes are visible by default. */
-  others?: OtherNight[];
+  /** Live mode: progress styling, stops and the sleigh instead of the address search. */
+  live?: boolean;
   /** Fit the whole city instead of the active route. */
   showAll: boolean;
+  /** Show only this night's route. All nights show when undefined. Toggles visibility, no rebuild. */
+  visibleNight?: string;
+  /** Rendered in the map's top-left stack, between the search and the zoom buttons. */
+  viewToggle?: ReactNode;
 }
 
-/** 2D map showing the route (traveled and upcoming), the stops and the sleigh marker. */
-export const TrackerMap = ({ route, stops, annotation, others = [], showAll }: TrackerMapProps) => {
+/** 2D map of every night's route, with address search, or in live mode the tracker's progress, stops and sleigh. */
+export const TrackerMap = ({
+  nights,
+  nightId,
+  route,
+  live = false,
+  showAll,
+  visibleNight,
+  viewToggle
+}: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
+  const searchRef = useRef<HTMLArcgisSearchElement>(null);
+  const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
+  // Latest framing inputs, read by the view-ready handler without rebuilding the map when they change.
+  const frame = useRef({ route, showAll, visibleNight, nightId, live });
+  useEffect(() => {
+    frame.current = { route, showAll, visibleNight, nightId, live };
+  }, [route, showAll, visibleNight, nightId, live]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const content = buildContent({ route, stops, annotation, others, mode: '2d' });
-    const map = new Map({ basemap: osmBasemap(), layers: [content.layer] });
+    const content = buildNightsLayers(nights, '2d');
+    content.showNight(frame.current.visibleNight);
+    content.setActiveNight(frame.current.nightId);
+    content.setLive(frame.current.live);
+    contentRef.current = content;
+    const resultLayer = new GraphicsLayer();
+    let map: Map | WebMap;
+    if (hasApiKey()) {
+      // The item's basemap; its operational layers are dropped because the content is drawn here, and the content is
+      // attached even if the item only partly loads.
+      const webMap = new WebMap({ portalItem: { id: getConfig().mapConfig['web-map-id'] } });
+      const attach = () => {
+        webMap.layers.removeAll();
+        webMap.layers.addMany([...content.layers, resultLayer]);
+      };
+      webMap.when(attach, (error: unknown) => {
+        // A map replaced while still loading (React StrictMode in dev) aborts its load; nothing to attach to.
+        if (error instanceof Error && error.name === 'AbortError') return;
+        console.error('Failed to fully load the web map', error);
+        attach();
+      });
+      map = webMap;
+    } else {
+      map = new Map({ basemap: osmBasemap(), layers: [...content.layers, resultLayer] });
+    }
     el.map = map;
+    installPopupTheme(el);
     const unbind = content.bind();
 
     const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
-      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y);
+      if (!frame.current.live) return;
+      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y, frame.current.nightId);
       if (id) tracker.selectStop(id);
     };
     el.addEventListener('arcgisViewClick', onClick as EventListener);
 
+    const search = searchRef.current;
+    const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
+      const result = e.detail?.result;
+      const geometry = result?.feature?.geometry;
+      if (!result || !(geometry instanceof Point)) return;
+      installPopupTheme(el);
+      showAddressResult(el.view, resultLayer, nights, geometry, result.name);
+    };
+    const onClear = () => clearAddressResult(el.view, resultLayer);
+    if (search) {
+      search.sources.removeAll();
+      search.sources.add(createSearchSource());
+      search.addEventListener('arcgisSelectResult', onSelect as EventListener);
+      search.addEventListener('arcgisSearchClear', onClear);
+    }
+
+    let popupWatch: __esri.WatchHandle | undefined;
     const onReady = () => {
+      installPopupTheme(el);
+      popupWatch?.remove();
+      popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
-      el.view.goTo(fitExtent(route, showAll), { animate: false }).catch(() => {
+      el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
         /* interrupted by user navigation; nothing to do */
       });
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
+    const stopReveal = revealWhenReady(el);
 
     return () => {
+      popupWatch?.remove();
+      state.setAddressPopupOpen(false);
+      stopReveal();
       unbind();
       el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
+      search?.removeEventListener('arcgisSelectResult', onSelect as EventListener);
+      search?.removeEventListener('arcgisSearchClear', onClear);
       // Destroying a map under a live view breaks its render loop. When the element is removed the view disposes
       // of its map itself, so only destroy the map once this same view has moved on to a new one.
       setTimeout(() => {
         if (el.map !== map) map.destroy();
       }, 1000);
     };
-  }, [route, stops, annotation, others, showAll]);
+  }, [nights]);
+
+  // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing map.
+  useEffect(() => {
+    contentRef.current?.setLive(live);
+    contentRef.current?.showNight(visibleNight);
+    contentRef.current?.setActiveNight(nightId);
+    const view = ref.current?.view;
+    if (!view?.ready) return;
+    view.goTo(fitExtent(route, showAll), { duration: 600 }).catch(() => {
+      /* interrupted by user navigation; nothing to do */
+    });
+  }, [live, visibleNight, nightId, showAll, route]);
 
   return (
     <arcgis-map ref={ref}>
-      <arcgis-zoom slot='top-left'></arcgis-zoom>
+      <arcgis-search
+        ref={searchRef}
+        slot='top-left'
+        includeDefaultSourcesDisabled
+        popupDisabled
+        resultGraphicDisabled
+      ></arcgis-search>
+      {viewToggle}
+      <arcgis-zoom slot='bottom-left'></arcgis-zoom>
     </arcgis-map>
   );
 };
