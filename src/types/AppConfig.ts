@@ -13,4 +13,6 @@ export interface AppConfig {
   applicationTitle: string;
   applicationDescription: string;
   applicationId: string;
+  /** Track Viewer feature service whose Track Lines and Last Known Locations layers are shown in live mode. */
+  trackServiceUrl?: string;
 }

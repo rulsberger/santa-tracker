@@ -63,7 +63,7 @@ export const TrackerMap = ({
     const el = ref.current;
     if (!el) return;
 
-    const content = buildNightsLayers(nights, '2d');
+    const content = buildNightsLayers(nights, '2d', getConfig().trackServiceUrl);
     content.showNight(frame.current.visibleNight);
     content.setActiveNight(frame.current.nightId);
     content.setLive(frame.current.live);

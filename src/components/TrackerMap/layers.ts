@@ -1,6 +1,7 @@
 import Basemap from '@arcgis/core/Basemap';
 import esriConfig from '@arcgis/core/config';
 import WebTileLayer from '@arcgis/core/layers/WebTileLayer';
+import FeatureLayer from '@arcgis/core/layers/FeatureLayer';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
 import Polyline from '@arcgis/core/geometry/Polyline';
@@ -290,16 +291,35 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   return { layer, boundary, stopGraphics, bind, showNight, setActiveNight };
 };
 
+const TRACK_REFRESH_MINUTES = 0.25;
+
+/** The recorded track and the last known position from the Track Viewer service, refreshed every 15 seconds. */
+export const buildTrackLayers = (serviceUrl: string) => [
+  new FeatureLayer({
+    url: `${serviceUrl}/2`,
+    title: 'Track Lines',
+    visible: false,
+    refreshInterval: TRACK_REFRESH_MINUTES
+  }),
+  new FeatureLayer({
+    url: `${serviceUrl}/1`,
+    title: 'Last Known Locations',
+    visible: false,
+    refreshInterval: TRACK_REFRESH_MINUTES
+  })
+];
+
 /**
  * Both the schedule and live layers, built once with the map. `setLive` swaps which one shows, so toggling live mode
  * never rebuilds the map or scene.
  */
-export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => {
+export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode, trackServiceUrl?: string) => {
   const schedule = buildNightsContent(nights, mode, false);
   const live = buildNightsContent(nights, mode, true);
   const both = [schedule, live];
+  const tracks = trackServiceUrl ? buildTrackLayers(trackServiceUrl) : [];
   return {
-    layers: [schedule.layer, live.layer],
+    layers: [schedule.layer, live.layer, ...tracks],
     stopGraphics: live.stopGraphics,
     bind: live.bind,
     showNight: (id?: string) => both.forEach((c) => c.showNight(id)),
@@ -307,6 +327,7 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
     setLive: (isLive: boolean) => {
       schedule.layer.visible = !isLive;
       live.layer.visible = isLive;
+      tracks.forEach((l) => (l.visible = isLive));
     }
   };
 };

@@ -14,5 +14,7 @@ export const appConfig: AppConfig = {
   portalUrl: 'https://apl.maps.arcgis.com/',
   applicationTitle: 'Application Title',
   applicationDescription: 'Application Description',
-  applicationId: 'EEI4rUrAItboprUh'
+  applicationId: 'EEI4rUrAItboprUh',
+  trackServiceUrl:
+    'https://utility.arcgis.com/usrsvcs/servers/727a09addf584068a80943e0177787c7/rest/services/55a9878b388c44bb8b5386ef789a82ee_Track_View/FeatureServer'
 };

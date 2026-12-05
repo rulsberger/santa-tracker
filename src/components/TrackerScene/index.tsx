@@ -4,6 +4,7 @@ import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import tracker from '../../stores/tracker';
+import { getConfig } from '../../config';
 import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
 import state from '../../stores/state';
@@ -33,7 +34,7 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     const el = ref.current;
     if (!el) return;
 
-    const content = buildNightsLayers(nights, '3d');
+    const content = buildNightsLayers(nights, '3d', getConfig().trackServiceUrl);
     content.showNight(frame.current.visibleNight);
     content.setActiveNight(frame.current.nightId);
     content.setLive(frame.current.live);
