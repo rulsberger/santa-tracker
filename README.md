@@ -15,6 +15,7 @@ Application template using [ArcGIS Maps SDK for JavaScript](https://developers.a
 - Address search: residents look up their address to see which neighborhood and night Santa visits (North End Wed, Dec 16; South End Thu, Dec 17; after 5:30 pm), matched to the nearest route with the distance in feet
 - Live toggle: visible but disabled at launch. Open the app with `?demo=live` to enable it and demo the live view (sleigh, ETAs, status card) with synthetic data
 - 2D map and 3D scene from ArcGIS Online items when an API key is configured, with an OpenStreetMap fallback
+- Winter effects: evening sun lighting, shadows, atmosphere and stars, plus compass, navigation and daylight controls in 3D; snowfall in both views (3D `SnowyWeather`, 2D canvas overlay). Snow starts with the parade in live mode and follows real snow otherwise; a header widget shows current Fircrest weather from the National Weather Service (`api.weather.gov`, no key) with a Snow switch. Snow is off for `prefers-reduced-motion` unless chosen
 
 ## Route digitizer
 

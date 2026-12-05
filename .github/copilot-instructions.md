@@ -24,10 +24,11 @@ React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-sh
 
 Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, not React wrappers.
 
-**State management** uses MobX with two singleton store instances:
+**State management** uses MobX with three singleton store instances:
 
 - `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveEnabled` from `?demo=live` via `isDemoLive`, `liveMode` toggled by `setLiveMode`, which is a no-op unless `liveEnabled`; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek height while it is open)
 - `src/stores/tracker.ts` — `TrackerStore` connects a `PositionSource` (`src/source`) to the `RouteTracker` engine (`src/eta`) and exposes `snapshot`. Demo data lives in `src/demo`.
+- `src/stores/effects.ts` — `EffectsStore`: Fircrest weather (`src/weather/fircrestWeather.ts`, NWS `api.weather.gov`, polled every 15 min via `startWeather()` from `App`), `snowOverride` (null = automatic; reset when live starts) and computed `snowing`/`effect`. Consumed by `WeatherWidget` (header), `SnowOverlay` (2D canvas) and `TrackerScene` (3D weather and lighting via `TrackerScene/environment.ts`, plus `arcgis-compass`, `arcgis-navigation-toggle`, `arcgis-daylight`).
 
 **Configuration** is centralized in `src/config.ts`: web map item ID, web scene item ID (`web-scene-id`), portal URL, OAuth app ID, app title/description. `VITE_ARCGIS_API_KEY` (optional, set in a git-ignored `.env*.local`) is applied to `esriConfig.apiKey` in `src/main.tsx`; the private items only load with it (`hasApiKey()` in `TrackerMap/layers.ts`), otherwise OSM + flat ground.
 
