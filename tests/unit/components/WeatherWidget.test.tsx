@@ -14,9 +14,10 @@ describe('WeatherWidget', () => {
     expect(weatherIcon('Clear')).toBe('brightness');
   });
 
-  it('renders nothing until weather is known', () => {
+  it('keeps the snow switch when weather is unavailable', () => {
     render(<WeatherWidget />);
-    expect(screen.queryByTestId('weather-widget')).toBeNull();
+    expect(screen.getByTestId('weather-widget').querySelector('calcite-switch')).not.toBeNull();
+    expect(screen.queryByLabelText(/Fircrest weather/)).toBeNull();
   });
 
   it('shows temperature and condition', () => {

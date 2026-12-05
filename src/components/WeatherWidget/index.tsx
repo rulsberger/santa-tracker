@@ -19,18 +19,19 @@ export const weatherIcon = (condition: string): HTMLCalciteIconElement['icon'] =
   return 'brightness';
 };
 
-/** Current Fircrest weather and the snow switch. Hidden until the weather arrives. */
+/** Current Fircrest weather and the snow switch. The reading appears once the weather arrives; the switch is always there. */
 export const WeatherWidget = observer(() => {
   const { weather } = effects;
-  if (!weather) return null;
-  const temp = weather.tempF === null ? '' : `${weather.tempF}°F `;
+  const temp = weather?.tempF == null ? '' : `${weather.tempF}°F `;
   return (
     <div className={styles.wrap} data-testid='weather-widget'>
-      <span className={styles.reading} aria-label={`Fircrest weather: ${temp}${weather.condition}`}>
-        <calcite-icon icon={weatherIcon(weather.condition)} scale='s'></calcite-icon>
-        {temp}
-        {weather.condition}
-      </span>
+      {weather ? (
+        <span className={styles.reading} aria-label={`Fircrest weather: ${temp}${weather.condition}`}>
+          <calcite-icon icon={weatherIcon(weather.condition)} scale='s'></calcite-icon>
+          {temp}
+          {weather.condition}
+        </span>
+      ) : null}
       <calcite-label layout='inline'>
         <calcite-switch
           scale='s'
