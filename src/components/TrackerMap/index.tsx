@@ -38,6 +38,8 @@ export interface TrackerMapProps {
   visibleNight?: string;
   /** Rendered in the map's top-left stack, between the search and the zoom buttons. */
   viewToggle?: ReactNode;
+  /** Increments to re-frame the view even when nothing else changed (the Fircrest chip as a home button). */
+  homeRequest?: number;
 }
 
 /** 2D map of every night's route, with address search, or in live mode the tracker's progress, stops and sleigh. */
@@ -48,7 +50,8 @@ export const TrackerMap = ({
   live = false,
   showAll,
   visibleNight,
-  viewToggle
+  viewToggle,
+  homeRequest
 }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisMapElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
@@ -153,10 +156,10 @@ export const TrackerMap = ({
     contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
     if (!view?.ready) return;
-    view.goTo(fitExtent(route, showAll), { duration: 600 }).catch(() => {
+    view.goTo({ target: fitExtent(route, showAll), rotation: 0 }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
-  }, [live, visibleNight, nightId, showAll, route]);
+  }, [live, visibleNight, nightId, showAll, route, homeRequest]);
 
   return (
     <arcgis-map ref={ref}>
