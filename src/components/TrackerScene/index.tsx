@@ -172,7 +172,10 @@ const TrackerScene = ({
         resultGraphicDisabled
       ></arcgis-search>
       {viewToggle}
-      <div slot='bottom-left' style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 90 }}>
+      <div
+        slot='bottom-left'
+        style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: phone ? 24 : 90 }}
+      >
         <arcgis-expand expandIcon='brightness'>
           <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
         </arcgis-expand>
