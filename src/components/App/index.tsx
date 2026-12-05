@@ -24,12 +24,14 @@ import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state from '../../stores/state';
-import { LiveToggle } from '../LiveToggle';
 import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { MapChips } from '../MapChips';
+import { WeatherWidget } from '../WeatherWidget';
+import { SnowOverlay } from '../SnowOverlay';
+import effects from '../../stores/effects';
 import type { ViewMode } from '../TrackerMap/layers';
 import { FADE_MS, MAX_WAIT_MS, VIEW_REVEALED } from '../TrackerMap/reveal';
 
@@ -61,6 +63,7 @@ const readViewMode = (): ViewMode => {
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
   const [showAll, setShowAll] = useState(true);
+  const [homeRequest, setHomeRequest] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
   // The view being replaced stays mounted underneath until the new one has faded in.
   const [leaving, setLeaving] = useState<ViewMode | null>(null);
@@ -102,7 +105,11 @@ const App = observer(() => {
   const choose = (id: string) => {
     setShowAll(id === ALL);
     if (id !== ALL) setNightId(id);
+    // Choosing Fircrest again acts as a home button and re-frames the view.
+    else setHomeRequest((n) => n + 1);
   };
+
+  useEffect(() => effects.startWeather(), []);
 
   const live = state.liveMode;
   const nights = useMemo(
@@ -137,26 +144,31 @@ const App = observer(() => {
           showAll={showAll}
           visibleNight={visibleNight}
           viewToggle={viewToggle}
+          homeRequest={homeRequest}
         />
       </Suspense>
     ) : (
-      <TrackerMap
-        nights={nights}
-        nightId={night.id}
-        route={night.route}
-        live={live}
-        showAll={showAll}
-        visibleNight={visibleNight}
-        viewToggle={viewToggle}
-      ></TrackerMap>
+      <>
+        <TrackerMap
+          nights={nights}
+          nightId={night.id}
+          route={night.route}
+          live={live}
+          showAll={showAll}
+          visibleNight={visibleNight}
+          viewToggle={viewToggle}
+          homeRequest={homeRequest}
+        ></TrackerMap>
+        <SnowOverlay></SnowOverlay>
+      </>
     );
   const layers = leaving && leaving !== viewMode ? [leaving, viewMode] : [viewMode];
 
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={trackerState ? STATE_LABEL[trackerState] : undefined}>
-          <LiveToggle></LiveToggle>
+        <AppHeader statusLabel={live ? (trackerState ? STATE_LABEL[trackerState] : 'LIVE') : undefined}>
+          <WeatherWidget></WeatherWidget>
         </AppHeader>
         <Stage>
           {layers.map((mode) => (

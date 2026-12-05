@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Map from '@arcgis/core/Map';
 import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
@@ -10,18 +10,41 @@ import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
+import { applySceneLighting, applySceneWeather, setSceneEvening } from './environment';
+import effects from '../../stores/effects';
+import { reaction } from 'mobx';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
+import '@arcgis/map-components/components/arcgis-compass';
+import '@arcgis/map-components/components/arcgis-daylight';
+import '@arcgis/map-components/components/arcgis-expand';
+import '@arcgis/map-components/components/arcgis-navigation-toggle';
 import '@arcgis/map-components/components/arcgis-search';
 import '@arcgis/map-components/components/arcgis-zoom';
 
 const TILT_DEGREES = 50;
 
 /** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
-const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNight, viewToggle }: TrackerMapProps) => {
+const TrackerScene = ({
+  nights,
+  nightId,
+  route,
+  live = false,
+  showAll,
+  visibleNight,
+  viewToggle,
+  homeRequest
+}: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 600px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const onChange = () => setPhone(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
   const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
   // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
   const frame = useRef({ route, showAll, visibleNight, nightId, live });
@@ -91,7 +114,8 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
-      el.view.environment.lighting.directShadowsEnabled = false;
+      applySceneLighting(el.view, frame.current.visibleNight);
+      applySceneWeather(el.view, effects.effect);
       el.view
         .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
         .catch(() => {
@@ -100,9 +124,16 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
+    const stopWeather = reaction(
+      () => effects.effect,
+      (effect) => {
+        if (el.view?.ready) applySceneWeather(el.view, effect);
+      }
+    );
     const stopReveal = revealWhenReady(el);
 
     return () => {
+      stopWeather();
       popupWatch?.remove();
       state.setAddressPopupOpen(false);
       stopReveal();
@@ -126,10 +157,11 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
     if (!view?.ready) return;
-    view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { duration: 600 }).catch(() => {
+    setSceneEvening(view, visibleNight);
+    view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES, heading: 0 }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
-  }, [live, visibleNight, nightId, showAll, route]);
+  }, [live, visibleNight, nightId, showAll, route, homeRequest]);
 
   return (
     <arcgis-scene ref={ref}>
@@ -141,7 +173,21 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
         resultGraphicDisabled
       ></arcgis-search>
       {viewToggle}
-      <arcgis-zoom slot='bottom-left'></arcgis-zoom>
+      <div
+        slot='bottom-left'
+        style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: phone ? 24 : 90 }}
+      >
+        <arcgis-expand expandIcon='brightness'>
+          <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
+        </arcgis-expand>
+        {!phone && (
+          <>
+            <arcgis-compass></arcgis-compass>
+            <arcgis-navigation-toggle></arcgis-navigation-toggle>
+            <arcgis-zoom></arcgis-zoom>
+          </>
+        )}
+      </div>
     </arcgis-scene>
   );
 };
