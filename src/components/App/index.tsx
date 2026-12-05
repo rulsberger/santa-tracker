@@ -64,6 +64,7 @@ const readViewMode = (): ViewMode => {
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
   const [showAll, setShowAll] = useState(true);
+  const [homeRequest, setHomeRequest] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
   // The view being replaced stays mounted underneath until the new one has faded in.
   const [leaving, setLeaving] = useState<ViewMode | null>(null);
@@ -105,6 +106,8 @@ const App = observer(() => {
   const choose = (id: string) => {
     setShowAll(id === ALL);
     if (id !== ALL) setNightId(id);
+    // Choosing Fircrest again acts as a home button and re-frames the view.
+    else setHomeRequest((n) => n + 1);
   };
 
   useEffect(() => effects.startWeather(), []);
@@ -142,6 +145,7 @@ const App = observer(() => {
           showAll={showAll}
           visibleNight={visibleNight}
           viewToggle={viewToggle}
+          homeRequest={homeRequest}
         />
       </Suspense>
     ) : (
@@ -154,6 +158,7 @@ const App = observer(() => {
           showAll={showAll}
           visibleNight={visibleNight}
           viewToggle={viewToggle}
+          homeRequest={homeRequest}
         ></TrackerMap>
         <SnowOverlay></SnowOverlay>
       </>

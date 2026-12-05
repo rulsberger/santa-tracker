@@ -26,7 +26,16 @@ import '@arcgis/map-components/components/arcgis-zoom';
 const TILT_DEGREES = 50;
 
 /** 3D scene of the same content as TrackerMap, with the sleigh as a 3D object. Loaded on demand. */
-const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNight, viewToggle }: TrackerMapProps) => {
+const TrackerScene = ({
+  nights,
+  nightId,
+  route,
+  live = false,
+  showAll,
+  visibleNight,
+  viewToggle,
+  homeRequest
+}: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
   const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
@@ -141,10 +150,10 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
     if (!view?.ready) return;
-    view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES }, { duration: 600 }).catch(() => {
+    view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES, heading: 0 }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
-  }, [live, visibleNight, nightId, showAll, route]);
+  }, [live, visibleNight, nightId, showAll, route, homeRequest]);
 
   return (
     <arcgis-scene ref={ref}>
@@ -156,12 +165,14 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
         resultGraphicDisabled
       ></arcgis-search>
       {viewToggle}
-      <arcgis-zoom slot='top-left'></arcgis-zoom>
-      <arcgis-navigation-toggle slot='top-left'></arcgis-navigation-toggle>
-      <arcgis-compass slot='top-left'></arcgis-compass>
-      <arcgis-expand slot='top-left' expandIcon='brightness'>
-        <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
-      </arcgis-expand>
+      <div slot='bottom-left' style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 90 }}>
+        <arcgis-expand expandIcon='brightness'>
+          <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
+        </arcgis-expand>
+        <arcgis-compass></arcgis-compass>
+        <arcgis-navigation-toggle></arcgis-navigation-toggle>
+        <arcgis-zoom></arcgis-zoom>
+      </div>
     </arcgis-scene>
   );
 };
