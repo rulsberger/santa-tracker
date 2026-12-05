@@ -42,10 +42,11 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     let scene: Map;
     if (hasApiKey()) {
       // A standard ArcGIS basemap over world terrain. The scene item itself is not loaded because its Google mesh
-      // layer fails to initialize and takes the whole item down with it.
+      // layer fails to initialize and takes the whole item down with it. The mesh already has buildings, so it
+      // replaces the OSM 3D basemap (whose extruded buildings would poke through) with flat OSM tiles.
       const mesh = createGoogleMesh();
       scene = new Map({
-        basemap: 'osm-3d',
+        basemap: mesh ? osmBasemap() : 'osm-3d',
         ground: 'world-elevation',
         layers: [...(mesh ? [mesh] : []), ...content.layers, resultLayer]
       });

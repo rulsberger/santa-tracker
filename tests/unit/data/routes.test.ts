@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { Route } from '../../../src/eta/route';
-import { wednesdayRoute } from '../../../src/data/routes/wednesday';
-import { thursdayRoute } from '../../../src/data/routes/thursday';
+import { wednesdayRoute, wednesdaySegments } from '../../../src/data/routes/wednesday';
+import { thursdayRoute, thursdaySegments } from '../../../src/data/routes/thursday';
 
 describe.each([
-  ['Wednesday', wednesdayRoute],
-  ['Thursday', thursdayRoute]
-])('digitized %s route', (_name, route) => {
+  ['Wednesday', wednesdayRoute, wednesdaySegments],
+  ['Thursday', thursdayRoute, thursdaySegments]
+])('digitized %s route', (_name, route, segments) => {
+  it('has contiguous segments that cover the whole route', () => {
+    const length = new Route(route).length;
+    expect(segments[0].startM).toBe(0);
+    segments.slice(1).forEach((s, i) => expect(s.startM).toBe(segments[i].endM));
+    expect(Math.abs(segments[segments.length - 1].endM - length)).toBeLessThan(1);
+    expect(new Set(segments.map((s) => s.id)).size).toBe(segments.length);
+  });
+
   it('builds a Route with a plausible length', () => {
     expect(new Route(route).length).toBeGreaterThan(10_000);
   });

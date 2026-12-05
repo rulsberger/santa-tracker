@@ -9,7 +9,3603 @@
     "source_year": "2025",
     "osm_graph_sha256": "a0154f7d355f5156cc431cc6993502e0a4f2d39a35d7b1a7a5a54dc893b46547",
     "attribution": "Street geometry (c) OpenStreetMap contributors, ODbL",
-    "generated": "2026-12-03"
+    "generated": "2026-12-04",
+    "segments": [
+     {
+      "id": "thu-0000",
+      "street": "Regents Boulevard",
+      "startM": 0.0,
+      "endM": 93.8
+     },
+     {
+      "id": "thu-0001",
+      "street": "Electron Way",
+      "startM": 93.8,
+      "endM": 146.6
+     },
+     {
+      "id": "thu-0002",
+      "street": "Electron Way",
+      "startM": 146.6,
+      "endM": 197.5
+     },
+     {
+      "id": "thu-0003",
+      "street": "Electron Way",
+      "startM": 197.5,
+      "endM": 248.5
+     },
+     {
+      "id": "thu-0004",
+      "street": "Electron Way",
+      "startM": 248.5,
+      "endM": 299.5
+     },
+     {
+      "id": "thu-0005",
+      "street": "Electron Way",
+      "startM": 299.5,
+      "endM": 350.4
+     },
+     {
+      "id": "thu-0006",
+      "street": "Electron Way",
+      "startM": 350.4,
+      "endM": 403.2
+     },
+     {
+      "id": "thu-0007",
+      "street": "Golden Gate Avenue",
+      "startM": 403.2,
+      "endM": 494.4
+     },
+     {
+      "id": "thu-0008",
+      "street": "Farallone Avenue",
+      "startM": 494.4,
+      "endM": 506.4
+     },
+     {
+      "id": "thu-0009",
+      "street": "Farallone Avenue",
+      "startM": 506.4,
+      "endM": 518.3
+     },
+     {
+      "id": "thu-0010",
+      "street": "Farallone Avenue",
+      "startM": 518.3,
+      "endM": 530.8
+     },
+     {
+      "id": "thu-0011",
+      "street": "Farallone Avenue",
+      "startM": 530.8,
+      "endM": 543.3
+     },
+     {
+      "id": "thu-0012",
+      "street": "Golden Gate Avenue",
+      "startM": 543.3,
+      "endM": 634.5
+     },
+     {
+      "id": "thu-0013",
+      "street": "Regents Boulevard",
+      "startM": 634.5,
+      "endM": 728.3
+     },
+     {
+      "id": "thu-0014",
+      "street": "Regents Boulevard",
+      "startM": 728.3,
+      "endM": 822.0
+     },
+     {
+      "id": "thu-0015",
+      "street": "Regents Boulevard",
+      "startM": 822.0,
+      "endM": 915.7
+     },
+     {
+      "id": "thu-0016",
+      "street": "Regents Boulevard",
+      "startM": 915.7,
+      "endM": 986.9
+     },
+     {
+      "id": "thu-0017",
+      "street": "Regents Boulevard",
+      "startM": 986.9,
+      "endM": 1058.1
+     },
+     {
+      "id": "thu-0018",
+      "street": "Del Monte Avenue",
+      "startM": 1058.1,
+      "endM": 1094.8
+     },
+     {
+      "id": "thu-0019",
+      "street": "Del Monte Avenue",
+      "startM": 1094.8,
+      "endM": 1131.5
+     },
+     {
+      "id": "thu-0020",
+      "street": "Del Monte Avenue",
+      "startM": 1131.5,
+      "endM": 1155.5
+     },
+     {
+      "id": "thu-0021",
+      "street": "Del Monte Avenue",
+      "startM": 1155.5,
+      "endM": 1179.4
+     },
+     {
+      "id": "thu-0022",
+      "street": "Regents Boulevard",
+      "startM": 1179.4,
+      "endM": 1273.1
+     },
+     {
+      "id": "thu-0023",
+      "street": "Eldorado Avenue",
+      "startM": 1273.1,
+      "endM": 1287.6
+     },
+     {
+      "id": "thu-0024",
+      "street": "Eldorado Avenue",
+      "startM": 1287.6,
+      "endM": 1302.2
+     },
+     {
+      "id": "thu-0025",
+      "street": "Regents Boulevard",
+      "startM": 1302.2,
+      "endM": 1396.0
+     },
+     {
+      "id": "thu-0026",
+      "street": "Regents Boulevard",
+      "startM": 1396.0,
+      "endM": 1489.7
+     },
+     {
+      "id": "thu-0027",
+      "street": "Electron Way",
+      "startM": 1489.7,
+      "endM": 1542.5
+     },
+     {
+      "id": "thu-0028",
+      "street": "Electron Way",
+      "startM": 1542.5,
+      "endM": 1593.5
+     },
+     {
+      "id": "thu-0029",
+      "street": "Electron Way",
+      "startM": 1593.5,
+      "endM": 1644.5
+     },
+     {
+      "id": "thu-0030",
+      "street": "Electron Way",
+      "startM": 1644.5,
+      "endM": 1666.6
+     },
+     {
+      "id": "thu-0031",
+      "street": "Electron Way",
+      "startM": 1666.6,
+      "endM": 1764.1
+     },
+     {
+      "id": "thu-0032",
+      "street": "Electron Way",
+      "startM": 1764.1,
+      "endM": 1861.6
+     },
+     {
+      "id": "thu-0033",
+      "street": "Electron Way",
+      "startM": 1861.6,
+      "endM": 1914.0
+     },
+     {
+      "id": "thu-0034",
+      "street": "Electron Way",
+      "startM": 1914.0,
+      "endM": 1966.3
+     },
+     {
+      "id": "thu-0035",
+      "street": "Berkeley Avenue",
+      "startM": 1966.3,
+      "endM": 2002.1
+     },
+     {
+      "id": "thu-0036",
+      "street": "Berkeley Avenue",
+      "startM": 2002.1,
+      "endM": 2038.0
+     },
+     {
+      "id": "thu-0037",
+      "street": "Electron Way",
+      "startM": 2038.0,
+      "endM": 2090.3
+     },
+     {
+      "id": "thu-0038",
+      "street": "Electron Way",
+      "startM": 2090.3,
+      "endM": 2142.7
+     },
+     {
+      "id": "thu-0039",
+      "street": "Contra Costa Avenue",
+      "startM": 2142.7,
+      "endM": 2155.2
+     },
+     {
+      "id": "thu-0040",
+      "street": "Contra Costa Avenue",
+      "startM": 2155.2,
+      "endM": 2167.8
+     },
+     {
+      "id": "thu-0041",
+      "street": "Contra Costa Avenue",
+      "startM": 2167.8,
+      "endM": 2191.5
+     },
+     {
+      "id": "thu-0042",
+      "street": "Contra Costa Avenue",
+      "startM": 2191.5,
+      "endM": 2215.2
+     },
+     {
+      "id": "thu-0043",
+      "street": "Electron Way",
+      "startM": 2215.2,
+      "endM": 2267.6
+     },
+     {
+      "id": "thu-0044",
+      "street": "Electron Way",
+      "startM": 2267.6,
+      "endM": 2319.9
+     },
+     {
+      "id": "thu-0045",
+      "street": "Electron Way",
+      "startM": 2319.9,
+      "endM": 2380.1
+     },
+     {
+      "id": "thu-0046",
+      "street": "Buena Vista Avenue",
+      "startM": 2380.1,
+      "endM": 2404.6
+     },
+     {
+      "id": "thu-0047",
+      "street": "Buena Vista Avenue",
+      "startM": 2404.6,
+      "endM": 2429.1
+     },
+     {
+      "id": "thu-0048",
+      "street": "Electron Way",
+      "startM": 2429.1,
+      "endM": 2513.3
+     },
+     {
+      "id": "thu-0049",
+      "street": "Alameda Avenue",
+      "startM": 2513.3,
+      "endM": 2537.7
+     },
+     {
+      "id": "thu-0050",
+      "street": "Alameda Avenue",
+      "startM": 2537.7,
+      "endM": 2568.3
+     },
+     {
+      "id": "thu-0051",
+      "street": "Brentwood Place",
+      "startM": 2568.3,
+      "endM": 2580.0
+     },
+     {
+      "id": "thu-0052",
+      "street": "Brentwood Place",
+      "startM": 2580.0,
+      "endM": 2591.7
+     },
+     {
+      "id": "thu-0053",
+      "street": "Alameda Avenue",
+      "startM": 2591.7,
+      "endM": 2676.5
+     },
+     {
+      "id": "thu-0054",
+      "street": "Alameda Avenue",
+      "startM": 2676.5,
+      "endM": 2697.6
+     },
+     {
+      "id": "thu-0055",
+      "street": "Greenway Avenue",
+      "startM": 2697.6,
+      "endM": 2709.3
+     },
+     {
+      "id": "thu-0056",
+      "street": "Greenway Avenue",
+      "startM": 2709.3,
+      "endM": 2721.0
+     },
+     {
+      "id": "thu-0057",
+      "street": "Alameda Avenue",
+      "startM": 2721.0,
+      "endM": 2742.1
+     },
+     {
+      "id": "thu-0058",
+      "street": "Ramsdell Street",
+      "startM": 2742.1,
+      "endM": 2765.8
+     },
+     {
+      "id": "thu-0059",
+      "street": "Ramsdell Street",
+      "startM": 2765.8,
+      "endM": 2789.4
+     },
+     {
+      "id": "thu-0060",
+      "street": "Alameda Avenue",
+      "startM": 2789.4,
+      "endM": 2810.5
+     },
+     {
+      "id": "thu-0061",
+      "street": "Alameda Avenue",
+      "startM": 2810.5,
+      "endM": 2894.7
+     },
+     {
+      "id": "thu-0062",
+      "street": "Alameda Avenue",
+      "startM": 2894.7,
+      "endM": 2906.1
+     },
+     {
+      "id": "thu-0063",
+      "street": "Alameda Avenue",
+      "startM": 2906.1,
+      "endM": 2982.3
+     },
+     {
+      "id": "thu-0064",
+      "street": "Alameda Avenue",
+      "startM": 2982.3,
+      "endM": 3063.2
+     },
+     {
+      "id": "thu-0065",
+      "street": "Alameda Avenue",
+      "startM": 3063.2,
+      "endM": 3144.0
+     },
+     {
+      "id": "thu-0066",
+      "street": "Alameda Avenue",
+      "startM": 3144.0,
+      "endM": 3206.6
+     },
+     {
+      "id": "thu-0067",
+      "street": "Alameda Avenue",
+      "startM": 3206.6,
+      "endM": 3269.2
+     },
+     {
+      "id": "thu-0068",
+      "street": "Alameda Avenue",
+      "startM": 3269.2,
+      "endM": 3290.6
+     },
+     {
+      "id": "thu-0069",
+      "street": "Alameda Avenue",
+      "startM": 3290.6,
+      "endM": 3311.9
+     },
+     {
+      "id": "thu-0070",
+      "street": "Annapolis Street",
+      "startM": 3311.9,
+      "endM": 3403.8
+     },
+     {
+      "id": "thu-0071",
+      "street": "Annapolis Street",
+      "startM": 3403.8,
+      "endM": 3416.0
+     },
+     {
+      "id": "thu-0072",
+      "street": "Annapolis Street",
+      "startM": 3416.0,
+      "endM": 3428.2
+     },
+     {
+      "id": "thu-0073",
+      "street": "Paradise Lane",
+      "startM": 3428.2,
+      "endM": 3524.6
+     },
+     {
+      "id": "thu-0074",
+      "street": "Paradise Lane",
+      "startM": 3524.6,
+      "endM": 3621.1
+     },
+     {
+      "id": "thu-0075",
+      "street": "Baylor Street / Berkeley Avenue",
+      "startM": 3621.1,
+      "endM": 3681.3
+     },
+     {
+      "id": "thu-0076",
+      "street": "Baylor Street / Berkeley Avenue",
+      "startM": 3681.3,
+      "endM": 3741.5
+     },
+     {
+      "id": "thu-0077",
+      "street": "Baylor Street / Berkeley Avenue",
+      "startM": 3741.5,
+      "endM": 3801.6
+     },
+     {
+      "id": "thu-0078",
+      "street": "Baylor Street / Berkeley Avenue",
+      "startM": 3801.6,
+      "endM": 3861.8
+     },
+     {
+      "id": "thu-0079",
+      "street": "Baylor Street",
+      "startM": 3861.8,
+      "endM": 3908.3
+     },
+     {
+      "id": "thu-0080",
+      "street": "Baylor Street",
+      "startM": 3908.3,
+      "endM": 3958.6
+     },
+     {
+      "id": "thu-0081",
+      "street": "Alameda Avenue",
+      "startM": 3958.6,
+      "endM": 4043.3
+     },
+     {
+      "id": "thu-0082",
+      "street": "Alameda Avenue",
+      "startM": 4043.3,
+      "endM": 4127.9
+     },
+     {
+      "id": "thu-0083",
+      "street": "Alameda Avenue",
+      "startM": 4127.9,
+      "endM": 4212.6
+     },
+     {
+      "id": "thu-0084",
+      "street": "Alameda Avenue",
+      "startM": 4212.6,
+      "endM": 4297.2
+     },
+     {
+      "id": "thu-0085",
+      "street": "Alameda Avenue",
+      "startM": 4297.2,
+      "endM": 4309.0
+     },
+     {
+      "id": "thu-0086",
+      "street": "Alameda Avenue",
+      "startM": 4309.0,
+      "endM": 4320.7
+     },
+     {
+      "id": "thu-0087",
+      "street": "Baylor Street",
+      "startM": 4320.7,
+      "endM": 4371.0
+     },
+     {
+      "id": "thu-0088",
+      "street": "Buena Vista Avenue",
+      "startM": 4371.0,
+      "endM": 4439.4
+     },
+     {
+      "id": "thu-0089",
+      "street": "Buena Vista Avenue",
+      "startM": 4439.4,
+      "endM": 4507.8
+     },
+     {
+      "id": "thu-0090",
+      "street": "Buena Vista Avenue",
+      "startM": 4507.8,
+      "endM": 4576.2
+     },
+     {
+      "id": "thu-0091",
+      "street": "Buena Vista Avenue",
+      "startM": 4576.2,
+      "endM": 4643.1
+     },
+     {
+      "id": "thu-0092",
+      "street": "Buena Vista Avenue",
+      "startM": 4643.1,
+      "endM": 4710.0
+     },
+     {
+      "id": "thu-0093",
+      "street": "Buena Vista Avenue",
+      "startM": 4710.0,
+      "endM": 4776.9
+     },
+     {
+      "id": "thu-0094",
+      "street": "Buena Vista Avenue",
+      "startM": 4776.9,
+      "endM": 4844.3
+     },
+     {
+      "id": "thu-0095",
+      "street": "Buena Vista Avenue",
+      "startM": 4844.3,
+      "endM": 4911.7
+     },
+     {
+      "id": "thu-0096",
+      "street": "Buena Vista Avenue",
+      "startM": 4911.7,
+      "endM": 4979.2
+     },
+     {
+      "id": "thu-0097",
+      "street": "Kootnai Street",
+      "startM": 4979.2,
+      "endM": 5002.9
+     },
+     {
+      "id": "thu-0098",
+      "street": "Kootnai Street",
+      "startM": 5002.9,
+      "endM": 5026.6
+     },
+     {
+      "id": "thu-0099",
+      "street": "Emerson Street",
+      "startM": 5026.6,
+      "endM": 5118.1
+     },
+     {
+      "id": "thu-0100",
+      "street": "Emerson Street",
+      "startM": 5118.1,
+      "endM": 5198.7
+     },
+     {
+      "id": "thu-0101",
+      "street": "Emerson Street",
+      "startM": 5198.7,
+      "endM": 5279.4
+     },
+     {
+      "id": "thu-0102",
+      "street": "Emerson Street",
+      "startM": 5279.4,
+      "endM": 5375.8
+     },
+     {
+      "id": "thu-0103",
+      "street": "Emerson Street",
+      "startM": 5375.8,
+      "endM": 5392.6
+     },
+     {
+      "id": "thu-0104",
+      "street": "Emerson Street",
+      "startM": 5392.6,
+      "endM": 5491.3
+     },
+     {
+      "id": "thu-0105",
+      "street": "Emerson Street",
+      "startM": 5491.3,
+      "endM": 5561.8
+     },
+     {
+      "id": "thu-0106",
+      "street": "Emerson Street",
+      "startM": 5561.8,
+      "endM": 5632.2
+     },
+     {
+      "id": "thu-0107",
+      "street": "Emerson Street",
+      "startM": 5632.2,
+      "endM": 5702.7
+     },
+     {
+      "id": "thu-0108",
+      "street": "Emerson Street",
+      "startM": 5702.7,
+      "endM": 5773.1
+     },
+     {
+      "id": "thu-0109",
+      "street": "Edwards Avenue",
+      "startM": 5773.1,
+      "endM": 5826.0
+     },
+     {
+      "id": "thu-0110",
+      "street": "Edwards Avenue",
+      "startM": 5826.0,
+      "endM": 5878.9
+     },
+     {
+      "id": "thu-0111",
+      "street": "Edwards Avenue",
+      "startM": 5878.9,
+      "endM": 5935.6
+     },
+     {
+      "id": "thu-0112",
+      "street": "Edwards Avenue",
+      "startM": 5935.6,
+      "endM": 5992.3
+     },
+     {
+      "id": "thu-0113",
+      "street": "Edwards Avenue / Wild Rose Street",
+      "startM": 5992.3,
+      "endM": 6068.3
+     },
+     {
+      "id": "thu-0114",
+      "street": "Edwards Avenue / Wild Rose Street",
+      "startM": 6068.3,
+      "endM": 6144.3
+     },
+     {
+      "id": "thu-0115",
+      "street": "Edwards Avenue / Wild Rose Street",
+      "startM": 6144.3,
+      "endM": 6220.4
+     },
+     {
+      "id": "thu-0116",
+      "street": "Wild Rose Street",
+      "startM": 6220.4,
+      "endM": 6232.6
+     },
+     {
+      "id": "thu-0117",
+      "street": "Wild Rose Street",
+      "startM": 6232.6,
+      "endM": 6244.8
+     },
+     {
+      "id": "thu-0118",
+      "street": "Cottonwood Avenue",
+      "startM": 6244.8,
+      "endM": 6336.7
+     },
+     {
+      "id": "thu-0119",
+      "street": "Cottonwood Avenue",
+      "startM": 6336.7,
+      "endM": 6428.6
+     },
+     {
+      "id": "thu-0120",
+      "street": "Cottonwood Avenue",
+      "startM": 6428.6,
+      "endM": 6482.4
+     },
+     {
+      "id": "thu-0121",
+      "street": "Cottonwood Avenue",
+      "startM": 6482.4,
+      "endM": 6536.2
+     },
+     {
+      "id": "thu-0122",
+      "street": "Aspen Street",
+      "startM": 6536.2,
+      "endM": 6547.9
+     },
+     {
+      "id": "thu-0123",
+      "street": "Aspen Street",
+      "startM": 6547.9,
+      "endM": 6559.6
+     },
+     {
+      "id": "thu-0124",
+      "street": "Aspen Street",
+      "startM": 6559.6,
+      "endM": 6620.0
+     },
+     {
+      "id": "thu-0125",
+      "street": "Cherry Avenue",
+      "startM": 6620.0,
+      "endM": 6674.0
+     },
+     {
+      "id": "thu-0126",
+      "street": "Cherry Avenue",
+      "startM": 6674.0,
+      "endM": 6727.9
+     },
+     {
+      "id": "thu-0127",
+      "street": "Cherry Avenue",
+      "startM": 6727.9,
+      "endM": 6796.7
+     },
+     {
+      "id": "thu-0128",
+      "street": "Cherry Avenue",
+      "startM": 6796.7,
+      "endM": 6847.5
+     },
+     {
+      "id": "thu-0129",
+      "street": "Cherry Avenue",
+      "startM": 6847.5,
+      "endM": 6896.9
+     },
+     {
+      "id": "thu-0130",
+      "street": "Wild Rose Street",
+      "startM": 6896.9,
+      "endM": 6909.1
+     },
+     {
+      "id": "thu-0131",
+      "street": "Wild Rose Street",
+      "startM": 6909.1,
+      "endM": 6921.4
+     },
+     {
+      "id": "thu-0132",
+      "street": "Cherry Avenue",
+      "startM": 6921.4,
+      "endM": 6970.8
+     },
+     {
+      "id": "thu-0133",
+      "street": "Spruce Street",
+      "startM": 6970.8,
+      "endM": 7047.9
+     },
+     {
+      "id": "thu-0134",
+      "street": "Twinberry Avenue / Wild Rose Street",
+      "startM": 7047.9,
+      "endM": 7108.9
+     },
+     {
+      "id": "thu-0135",
+      "street": "Twinberry Avenue / Wild Rose Street",
+      "startM": 7108.9,
+      "endM": 7170.0
+     },
+     {
+      "id": "thu-0136",
+      "street": "Cherry Avenue",
+      "startM": 7170.0,
+      "endM": 7219.4
+     },
+     {
+      "id": "thu-0137",
+      "street": "Spruce Street",
+      "startM": 7219.4,
+      "endM": 7296.5
+     },
+     {
+      "id": "thu-0138",
+      "street": "Maple Street / Twinberry Avenue",
+      "startM": 7296.5,
+      "endM": 7358.5
+     },
+     {
+      "id": "thu-0139",
+      "street": "Maple Street / Twinberry Avenue",
+      "startM": 7358.5,
+      "endM": 7420.4
+     },
+     {
+      "id": "thu-0140",
+      "street": "Cherry Avenue",
+      "startM": 7420.4,
+      "endM": 7489.2
+     },
+     {
+      "id": "thu-0141",
+      "street": "Birch Street",
+      "startM": 7489.2,
+      "endM": 7513.6
+     },
+     {
+      "id": "thu-0142",
+      "street": "Birch Street",
+      "startM": 7513.6,
+      "endM": 7538.1
+     },
+     {
+      "id": "thu-0143",
+      "street": "Birch Street",
+      "startM": 7538.1,
+      "endM": 7603.3
+     },
+     {
+      "id": "thu-0144",
+      "street": "Birch Street",
+      "startM": 7603.3,
+      "endM": 7668.6
+     },
+     {
+      "id": "thu-0145",
+      "street": "South Orchard Street",
+      "startM": 7668.6,
+      "endM": 7747.3
+     },
+     {
+      "id": "thu-0146",
+      "street": "South Orchard Street",
+      "startM": 7747.3,
+      "endM": 7826.0
+     },
+     {
+      "id": "thu-0147",
+      "street": "South Orchard Street",
+      "startM": 7826.0,
+      "endM": 7904.7
+     },
+     {
+      "id": "thu-0148",
+      "street": "South Orchard Street",
+      "startM": 7904.7,
+      "endM": 7931.5
+     },
+     {
+      "id": "thu-0149",
+      "street": "South Orchard Street",
+      "startM": 7931.5,
+      "endM": 7958.2
+     },
+     {
+      "id": "thu-0150",
+      "street": "Emerson Street",
+      "startM": 7958.2,
+      "endM": 7991.4
+     },
+     {
+      "id": "thu-0151",
+      "street": "",
+      "startM": 7991.4,
+      "endM": 8031.9
+     },
+     {
+      "id": "thu-0152",
+      "street": "",
+      "startM": 8031.9,
+      "endM": 8072.3
+     },
+     {
+      "id": "thu-0153",
+      "street": "Emerson Street",
+      "startM": 8072.3,
+      "endM": 8105.5
+     },
+     {
+      "id": "thu-0154",
+      "street": "South Orchard Street",
+      "startM": 8105.5,
+      "endM": 8184.2
+     },
+     {
+      "id": "thu-0155",
+      "street": "South Orchard Street",
+      "startM": 8184.2,
+      "endM": 8262.9
+     },
+     {
+      "id": "thu-0156",
+      "street": "South Orchard Street",
+      "startM": 8262.9,
+      "endM": 8341.6
+     },
+     {
+      "id": "thu-0157",
+      "street": "Birch Street",
+      "startM": 8341.6,
+      "endM": 8406.9
+     },
+     {
+      "id": "thu-0158",
+      "street": "Birch Street",
+      "startM": 8406.9,
+      "endM": 8472.1
+     },
+     {
+      "id": "thu-0159",
+      "street": "Cherry Avenue",
+      "startM": 8472.1,
+      "endM": 8526.1
+     },
+     {
+      "id": "thu-0160",
+      "street": "Cherry Avenue",
+      "startM": 8526.1,
+      "endM": 8580.1
+     },
+     {
+      "id": "thu-0161",
+      "street": "Aspen Street",
+      "startM": 8580.1,
+      "endM": 8640.4
+     },
+     {
+      "id": "thu-0162",
+      "street": "Cottonwood Avenue",
+      "startM": 8640.4,
+      "endM": 8694.3
+     },
+     {
+      "id": "thu-0163",
+      "street": "Cottonwood Avenue",
+      "startM": 8694.3,
+      "endM": 8748.1
+     },
+     {
+      "id": "thu-0164",
+      "street": "Birch Street",
+      "startM": 8748.1,
+      "endM": 8761.2
+     },
+     {
+      "id": "thu-0165",
+      "street": "Birch Street",
+      "startM": 8761.2,
+      "endM": 8774.4
+     },
+     {
+      "id": "thu-0166",
+      "street": "Birch Street",
+      "startM": 8774.4,
+      "endM": 8786.6
+     },
+     {
+      "id": "thu-0167",
+      "street": "Birch Street",
+      "startM": 8786.6,
+      "endM": 8798.8
+     },
+     {
+      "id": "thu-0168",
+      "street": "Cottonwood Avenue",
+      "startM": 8798.8,
+      "endM": 8890.7
+     },
+     {
+      "id": "thu-0169",
+      "street": "Cottonwood Avenue",
+      "startM": 8890.7,
+      "endM": 8982.6
+     },
+     {
+      "id": "thu-0170",
+      "street": "Edwards Avenue / Wild Rose Street",
+      "startM": 8982.6,
+      "endM": 9058.6
+     },
+     {
+      "id": "thu-0171",
+      "street": "Edwards Avenue / Wild Rose Street",
+      "startM": 9058.6,
+      "endM": 9134.7
+     },
+     {
+      "id": "thu-0172",
+      "street": "Edwards Avenue / Wild Rose Street",
+      "startM": 9134.7,
+      "endM": 9210.7
+     },
+     {
+      "id": "thu-0173",
+      "street": "Birch Street",
+      "startM": 9210.7,
+      "endM": 9223.9
+     },
+     {
+      "id": "thu-0174",
+      "street": "Birch Street",
+      "startM": 9223.9,
+      "endM": 9237.0
+     },
+     {
+      "id": "thu-0175",
+      "street": "Edwards Avenue",
+      "startM": 9237.0,
+      "endM": 9293.7
+     },
+     {
+      "id": "thu-0176",
+      "street": "Edwards Avenue",
+      "startM": 9293.7,
+      "endM": 9350.4
+     },
+     {
+      "id": "thu-0177",
+      "street": "Aspen Street",
+      "startM": 9350.4,
+      "endM": 9362.1
+     },
+     {
+      "id": "thu-0178",
+      "street": "Aspen Street",
+      "startM": 9362.1,
+      "endM": 9373.9
+     },
+     {
+      "id": "thu-0179",
+      "street": "Edwards Avenue",
+      "startM": 9373.9,
+      "endM": 9426.7
+     },
+     {
+      "id": "thu-0180",
+      "street": "Edwards Avenue",
+      "startM": 9426.7,
+      "endM": 9479.6
+     },
+     {
+      "id": "thu-0181",
+      "street": "Emerson Street",
+      "startM": 9479.6,
+      "endM": 9578.4
+     },
+     {
+      "id": "thu-0182",
+      "street": "Boise Street",
+      "startM": 9578.4,
+      "endM": 9605.1
+     },
+     {
+      "id": "thu-0183",
+      "street": "Boise Street",
+      "startM": 9605.1,
+      "endM": 9631.9
+     },
+     {
+      "id": "thu-0184",
+      "street": "Emerson Street",
+      "startM": 9631.9,
+      "endM": 9648.7
+     },
+     {
+      "id": "thu-0185",
+      "street": "Boise Street West",
+      "startM": 9648.7,
+      "endM": 9699.2
+     },
+     {
+      "id": "thu-0186",
+      "street": "Boise Street West",
+      "startM": 9699.2,
+      "endM": 9755.2
+     },
+     {
+      "id": "thu-0187",
+      "street": "Boise Street West",
+      "startM": 9755.2,
+      "endM": 9811.2
+     },
+     {
+      "id": "thu-0188",
+      "street": "Boise Street West",
+      "startM": 9811.2,
+      "endM": 9822.4
+     },
+     {
+      "id": "thu-0189",
+      "street": "Boise Street West",
+      "startM": 9822.4,
+      "endM": 9833.7
+     },
+     {
+      "id": "thu-0190",
+      "street": "38th Street Court West",
+      "startM": 9833.7,
+      "endM": 9899.1
+     },
+     {
+      "id": "thu-0191",
+      "street": "38th Street Court West",
+      "startM": 9899.1,
+      "endM": 9964.6
+     },
+     {
+      "id": "thu-0192",
+      "street": "Boise Street West",
+      "startM": 9964.6,
+      "endM": 10020.6
+     },
+     {
+      "id": "thu-0193",
+      "street": "Boise Street West",
+      "startM": 10020.6,
+      "endM": 10076.5
+     },
+     {
+      "id": "thu-0194",
+      "street": "39th Street Court West",
+      "startM": 10076.5,
+      "endM": 10101.8
+     },
+     {
+      "id": "thu-0195",
+      "street": "39th Street Court West",
+      "startM": 10101.8,
+      "endM": 10127.1
+     },
+     {
+      "id": "thu-0196",
+      "street": "Boise Street West",
+      "startM": 10127.1,
+      "endM": 10177.6
+     },
+     {
+      "id": "thu-0197",
+      "street": "Emerson Street",
+      "startM": 10177.6,
+      "endM": 10274.1
+     },
+     {
+      "id": "thu-0198",
+      "street": "Estate Place",
+      "startM": 10274.1,
+      "endM": 10359.9
+     },
+     {
+      "id": "thu-0199",
+      "street": "Estate Place",
+      "startM": 10359.9,
+      "endM": 10445.8
+     },
+     {
+      "id": "thu-0200",
+      "street": "Estate Place",
+      "startM": 10445.8,
+      "endM": 10531.6
+     },
+     {
+      "id": "thu-0201",
+      "street": "Estate Place",
+      "startM": 10531.6,
+      "endM": 10617.5
+     },
+     {
+      "id": "thu-0202",
+      "street": "Estate Place",
+      "startM": 10617.5,
+      "endM": 10703.4
+     },
+     {
+      "id": "thu-0203",
+      "street": "Estate Place",
+      "startM": 10703.4,
+      "endM": 10789.2
+     },
+     {
+      "id": "thu-0204",
+      "street": "Estate Place",
+      "startM": 10789.2,
+      "endM": 10875.1
+     },
+     {
+      "id": "thu-0205",
+      "street": "Estate Place",
+      "startM": 10875.1,
+      "endM": 10960.9
+     },
+     {
+      "id": "thu-0206",
+      "street": "Emerson Street",
+      "startM": 10960.9,
+      "endM": 11041.6
+     },
+     {
+      "id": "thu-0207",
+      "street": "Emerson Street",
+      "startM": 11041.6,
+      "endM": 11122.2
+     },
+     {
+      "id": "thu-0208",
+      "street": "Berkeley Avenue",
+      "startM": 11122.2,
+      "endM": 11189.3
+     },
+     {
+      "id": "thu-0209",
+      "street": "Berkeley Avenue",
+      "startM": 11189.3,
+      "endM": 11256.3
+     },
+     {
+      "id": "thu-0210",
+      "street": "Berkeley Avenue",
+      "startM": 11256.3,
+      "endM": 11323.4
+     },
+     {
+      "id": "thu-0211",
+      "street": "Berkeley Avenue",
+      "startM": 11323.4,
+      "endM": 11390.7
+     },
+     {
+      "id": "thu-0212",
+      "street": "Berkeley Avenue",
+      "startM": 11390.7,
+      "endM": 11458.1
+     },
+     {
+      "id": "thu-0213",
+      "street": "Berkeley Avenue",
+      "startM": 11458.1,
+      "endM": 11525.5
+     },
+     {
+      "id": "thu-0214",
+      "street": "Baylor Street / Berkeley Avenue",
+      "startM": 11525.5,
+      "endM": 11609.8
+     },
+     {
+      "id": "thu-0215",
+      "street": "Baylor Street / Berkeley Avenue",
+      "startM": 11609.8,
+      "endM": 11694.0
+     },
+     {
+      "id": "thu-0216",
+      "street": "Claremont Street",
+      "startM": 11694.0,
+      "endM": 11705.7
+     },
+     {
+      "id": "thu-0217",
+      "street": "Claremont Street",
+      "startM": 11705.7,
+      "endM": 11717.4
+     },
+     {
+      "id": "thu-0218",
+      "street": "Berkeley Avenue",
+      "startM": 11717.4,
+      "endM": 11784.8
+     },
+     {
+      "id": "thu-0219",
+      "street": "Berkeley Avenue",
+      "startM": 11784.8,
+      "endM": 11852.2
+     },
+     {
+      "id": "thu-0220",
+      "street": "Berkeley Avenue",
+      "startM": 11852.2,
+      "endM": 11919.6
+     },
+     {
+      "id": "thu-0221",
+      "street": "Drake Street West",
+      "startM": 11919.6,
+      "endM": 11931.2
+     },
+     {
+      "id": "thu-0222",
+      "street": "Drake Street West",
+      "startM": 11931.2,
+      "endM": 11942.8
+     },
+     {
+      "id": "thu-0223",
+      "street": "Drake Street West",
+      "startM": 11942.8,
+      "endM": 12025.4
+     },
+     {
+      "id": "thu-0224",
+      "street": "Drake Street",
+      "startM": 12025.4,
+      "endM": 12036.2
+     },
+     {
+      "id": "thu-0225",
+      "street": "Drake Street West",
+      "startM": 12036.2,
+      "endM": 12128.4
+     },
+     {
+      "id": "thu-0226",
+      "street": "Drake Street West",
+      "startM": 12128.4,
+      "endM": 12221.2
+     },
+     {
+      "id": "thu-0227",
+      "street": "Drake Avenue",
+      "startM": 12221.2,
+      "endM": 12305.6
+     },
+     {
+      "id": "thu-0228",
+      "street": "Farallone Avenue",
+      "startM": 12305.6,
+      "endM": 12361.1
+     },
+     {
+      "id": "thu-0229",
+      "street": "Farallone Avenue",
+      "startM": 12361.1,
+      "endM": 12432.1
+     },
+     {
+      "id": "thu-0230",
+      "street": "Farallone Avenue",
+      "startM": 12432.1,
+      "endM": 12503.1
+     },
+     {
+      "id": "thu-0231",
+      "street": "Farallone Avenue",
+      "startM": 12503.1,
+      "endM": 12574.1
+     },
+     {
+      "id": "thu-0232",
+      "street": "Farallone Avenue",
+      "startM": 12574.1,
+      "endM": 12645.1
+     },
+     {
+      "id": "thu-0233",
+      "street": "Farallone Avenue",
+      "startM": 12645.1,
+      "endM": 12667.4
+     },
+     {
+      "id": "thu-0234",
+      "street": "Farallone Avenue",
+      "startM": 12667.4,
+      "endM": 12689.6
+     },
+     {
+      "id": "thu-0235",
+      "street": "Farallone Avenue",
+      "startM": 12689.6,
+      "endM": 12745.1
+     },
+     {
+      "id": "thu-0236",
+      "street": "Farallone Avenue",
+      "startM": 12745.1,
+      "endM": 12769.9
+     },
+     {
+      "id": "thu-0237",
+      "street": "Farallone Avenue",
+      "startM": 12769.9,
+      "endM": 12794.7
+     },
+     {
+      "id": "thu-0238",
+      "street": "Drake Avenue",
+      "startM": 12794.7,
+      "endM": 12879.1
+     },
+     {
+      "id": "thu-0239",
+      "street": "Boise Street West",
+      "startM": 12879.1,
+      "endM": 12901.6
+     },
+     {
+      "id": "thu-0240",
+      "street": "Boise Street West",
+      "startM": 12901.6,
+      "endM": 12924.1
+     },
+     {
+      "id": "thu-0241",
+      "street": "Eldorado Avenue",
+      "startM": 12924.1,
+      "endM": 12999.5
+     },
+     {
+      "id": "thu-0242",
+      "street": "Eldorado Avenue",
+      "startM": 12999.5,
+      "endM": 13075.0
+     },
+     {
+      "id": "thu-0243",
+      "street": "Eldorado Avenue",
+      "startM": 13075.0,
+      "endM": 13150.5
+     },
+     {
+      "id": "thu-0244",
+      "street": "Eldorado Avenue",
+      "startM": 13150.5,
+      "endM": 13225.9
+     },
+     {
+      "id": "thu-0245",
+      "street": "Drake Street West",
+      "startM": 13225.9,
+      "endM": 13318.6
+     },
+     {
+      "id": "thu-0246",
+      "street": "Del Monte Avenue",
+      "startM": 13318.6,
+      "endM": 13396.8
+     },
+     {
+      "id": "thu-0247",
+      "street": "Del Monte Avenue",
+      "startM": 13396.8,
+      "endM": 13474.9
+     },
+     {
+      "id": "thu-0248",
+      "street": "Del Monte Avenue",
+      "startM": 13474.9,
+      "endM": 13553.0
+     },
+     {
+      "id": "thu-0249",
+      "street": "Del Monte Avenue",
+      "startM": 13553.0,
+      "endM": 13631.2
+     },
+     {
+      "id": "thu-0250",
+      "street": "Drake Street West",
+      "startM": 13631.2,
+      "endM": 13723.4
+     },
+     {
+      "id": "thu-0251",
+      "street": "Contra Costa Avenue",
+      "startM": 13723.4,
+      "endM": 13813.8
+     },
+     {
+      "id": "thu-0252",
+      "street": "Contra Costa Avenue",
+      "startM": 13813.8,
+      "endM": 13904.2
+     },
+     {
+      "id": "thu-0253",
+      "street": "Contra Costa Avenue",
+      "startM": 13904.2,
+      "endM": 13994.6
+     },
+     {
+      "id": "thu-0254",
+      "street": "Contra Costa Avenue",
+      "startM": 13994.6,
+      "endM": 14085.0
+     },
+     {
+      "id": "thu-0255",
+      "street": "Contra Costa Avenue",
+      "startM": 14085.0,
+      "endM": 14175.4
+     },
+     {
+      "id": "thu-0256",
+      "street": "Contra Costa Avenue",
+      "startM": 14175.4,
+      "endM": 14265.8
+     },
+     {
+      "id": "thu-0257",
+      "street": "Drake Street",
+      "startM": 14265.8,
+      "endM": 14276.5
+     },
+     {
+      "id": "thu-0258",
+      "street": "Contra Costa Avenue",
+      "startM": 14276.5,
+      "endM": 14288.4
+     },
+     {
+      "id": "thu-0259",
+      "street": "Contra Costa Avenue",
+      "startM": 14288.4,
+      "endM": 14300.3
+     },
+     {
+      "id": "thu-0260",
+      "street": "Drake Street West",
+      "startM": 14300.3,
+      "endM": 14383.0
+     },
+     {
+      "id": "thu-0261",
+      "street": "Berkeley Avenue",
+      "startM": 14383.0,
+      "endM": 14450.0
+     },
+     {
+      "id": "thu-0262",
+      "street": "Berkeley Avenue",
+      "startM": 14450.0,
+      "endM": 14517.1
+     },
+     {
+      "id": "thu-0263",
+      "street": "Berkeley Avenue",
+      "startM": 14517.1,
+      "endM": 14584.1
+     },
+     {
+      "id": "thu-0264",
+      "street": "Shoshone Street West",
+      "startM": 14584.1,
+      "endM": 14607.9
+     },
+     {
+      "id": "thu-0265",
+      "street": "Shoshone Street West",
+      "startM": 14607.9,
+      "endM": 14631.7
+     },
+     {
+      "id": "thu-0266",
+      "street": "Emerson Street",
+      "startM": 14631.7,
+      "endM": 14723.2
+     },
+     {
+      "id": "thu-0267",
+      "street": "Emerson Street",
+      "startM": 14723.2,
+      "endM": 14785.4
+     },
+     {
+      "id": "thu-0268",
+      "street": "Emerson Street",
+      "startM": 14785.4,
+      "endM": 14797.6
+     },
+     {
+      "id": "thu-0269",
+      "street": "Emerson Street",
+      "startM": 14797.6,
+      "endM": 14809.8
+     },
+     {
+      "id": "thu-0270",
+      "street": "Alameda Avenue",
+      "startM": 14809.8,
+      "endM": 14821.7
+     },
+     {
+      "id": "thu-0271",
+      "street": "Alameda Avenue",
+      "startM": 14821.7,
+      "endM": 14833.6
+     },
+     {
+      "id": "thu-0272",
+      "street": "Alameda Avenue West",
+      "startM": 14833.6,
+      "endM": 14933.4
+     },
+     {
+      "id": "thu-0273",
+      "street": "Alameda Avenue West",
+      "startM": 14933.4,
+      "endM": 15033.2
+     },
+     {
+      "id": "thu-0274",
+      "street": "Alameda Avenue West",
+      "startM": 15033.2,
+      "endM": 15086.6
+     },
+     {
+      "id": "thu-0275",
+      "street": "Alameda Avenue West",
+      "startM": 15086.6,
+      "endM": 15140.1
+     },
+     {
+      "id": "thu-0276",
+      "street": "Alameda Avenue West",
+      "startM": 15140.1,
+      "endM": 15239.1
+     },
+     {
+      "id": "thu-0277",
+      "street": "44th Street West",
+      "startM": 15239.1,
+      "endM": 15314.5
+     },
+     {
+      "id": "thu-0278",
+      "street": "44th Street West",
+      "startM": 15314.5,
+      "endM": 15389.9
+     },
+     {
+      "id": "thu-0279",
+      "street": "44th Street West",
+      "startM": 15389.9,
+      "endM": 15401.6
+     },
+     {
+      "id": "thu-0280",
+      "street": "44th Street West",
+      "startM": 15401.6,
+      "endM": 15413.3
+     },
+     {
+      "id": "thu-0281",
+      "street": "60th Avenue Court West / Rainier Drive",
+      "startM": 15413.3,
+      "endM": 15474.6
+     },
+     {
+      "id": "thu-0282",
+      "street": "60th Avenue Court West / Rainier Drive",
+      "startM": 15474.6,
+      "endM": 15535.8
+     },
+     {
+      "id": "thu-0283",
+      "street": "44th Street West",
+      "startM": 15535.8,
+      "endM": 15611.2
+     },
+     {
+      "id": "thu-0284",
+      "street": "44th Street West",
+      "startM": 15611.2,
+      "endM": 15686.6
+     },
+     {
+      "id": "thu-0285",
+      "street": "Alameda Avenue West",
+      "startM": 15686.6,
+      "endM": 15785.6
+     },
+     {
+      "id": "thu-0286",
+      "street": "Augusta Drive",
+      "startM": 15785.6,
+      "endM": 15831.5
+     },
+     {
+      "id": "thu-0287",
+      "street": "Bay Hill Avenue / Cypress Point Avenue / Pinehurst Street",
+      "startM": 15831.5,
+      "endM": 15922.2
+     },
+     {
+      "id": "thu-0288",
+      "street": "Bay Hill Avenue / Cypress Point Avenue / Pinehurst Street",
+      "startM": 15922.2,
+      "endM": 16012.8
+     },
+     {
+      "id": "thu-0289",
+      "street": "Augusta Drive",
+      "startM": 16012.8,
+      "endM": 16078.8
+     },
+     {
+      "id": "thu-0290",
+      "street": "Augusta Drive",
+      "startM": 16078.8,
+      "endM": 16124.6
+     },
+     {
+      "id": "thu-0291",
+      "street": "Alameda Avenue West",
+      "startM": 16124.6,
+      "endM": 16178.1
+     },
+     {
+      "id": "thu-0292",
+      "street": "Alameda Avenue West",
+      "startM": 16178.1,
+      "endM": 16231.5
+     },
+     {
+      "id": "thu-0293",
+      "street": "42nd Street West",
+      "startM": 16231.5,
+      "endM": 16244.6
+     },
+     {
+      "id": "thu-0294",
+      "street": "42nd Street West",
+      "startM": 16244.6,
+      "endM": 16257.7
+     },
+     {
+      "id": "thu-0295",
+      "street": "Alameda Avenue West",
+      "startM": 16257.7,
+      "endM": 16357.5
+     },
+     {
+      "id": "thu-0296",
+      "street": "Alameda Avenue West",
+      "startM": 16357.5,
+      "endM": 16457.4
+     },
+     {
+      "id": "thu-0297",
+      "street": "Emerson Street",
+      "startM": 16457.4,
+      "endM": 16519.6
+     },
+     {
+      "id": "thu-0298",
+      "street": "Buena Vista Avenue",
+      "startM": 16519.6,
+      "endM": 16587.0
+     },
+     {
+      "id": "thu-0299",
+      "street": "Buena Vista Avenue",
+      "startM": 16587.0,
+      "endM": 16654.4
+     },
+     {
+      "id": "thu-0300",
+      "street": "Buena Vista Avenue",
+      "startM": 16654.4,
+      "endM": 16721.9
+     },
+     {
+      "id": "thu-0301",
+      "street": "Drake Street West",
+      "startM": 16721.9,
+      "endM": 16733.4
+     },
+     {
+      "id": "thu-0302",
+      "street": "Drake Street West",
+      "startM": 16733.4,
+      "endM": 16745.0
+     },
+     {
+      "id": "thu-0303",
+      "street": "Drake Street West",
+      "startM": 16745.0,
+      "endM": 16768.2
+     },
+     {
+      "id": "thu-0304",
+      "street": "Drake Street West",
+      "startM": 16768.2,
+      "endM": 16791.4
+     },
+     {
+      "id": "thu-0305",
+      "street": "Buena Vista Avenue",
+      "startM": 16791.4,
+      "endM": 16858.3
+     },
+     {
+      "id": "thu-0306",
+      "street": "Buena Vista Avenue",
+      "startM": 16858.3,
+      "endM": 16925.2
+     },
+     {
+      "id": "thu-0307",
+      "street": "Buena Vista Avenue",
+      "startM": 16925.2,
+      "endM": 16992.1
+     },
+     {
+      "id": "thu-0308",
+      "street": "Claremont Street",
+      "startM": 16992.1,
+      "endM": 17015.5
+     },
+     {
+      "id": "thu-0309",
+      "street": "Claremont Street",
+      "startM": 17015.5,
+      "endM": 17038.9
+     },
+     {
+      "id": "thu-0310",
+      "street": "Claremont Street",
+      "startM": 17038.9,
+      "endM": 17092.1
+     },
+     {
+      "id": "thu-0311",
+      "street": "Claremont Street",
+      "startM": 17092.1,
+      "endM": 17188.5
+     },
+     {
+      "id": "thu-0312",
+      "street": "Claremont Street",
+      "startM": 17188.5,
+      "endM": 17285.0
+     },
+     {
+      "id": "thu-0313",
+      "street": "Alameda Avenue",
+      "startM": 17285.0,
+      "endM": 17297.1
+     },
+     {
+      "id": "thu-0314",
+      "street": "Alameda Avenue",
+      "startM": 17297.1,
+      "endM": 17309.2
+     },
+     {
+      "id": "thu-0315",
+      "street": "Alameda Avenue",
+      "startM": 17309.2,
+      "endM": 17321.5
+     },
+     {
+      "id": "thu-0316",
+      "street": "Alameda Avenue",
+      "startM": 17321.5,
+      "endM": 17333.9
+     },
+     {
+      "id": "thu-0317",
+      "street": "Claremont Street",
+      "startM": 17333.9,
+      "endM": 17387.1
+     },
+     {
+      "id": "thu-0318",
+      "street": "Buena Vista Avenue",
+      "startM": 17387.1,
+      "endM": 17455.5
+     },
+     {
+      "id": "thu-0319",
+      "street": "Buena Vista Avenue",
+      "startM": 17455.5,
+      "endM": 17523.9
+     },
+     {
+      "id": "thu-0320",
+      "street": "Buena Vista Avenue",
+      "startM": 17523.9,
+      "endM": 17592.3
+     },
+     {
+      "id": "thu-0321",
+      "street": "Baylor Street",
+      "startM": 17592.3,
+      "endM": 17638.8
+     },
+     {
+      "id": "thu-0322",
+      "street": "Paradise Lane",
+      "startM": 17638.8,
+      "endM": 17735.2
+     },
+     {
+      "id": "thu-0323",
+      "street": "Paradise Lane",
+      "startM": 17735.2,
+      "endM": 17831.7
+     },
+     {
+      "id": "thu-0324",
+      "street": "Annapolis Street",
+      "startM": 17831.7,
+      "endM": 17923.5
+     },
+     {
+      "id": "thu-0325",
+      "street": "Alameda Avenue",
+      "startM": 17923.5,
+      "endM": 17986.1
+     },
+     {
+      "id": "thu-0326",
+      "street": "Alameda Avenue",
+      "startM": 17986.1,
+      "endM": 18048.7
+     },
+     {
+      "id": "thu-0327",
+      "street": "Contra Costa Avenue / Elm Tree Lane",
+      "startM": 18048.7,
+      "endM": 18060.9
+     },
+     {
+      "id": "thu-0328",
+      "street": "Contra Costa Avenue / Elm Tree Lane",
+      "startM": 18060.9,
+      "endM": 18073.1
+     },
+     {
+      "id": "thu-0329",
+      "street": "Alameda Avenue",
+      "startM": 18073.1,
+      "endM": 18154.0
+     },
+     {
+      "id": "thu-0330",
+      "street": "Alameda Avenue",
+      "startM": 18154.0,
+      "endM": 18234.9
+     },
+     {
+      "id": "thu-0331",
+      "street": "Maywood Street",
+      "startM": 18234.9,
+      "endM": 18258.7
+     },
+     {
+      "id": "thu-0332",
+      "street": "Maywood Street",
+      "startM": 18258.7,
+      "endM": 18282.5
+     },
+     {
+      "id": "thu-0333",
+      "street": "Alameda Avenue",
+      "startM": 18282.5,
+      "endM": 18363.4
+     },
+     {
+      "id": "thu-0334",
+      "street": "Fir Park Lane",
+      "startM": 18363.4,
+      "endM": 18375.2
+     },
+     {
+      "id": "thu-0335",
+      "street": "Fir Park Lane",
+      "startM": 18375.2,
+      "endM": 18386.9
+     },
+     {
+      "id": "thu-0336",
+      "street": "Fir Park Lane",
+      "startM": 18386.9,
+      "endM": 18437.7
+     },
+     {
+      "id": "thu-0337",
+      "street": "Fir Park Lane",
+      "startM": 18437.7,
+      "endM": 18449.6
+     },
+     {
+      "id": "thu-0338",
+      "street": "Fir Park Lane",
+      "startM": 18449.6,
+      "endM": 18461.5
+     },
+     {
+      "id": "thu-0339",
+      "street": "Daniels Drive",
+      "startM": 18461.5,
+      "endM": 18530.4
+     },
+     {
+      "id": "thu-0340",
+      "street": "Daniels Drive",
+      "startM": 18530.4,
+      "endM": 18603.1
+     },
+     {
+      "id": "thu-0341",
+      "street": "Daniels Drive",
+      "startM": 18603.1,
+      "endM": 18675.7
+     },
+     {
+      "id": "thu-0342",
+      "street": "Daniels Drive",
+      "startM": 18675.7,
+      "endM": 18687.1
+     },
+     {
+      "id": "thu-0343",
+      "street": "Daniels Drive",
+      "startM": 18687.1,
+      "endM": 18698.6
+     },
+     {
+      "id": "thu-0344",
+      "street": "Daniels Drive",
+      "startM": 18698.6,
+      "endM": 18771.2
+     },
+     {
+      "id": "thu-0345",
+      "street": "Daniels Drive",
+      "startM": 18771.2,
+      "endM": 18843.8
+     },
+     {
+      "id": "thu-0346",
+      "street": "Daniels Drive",
+      "startM": 18843.8,
+      "endM": 18912.8
+     },
+     {
+      "id": "thu-0347",
+      "street": "Daniels Drive",
+      "startM": 18912.8,
+      "endM": 18981.7
+     },
+     {
+      "id": "thu-0348",
+      "street": "Haven Court",
+      "startM": 18981.7,
+      "endM": 18993.2
+     },
+     {
+      "id": "thu-0349",
+      "street": "Haven Court",
+      "startM": 18993.2,
+      "endM": 19004.6
+     },
+     {
+      "id": "thu-0350",
+      "street": "Daniels Drive",
+      "startM": 19004.6,
+      "endM": 19077.2
+     },
+     {
+      "id": "thu-0351",
+      "street": "Daniels Drive",
+      "startM": 19077.2,
+      "endM": 19149.9
+     },
+     {
+      "id": "thu-0352",
+      "street": "Itaska Lane",
+      "startM": 19149.9,
+      "endM": 19240.5
+     },
+     {
+      "id": "thu-0353",
+      "street": "Rosewood Lane",
+      "startM": 19240.5,
+      "endM": 19253.6
+     },
+     {
+      "id": "thu-0354",
+      "street": "Rosewood Lane",
+      "startM": 19253.6,
+      "endM": 19266.7
+     },
+     {
+      "id": "thu-0355",
+      "street": "Rosewood Lane",
+      "startM": 19266.7,
+      "endM": 19358.3
+     },
+     {
+      "id": "thu-0356",
+      "street": "Rosewood Lane",
+      "startM": 19358.3,
+      "endM": 19369.6
+     },
+     {
+      "id": "thu-0357",
+      "street": "Rosewood Lane",
+      "startM": 19369.6,
+      "endM": 19380.8
+     },
+     {
+      "id": "thu-0358",
+      "street": "Rosewood Lane",
+      "startM": 19380.8,
+      "endM": 19472.4
+     },
+     {
+      "id": "thu-0359",
+      "street": "Itaska Lane",
+      "startM": 19472.4,
+      "endM": 19563.0
+     },
+     {
+      "id": "thu-0360",
+      "street": "Itaska Lane",
+      "startM": 19563.0,
+      "endM": 19653.7
+     },
+     {
+      "id": "thu-0361",
+      "street": "Rosewood Lane",
+      "startM": 19653.7,
+      "endM": 19745.3
+     },
+     {
+      "id": "thu-0362",
+      "street": "Manor Drive",
+      "startM": 19745.3,
+      "endM": 19828.5
+     },
+     {
+      "id": "thu-0363",
+      "street": "Manor Drive",
+      "startM": 19828.5,
+      "endM": 19911.7
+     },
+     {
+      "id": "thu-0364",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 19911.7,
+      "endM": 19985.7
+     },
+     {
+      "id": "thu-0365",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 19985.7,
+      "endM": 20059.7
+     },
+     {
+      "id": "thu-0366",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 20059.7,
+      "endM": 20133.7
+     },
+     {
+      "id": "thu-0367",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 20133.7,
+      "endM": 20224.4
+     },
+     {
+      "id": "thu-0368",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 20224.4,
+      "endM": 20315.1
+     },
+     {
+      "id": "thu-0369",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 20315.1,
+      "endM": 20405.8
+     },
+     {
+      "id": "thu-0370",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 20405.8,
+      "endM": 20496.6
+     },
+     {
+      "id": "thu-0371",
+      "street": "Linwood Lane",
+      "startM": 20496.6,
+      "endM": 20527.7
+     },
+     {
+      "id": "thu-0372",
+      "street": "Crestwood Lane",
+      "startM": 20527.7,
+      "endM": 20578.0
+     },
+     {
+      "id": "thu-0373",
+      "street": "Crestwood Lane",
+      "startM": 20578.0,
+      "endM": 20628.3
+     },
+     {
+      "id": "thu-0374",
+      "street": "Crestwood Lane",
+      "startM": 20628.3,
+      "endM": 20678.6
+     },
+     {
+      "id": "thu-0375",
+      "street": "Crestwood Lane",
+      "startM": 20678.6,
+      "endM": 20728.9
+     },
+     {
+      "id": "thu-0376",
+      "street": "Crestwood Lane",
+      "startM": 20728.9,
+      "endM": 20810.7
+     },
+     {
+      "id": "thu-0377",
+      "street": "Crestwood Lane",
+      "startM": 20810.7,
+      "endM": 20892.5
+     },
+     {
+      "id": "thu-0378",
+      "street": "Crestwood Lane",
+      "startM": 20892.5,
+      "endM": 20974.3
+     },
+     {
+      "id": "thu-0379",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 20974.3,
+      "endM": 21048.3
+     },
+     {
+      "id": "thu-0380",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 21048.3,
+      "endM": 21122.3
+     },
+     {
+      "id": "thu-0381",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 21122.3,
+      "endM": 21196.3
+     },
+     {
+      "id": "thu-0382",
+      "street": "Manor Drive",
+      "startM": 21196.3,
+      "endM": 21279.5
+     },
+     {
+      "id": "thu-0383",
+      "street": "Manor Drive",
+      "startM": 21279.5,
+      "endM": 21362.7
+     },
+     {
+      "id": "thu-0384",
+      "street": "Manor Drive",
+      "startM": 21362.7,
+      "endM": 21446.0
+     },
+     {
+      "id": "thu-0385",
+      "street": "Manor Drive",
+      "startM": 21446.0,
+      "endM": 21529.2
+     },
+     {
+      "id": "thu-0386",
+      "street": "Laurel Court",
+      "startM": 21529.2,
+      "endM": 21601.0
+     },
+     {
+      "id": "thu-0387",
+      "street": "Laurel Court",
+      "startM": 21601.0,
+      "endM": 21672.8
+     },
+     {
+      "id": "thu-0388",
+      "street": "Laurel Court",
+      "startM": 21672.8,
+      "endM": 21744.6
+     },
+     {
+      "id": "thu-0389",
+      "street": "Laurel Court",
+      "startM": 21744.6,
+      "endM": 21816.3
+     },
+     {
+      "id": "thu-0390",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 21816.3,
+      "endM": 21890.3
+     },
+     {
+      "id": "thu-0391",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 21890.3,
+      "endM": 21964.3
+     },
+     {
+      "id": "thu-0392",
+      "street": "Corona Drive / Manor Drive",
+      "startM": 21964.3,
+      "endM": 22038.3
+     },
+     {
+      "id": "thu-0393",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 22038.3,
+      "endM": 22129.0
+     },
+     {
+      "id": "thu-0394",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 22129.0,
+      "endM": 22219.7
+     },
+     {
+      "id": "thu-0395",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 22219.7,
+      "endM": 22310.4
+     },
+     {
+      "id": "thu-0396",
+      "street": "Broadview Drive / Corona Drive",
+      "startM": 22310.4,
+      "endM": 22401.2
+     },
+     {
+      "id": "thu-0397",
+      "street": "Linwood Lane",
+      "startM": 22401.2,
+      "endM": 22491.9
+     },
+     {
+      "id": "thu-0398",
+      "street": "Sunrise Lane",
+      "startM": 22491.9,
+      "endM": 22552.4
+     },
+     {
+      "id": "thu-0399",
+      "street": "Sunrise Lane",
+      "startM": 22552.4,
+      "endM": 22619.7
+     },
+     {
+      "id": "thu-0400",
+      "street": "Sunrise Lane",
+      "startM": 22619.7,
+      "endM": 22687.1
+     },
+     {
+      "id": "thu-0401",
+      "street": "Sunrise Lane",
+      "startM": 22687.1,
+      "endM": 22754.5
+     },
+     {
+      "id": "thu-0402",
+      "street": "37th Street West",
+      "startM": 22754.5,
+      "endM": 22818.1
+     },
+     {
+      "id": "thu-0403",
+      "street": "37th Street West",
+      "startM": 22818.1,
+      "endM": 22829.9
+     },
+     {
+      "id": "thu-0404",
+      "street": "37th Street West",
+      "startM": 22829.9,
+      "endM": 22841.8
+     },
+     {
+      "id": "thu-0405",
+      "street": "Paradise Parkway",
+      "startM": 22841.8,
+      "endM": 22897.4
+     },
+     {
+      "id": "thu-0406",
+      "street": "Magnolia Drive / Orchid Lane",
+      "startM": 22897.4,
+      "endM": 22987.9
+     },
+     {
+      "id": "thu-0407",
+      "street": "Magnolia Drive / Orchid Lane",
+      "startM": 22987.9,
+      "endM": 23078.3
+     },
+     {
+      "id": "thu-0408",
+      "street": "Magnolia Drive / Orchid Lane",
+      "startM": 23078.3,
+      "endM": 23168.8
+     },
+     {
+      "id": "thu-0409",
+      "street": "Aloha Lane",
+      "startM": 23168.8,
+      "endM": 23260.8
+     },
+     {
+      "id": "thu-0410",
+      "street": "Aloha Lane",
+      "startM": 23260.8,
+      "endM": 23325.8
+     },
+     {
+      "id": "thu-0411",
+      "street": "Aloha Lane",
+      "startM": 23325.8,
+      "endM": 23390.8
+     },
+     {
+      "id": "thu-0412",
+      "street": "Coral Drive / Coral Drive West",
+      "startM": 23390.8,
+      "endM": 23460.2
+     },
+     {
+      "id": "thu-0413",
+      "street": "Coral Drive / Coral Drive West",
+      "startM": 23460.2,
+      "endM": 23529.6
+     },
+     {
+      "id": "thu-0414",
+      "street": "Coral Drive / Coral Drive West",
+      "startM": 23529.6,
+      "endM": 23599.0
+     },
+     {
+      "id": "thu-0415",
+      "street": "Coral Drive / Coral Drive West",
+      "startM": 23599.0,
+      "endM": 23668.4
+     },
+     {
+      "id": "thu-0416",
+      "street": "Coral Drive West",
+      "startM": 23668.4,
+      "endM": 23763.9
+     },
+     {
+      "id": "thu-0417",
+      "street": "Coral Drive West",
+      "startM": 23763.9,
+      "endM": 23859.4
+     },
+     {
+      "id": "thu-0418",
+      "street": "Coral Drive West",
+      "startM": 23859.4,
+      "endM": 23954.9
+     },
+     {
+      "id": "thu-0419",
+      "street": "Palm Drive",
+      "startM": 23954.9,
+      "endM": 23966.0
+     },
+     {
+      "id": "thu-0420",
+      "street": "Palm Drive",
+      "startM": 23966.0,
+      "endM": 23977.0
+     },
+     {
+      "id": "thu-0421",
+      "street": "Palm Drive",
+      "startM": 23977.0,
+      "endM": 24050.9
+     },
+     {
+      "id": "thu-0422",
+      "street": "Palm Drive",
+      "startM": 24050.9,
+      "endM": 24124.8
+     },
+     {
+      "id": "thu-0423",
+      "street": "Coral Drive West",
+      "startM": 24124.8,
+      "endM": 24220.3
+     },
+     {
+      "id": "thu-0424",
+      "street": "Coral Drive West",
+      "startM": 24220.3,
+      "endM": 24315.9
+     },
+     {
+      "id": "thu-0425",
+      "street": "Coral Drive West",
+      "startM": 24315.9,
+      "endM": 24411.4
+     },
+     {
+      "id": "thu-0426",
+      "street": "Aloha Lane",
+      "startM": 24411.4,
+      "endM": 24476.4
+     },
+     {
+      "id": "thu-0427",
+      "street": "Aloha Lane",
+      "startM": 24476.4,
+      "endM": 24541.4
+     },
+     {
+      "id": "thu-0428",
+      "street": "Palm Drive",
+      "startM": 24541.4,
+      "endM": 24590.7
+     },
+     {
+      "id": "thu-0429",
+      "street": "Palm Drive",
+      "startM": 24590.7,
+      "endM": 24640.0
+     },
+     {
+      "id": "thu-0430",
+      "street": "Palm Drive",
+      "startM": 24640.0,
+      "endM": 24732.1
+     },
+     {
+      "id": "thu-0431",
+      "street": "Palm Drive",
+      "startM": 24732.1,
+      "endM": 24824.3
+     },
+     {
+      "id": "thu-0432",
+      "street": "Aloha Lane",
+      "startM": 24824.3,
+      "endM": 24916.3
+     },
+     {
+      "id": "thu-0433",
+      "street": "Magnolia Drive",
+      "startM": 24916.3,
+      "endM": 24955.4
+     },
+     {
+      "id": "thu-0434",
+      "street": "Magnolia Drive",
+      "startM": 24955.4,
+      "endM": 25047.1
+     },
+     {
+      "id": "thu-0435",
+      "street": "Magnolia Drive",
+      "startM": 25047.1,
+      "endM": 25100.9
+     },
+     {
+      "id": "thu-0436",
+      "street": "Emerson Street",
+      "startM": 25100.9,
+      "endM": 25169.8
+     },
+     {
+      "id": "thu-0437",
+      "street": "Emerson Street",
+      "startM": 25169.8,
+      "endM": 25251.0
+     },
+     {
+      "id": "thu-0438",
+      "street": "Emerson Street",
+      "startM": 25251.0,
+      "endM": 25332.3
+     },
+     {
+      "id": "thu-0439",
+      "street": "Emerson Street",
+      "startM": 25332.3,
+      "endM": 25413.5
+     },
+     {
+      "id": "thu-0440",
+      "street": "67th Avenue West",
+      "startM": 25413.5,
+      "endM": 25487.0
+     },
+     {
+      "id": "thu-0441",
+      "street": "67th Avenue West",
+      "startM": 25487.0,
+      "endM": 25560.5
+     },
+     {
+      "id": "thu-0442",
+      "street": "67th Avenue West",
+      "startM": 25560.5,
+      "endM": 25642.5
+     },
+     {
+      "id": "thu-0443",
+      "street": "67th Avenue West",
+      "startM": 25642.5,
+      "endM": 25724.5
+     },
+     {
+      "id": "thu-0444",
+      "street": "67th Avenue West",
+      "startM": 25724.5,
+      "endM": 25752.5
+     },
+     {
+      "id": "thu-0445",
+      "street": "67th Avenue West",
+      "startM": 25752.5,
+      "endM": 25822.0
+     },
+     {
+      "id": "thu-0446",
+      "street": "44th Street West",
+      "startM": 25822.0,
+      "endM": 25913.9
+     },
+     {
+      "id": "thu-0447",
+      "street": "44th Street West",
+      "startM": 25913.9,
+      "endM": 25926.0
+     },
+     {
+      "id": "thu-0448",
+      "street": "44th Street West",
+      "startM": 25926.0,
+      "endM": 25938.0
+     },
+     {
+      "id": "thu-0449",
+      "street": "66th Avenue West",
+      "startM": 25938.0,
+      "endM": 25950.0
+     },
+     {
+      "id": "thu-0450",
+      "street": "66th Avenue West",
+      "startM": 25950.0,
+      "endM": 25962.0
+     },
+     {
+      "id": "thu-0451",
+      "street": "Weathervane Drive",
+      "startM": 25962.0,
+      "endM": 26032.6
+     },
+     {
+      "id": "thu-0452",
+      "street": "Weathervane Drive",
+      "startM": 26032.6,
+      "endM": 26103.1
+     },
+     {
+      "id": "thu-0453",
+      "street": "Weathervane Drive",
+      "startM": 26103.1,
+      "endM": 26194.2
+     },
+     {
+      "id": "thu-0454",
+      "street": "Weathervane Drive",
+      "startM": 26194.2,
+      "endM": 26285.3
+     },
+     {
+      "id": "thu-0455",
+      "street": "Weathervane Drive",
+      "startM": 26285.3,
+      "endM": 26376.4
+     },
+     {
+      "id": "thu-0456",
+      "street": "Weathervane Drive",
+      "startM": 26376.4,
+      "endM": 26467.5
+     },
+     {
+      "id": "thu-0457",
+      "street": "Weathervane Drive",
+      "startM": 26467.5,
+      "endM": 26558.6
+     },
+     {
+      "id": "thu-0458",
+      "street": "Weathervane Drive",
+      "startM": 26558.6,
+      "endM": 26649.7
+     },
+     {
+      "id": "thu-0459",
+      "street": "Weathervane Court",
+      "startM": 26649.7,
+      "endM": 26741.5
+     },
+     {
+      "id": "thu-0460",
+      "street": "Weathervane Court",
+      "startM": 26741.5,
+      "endM": 26825.1
+     },
+     {
+      "id": "thu-0461",
+      "street": "Weathervane Court",
+      "startM": 26825.1,
+      "endM": 26908.8
+     },
+     {
+      "id": "thu-0462",
+      "street": "Weathervane Court",
+      "startM": 26908.8,
+      "endM": 26963.6
+     },
+     {
+      "id": "thu-0463",
+      "street": "Weathervane Court",
+      "startM": 26963.6,
+      "endM": 27018.4
+     },
+     {
+      "id": "thu-0464",
+      "street": "Weathervane Court",
+      "startM": 27018.4,
+      "endM": 27073.2
+     },
+     {
+      "id": "thu-0465",
+      "street": "Weathervane Court",
+      "startM": 27073.2,
+      "endM": 27128.0
+     },
+     {
+      "id": "thu-0466",
+      "street": "Weathervane Court",
+      "startM": 27128.0,
+      "endM": 27219.7
+     },
+     {
+      "id": "thu-0467",
+      "street": "Weathervane Drive",
+      "startM": 27219.7,
+      "endM": 27290.3
+     },
+     {
+      "id": "thu-0468",
+      "street": "Weathervane Drive",
+      "startM": 27290.3,
+      "endM": 27360.8
+     },
+     {
+      "id": "thu-0469",
+      "street": "44th Street West",
+      "startM": 27360.8,
+      "endM": 27452.8
+     },
+     {
+      "id": "thu-0470",
+      "street": "67th Avenue West",
+      "startM": 27452.8,
+      "endM": 27522.2
+     },
+     {
+      "id": "thu-0471",
+      "street": "67th Avenue West",
+      "startM": 27522.2,
+      "endM": 27535.8
+     },
+     {
+      "id": "thu-0472",
+      "street": "67th Avenue West",
+      "startM": 27535.8,
+      "endM": 27549.4
+     },
+     {
+      "id": "thu-0473",
+      "street": "67th Avenue West",
+      "startM": 27549.4,
+      "endM": 27577.4
+     },
+     {
+      "id": "thu-0474",
+      "street": "67th Avenue West",
+      "startM": 27577.4,
+      "endM": 27659.4
+     },
+     {
+      "id": "thu-0475",
+      "street": "67th Avenue West",
+      "startM": 27659.4,
+      "endM": 27741.4
+     },
+     {
+      "id": "thu-0476",
+      "street": "Flora Drive",
+      "startM": 27741.4,
+      "endM": 27765.9
+     },
+     {
+      "id": "thu-0477",
+      "street": "Flora Drive",
+      "startM": 27765.9,
+      "endM": 27790.5
+     },
+     {
+      "id": "thu-0478",
+      "street": "67th Avenue West",
+      "startM": 27790.5,
+      "endM": 27864.0
+     },
+     {
+      "id": "thu-0479",
+      "street": "67th Avenue West",
+      "startM": 27864.0,
+      "endM": 27937.4
+     },
+     {
+      "id": "thu-0480",
+      "street": "67th Avenue West",
+      "startM": 27937.4,
+      "endM": 27961.4
+     },
+     {
+      "id": "thu-0481",
+      "street": "67th Avenue West",
+      "startM": 27961.4,
+      "endM": 27985.3
+     },
+     {
+      "id": "thu-0482",
+      "street": "Emerson Street",
+      "startM": 27985.3,
+      "endM": 28066.5
+     },
+     {
+      "id": "thu-0483",
+      "street": "Emerson Street",
+      "startM": 28066.5,
+      "endM": 28147.8
+     },
+     {
+      "id": "thu-0484",
+      "street": "Emerson Street",
+      "startM": 28147.8,
+      "endM": 28229.0
+     },
+     {
+      "id": "thu-0485",
+      "street": "Woodside Drive",
+      "startM": 28229.0,
+      "endM": 28289.6
+     },
+     {
+      "id": "thu-0486",
+      "street": "Woodside Drive",
+      "startM": 28289.6,
+      "endM": 28350.1
+     },
+     {
+      "id": "thu-0487",
+      "street": "Woodside Drive",
+      "startM": 28350.1,
+      "endM": 28442.2
+     },
+     {
+      "id": "thu-0488",
+      "street": "Woodside Drive",
+      "startM": 28442.2,
+      "endM": 28532.6
+     },
+     {
+      "id": "thu-0489",
+      "street": "Woodside Drive",
+      "startM": 28532.6,
+      "endM": 28597.2
+     },
+     {
+      "id": "thu-0490",
+      "street": "Woodside Drive",
+      "startM": 28597.2,
+      "endM": 28661.8
+     },
+     {
+      "id": "thu-0491",
+      "street": "Woodside Drive",
+      "startM": 28661.8,
+      "endM": 28726.4
+     },
+     {
+      "id": "thu-0492",
+      "street": "Woodside Drive",
+      "startM": 28726.4,
+      "endM": 28791.1
+     },
+     {
+      "id": "thu-0493",
+      "street": "Woodside Court",
+      "startM": 28791.1,
+      "endM": 28803.3
+     },
+     {
+      "id": "thu-0494",
+      "street": "Woodside Court",
+      "startM": 28803.3,
+      "endM": 28815.5
+     },
+     {
+      "id": "thu-0495",
+      "street": "Woodside Drive",
+      "startM": 28815.5,
+      "endM": 28905.9
+     },
+     {
+      "id": "thu-0496",
+      "street": "Woodside Drive",
+      "startM": 28905.9,
+      "endM": 28998.0
+     },
+     {
+      "id": "thu-0497",
+      "street": "Woodside Drive",
+      "startM": 28998.0,
+      "endM": 29058.5
+     },
+     {
+      "id": "thu-0498",
+      "street": "Woodside Drive",
+      "startM": 29058.5,
+      "endM": 29119.0
+     },
+     {
+      "id": "thu-0499",
+      "street": "Emerson Street",
+      "startM": 29119.0,
+      "endM": 29187.9
+     },
+     {
+      "id": "thu-0500",
+      "street": "Magnolia Drive",
+      "startM": 29187.9,
+      "endM": 29241.8
+     },
+     {
+      "id": "thu-0501",
+      "street": "Magnolia Court",
+      "startM": 29241.8,
+      "endM": 29254.6
+     },
+     {
+      "id": "thu-0502",
+      "street": "Magnolia Court",
+      "startM": 29254.6,
+      "endM": 29267.3
+     },
+     {
+      "id": "thu-0503",
+      "street": "Magnolia Drive",
+      "startM": 29267.3,
+      "endM": 29359.0
+     },
+     {
+      "id": "thu-0504",
+      "street": "Paradise Parkway",
+      "startM": 29359.0,
+      "endM": 29449.3
+     },
+     {
+      "id": "thu-0505",
+      "street": "Paradise Parkway",
+      "startM": 29449.3,
+      "endM": 29539.5
+     },
+     {
+      "id": "thu-0506",
+      "street": "Paradise Parkway",
+      "startM": 29539.5,
+      "endM": 29629.7
+     },
+     {
+      "id": "thu-0507",
+      "street": "Paradise Parkway",
+      "startM": 29629.7,
+      "endM": 29685.4
+     },
+     {
+      "id": "thu-0508",
+      "street": "37th Street West",
+      "startM": 29685.4,
+      "endM": 29749.0
+     },
+     {
+      "id": "thu-0509",
+      "street": "Claremont Street",
+      "startM": 29749.0,
+      "endM": 29828.1
+     },
+     {
+      "id": "thu-0510",
+      "street": "Claremont Street",
+      "startM": 29828.1,
+      "endM": 29907.2
+     },
+     {
+      "id": "thu-0511",
+      "street": "Claremont Street",
+      "startM": 29907.2,
+      "endM": 30005.3
+     },
+     {
+      "id": "thu-0512",
+      "street": "Claremont Street",
+      "startM": 30005.3,
+      "endM": 30103.4
+     },
+     {
+      "id": "thu-0513",
+      "street": "Claremont Street",
+      "startM": 30103.4,
+      "endM": 30182.5
+     },
+     {
+      "id": "thu-0514",
+      "street": "Claremont Street",
+      "startM": 30182.5,
+      "endM": 30261.6
+     },
+     {
+      "id": "thu-0515",
+      "street": "Sunrise Lane",
+      "startM": 30261.6,
+      "endM": 30329.0
+     },
+     {
+      "id": "thu-0516",
+      "street": "Sunrise Lane",
+      "startM": 30329.0,
+      "endM": 30396.4
+     },
+     {
+      "id": "thu-0517",
+      "street": "Sunrise Lane",
+      "startM": 30396.4,
+      "endM": 30463.7
+     },
+     {
+      "id": "thu-0518",
+      "street": "Sunrise Lane",
+      "startM": 30463.7,
+      "endM": 30524.2
+     },
+     {
+      "id": "thu-0519",
+      "street": "Sunrise Lane",
+      "startM": 30524.2,
+      "endM": 30551.1
+     },
+     {
+      "id": "thu-0520",
+      "street": "Sunrise Lane",
+      "startM": 30551.1,
+      "endM": 30578.1
+     },
+     {
+      "id": "thu-0521",
+      "street": "Linwood Lane",
+      "startM": 30578.1,
+      "endM": 30668.8
+     },
+     {
+      "id": "thu-0522",
+      "street": "Linwood Lane",
+      "startM": 30668.8,
+      "endM": 30759.6
+     },
+     {
+      "id": "thu-0523",
+      "street": "Sunrise Lane",
+      "startM": 30759.6,
+      "endM": 30820.0
+     },
+     {
+      "id": "thu-0524",
+      "street": "36th Street West",
+      "startM": 30820.0,
+      "endM": 30832.5
+     },
+     {
+      "id": "thu-0525",
+      "street": "36th Street West",
+      "startM": 30832.5,
+      "endM": 30845.0
+     },
+     {
+      "id": "thu-0526",
+      "street": "Sunrise Lane",
+      "startM": 30845.0,
+      "endM": 30912.4
+     },
+     {
+      "id": "thu-0527",
+      "street": "Sunrise Lane",
+      "startM": 30912.4,
+      "endM": 30979.7
+     },
+     {
+      "id": "thu-0528",
+      "street": "Sunrise Lane",
+      "startM": 30979.7,
+      "endM": 31047.1
+     },
+     {
+      "id": "thu-0529",
+      "street": "Claremont Street",
+      "startM": 31047.1,
+      "endM": 31126.2
+     },
+     {
+      "id": "thu-0530",
+      "street": "Claremont Street",
+      "startM": 31126.2,
+      "endM": 31205.3
+     },
+     {
+      "id": "thu-0531",
+      "street": "Panorama Drive",
+      "startM": 31205.3,
+      "endM": 31286.8
+     },
+     {
+      "id": "thu-0532",
+      "street": "Panorama Drive",
+      "startM": 31286.8,
+      "endM": 31299.4
+     },
+     {
+      "id": "thu-0533",
+      "street": "Panorama Drive",
+      "startM": 31299.4,
+      "endM": 31312.0
+     },
+     {
+      "id": "thu-0534",
+      "street": "Panorama Drive",
+      "startM": 31312.0,
+      "endM": 31393.5
+     },
+     {
+      "id": "thu-0535",
+      "street": "Panorama Drive",
+      "startM": 31393.5,
+      "endM": 31475.0
+     },
+     {
+      "id": "thu-0536",
+      "street": "West Mount Drive",
+      "startM": 31475.0,
+      "endM": 31535.3
+     },
+     {
+      "id": "thu-0537",
+      "street": "West Mount Drive",
+      "startM": 31535.3,
+      "endM": 31595.5
+     },
+     {
+      "id": "thu-0538",
+      "street": "West Mount Drive",
+      "startM": 31595.5,
+      "endM": 31607.9
+     },
+     {
+      "id": "thu-0539",
+      "street": "West Mount Drive",
+      "startM": 31607.9,
+      "endM": 31620.4
+     },
+     {
+      "id": "thu-0540",
+      "street": "West Mount Drive",
+      "startM": 31620.4,
+      "endM": 31680.6
+     },
+     {
+      "id": "thu-0541",
+      "street": "West Mount Drive",
+      "startM": 31680.6,
+      "endM": 31740.8
+     },
+     {
+      "id": "thu-0542",
+      "street": "West Mount Drive",
+      "startM": 31740.8,
+      "endM": 31801.0
+     },
+     {
+      "id": "thu-0543",
+      "street": "West Mount Drive",
+      "startM": 31801.0,
+      "endM": 31861.2
+     },
+     {
+      "id": "thu-0544",
+      "street": "West Mount Drive",
+      "startM": 31861.2,
+      "endM": 31896.6
+     },
+     {
+      "id": "thu-0545",
+      "street": "West Mount Drive",
+      "startM": 31896.6,
+      "endM": 31991.2
+     },
+     {
+      "id": "thu-0546",
+      "street": "West Mount Drive",
+      "startM": 31991.2,
+      "endM": 32085.7
+     },
+     {
+      "id": "thu-0547",
+      "street": "West Mount Drive",
+      "startM": 32085.7,
+      "endM": 32143.8
+     },
+     {
+      "id": "thu-0548",
+      "street": "Emerson Street",
+      "startM": 32143.8,
+      "endM": 32177.0
+     },
+     {
+      "id": "thu-0549",
+      "street": "Emerson Street",
+      "startM": 32177.0,
+      "endM": 32264.9
+     },
+     {
+      "id": "thu-0550",
+      "street": "Emerson Street",
+      "startM": 32264.9,
+      "endM": 32352.9
+     },
+     {
+      "id": "thu-0551",
+      "street": "Rainier Drive",
+      "startM": 32352.9,
+      "endM": 32436.9
+     },
+     {
+      "id": "thu-0552",
+      "street": "Rainier Drive",
+      "startM": 32436.9,
+      "endM": 32520.8
+     },
+     {
+      "id": "thu-0553",
+      "street": "60th Avenue Court West / Rainier Drive",
+      "startM": 32520.8,
+      "endM": 32575.9
+     },
+     {
+      "id": "thu-0554",
+      "street": "60th Avenue Court West / Rainier Drive",
+      "startM": 32575.9,
+      "endM": 32631.0
+     },
+     {
+      "id": "thu-0555",
+      "street": "60th Avenue Court West / Rainier Drive",
+      "startM": 32631.0,
+      "endM": 32686.1
+     },
+     {
+      "id": "thu-0556",
+      "street": "60th Avenue Court West / Rainier Drive",
+      "startM": 32686.1,
+      "endM": 32741.2
+     },
+     {
+      "id": "thu-0557",
+      "street": "Rainier Court",
+      "startM": 32741.2,
+      "endM": 32752.9
+     },
+     {
+      "id": "thu-0558",
+      "street": "Rainier Court",
+      "startM": 32752.9,
+      "endM": 32764.5
+     },
+     {
+      "id": "thu-0559",
+      "street": "Rainier Drive",
+      "startM": 32764.5,
+      "endM": 32848.5
+     },
+     {
+      "id": "thu-0560",
+      "street": "Rainier Drive",
+      "startM": 32848.5,
+      "endM": 32932.5
+     },
+     {
+      "id": "thu-0561",
+      "street": "Emerson Street",
+      "startM": 32932.5,
+      "endM": 33020.4
+     },
+     {
+      "id": "thu-0562",
+      "street": "Emerson Street",
+      "startM": 33020.4,
+      "endM": 33108.4
+     },
+     {
+      "id": "thu-0563",
+      "street": "Evergreen Drive",
+      "startM": 33108.4,
+      "endM": 33163.7
+     },
+     {
+      "id": "thu-0564",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33163.7,
+      "endM": 33211.6
+     },
+     {
+      "id": "thu-0565",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33211.6,
+      "endM": 33259.5
+     },
+     {
+      "id": "thu-0566",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33259.5,
+      "endM": 33358.2
+     },
+     {
+      "id": "thu-0567",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33358.2,
+      "endM": 33456.9
+     },
+     {
+      "id": "thu-0568",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33456.9,
+      "endM": 33555.6
+     },
+     {
+      "id": "thu-0569",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33555.6,
+      "endM": 33654.3
+     },
+     {
+      "id": "thu-0570",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33654.3,
+      "endM": 33753.0
+     },
+     {
+      "id": "thu-0571",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33753.0,
+      "endM": 33851.8
+     },
+     {
+      "id": "thu-0572",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33851.8,
+      "endM": 33950.5
+     },
+     {
+      "id": "thu-0573",
+      "street": "Evergreen Drive / Evergreen Place",
+      "startM": 33950.5,
+      "endM": 34049.2
+     },
+     {
+      "id": "thu-0574",
+      "street": "Evergreen Drive",
+      "startM": 34049.2,
+      "endM": 34104.5
+     },
+     {
+      "id": "thu-0575",
+      "street": "Emerson Street",
+      "startM": 34104.5,
+      "endM": 34137.6
+     },
+     {
+      "id": "thu-0576",
+      "street": "West Mount Drive",
+      "startM": 34137.6,
+      "endM": 34195.7
+     },
+     {
+      "id": "thu-0577",
+      "street": "Mar Vista Drive",
+      "startM": 34195.7,
+      "endM": 34276.3
+     },
+     {
+      "id": "thu-0578",
+      "street": "Mar Vista Drive",
+      "startM": 34276.3,
+      "endM": 34356.9
+     },
+     {
+      "id": "thu-0579",
+      "street": "Mar Vista Drive",
+      "startM": 34356.9,
+      "endM": 34437.4
+     },
+     {
+      "id": "thu-0580",
+      "street": "Mar Vista Drive",
+      "startM": 34437.4,
+      "endM": 34518.0
+     },
+     {
+      "id": "thu-0581",
+      "street": "Panorama Drive",
+      "startM": 34518.0,
+      "endM": 34589.3
+     },
+     {
+      "id": "thu-0582",
+      "street": "Panorama Drive",
+      "startM": 34589.3,
+      "endM": 34660.5
+     },
+     {
+      "id": "thu-0583",
+      "street": "Panorama Drive",
+      "startM": 34660.5,
+      "endM": 34713.8
+     },
+     {
+      "id": "thu-0584",
+      "street": "Alameda Avenue",
+      "startM": 34713.8,
+      "endM": 34726.2
+     },
+     {
+      "id": "thu-0585",
+      "street": "Alameda Avenue",
+      "startM": 34726.2,
+      "endM": 34738.6
+     },
+     {
+      "id": "thu-0586",
+      "street": "Panorama Drive",
+      "startM": 34738.6,
+      "endM": 34791.9
+     },
+     {
+      "id": "thu-0587",
+      "street": "Panorama Court",
+      "startM": 34791.9,
+      "endM": 34803.8
+     },
+     {
+      "id": "thu-0588",
+      "street": "Panorama Court",
+      "startM": 34803.8,
+      "endM": 34815.6
+     },
+     {
+      "id": "thu-0589",
+      "street": "Panorama Drive",
+      "startM": 34815.6,
+      "endM": 34886.8
+     },
+     {
+      "id": "thu-0590",
+      "street": "Panorama Drive",
+      "startM": 34886.8,
+      "endM": 34958.1
+     },
+     {
+      "id": "thu-0591",
+      "street": "Panorama Drive",
+      "startM": 34958.1,
+      "endM": 34970.7
+     },
+     {
+      "id": "thu-0592",
+      "street": "Panorama Drive",
+      "startM": 34970.7,
+      "endM": 34983.2
+     },
+     {
+      "id": "thu-0593",
+      "street": "Mar Vista Drive",
+      "startM": 34983.2,
+      "endM": 35063.8
+     },
+     {
+      "id": "thu-0594",
+      "street": "Mar Vista Drive",
+      "startM": 35063.8,
+      "endM": 35144.4
+     },
+     {
+      "id": "thu-0595",
+      "street": "Mar Vista Drive",
+      "startM": 35144.4,
+      "endM": 35225.0
+     },
+     {
+      "id": "thu-0596",
+      "street": "Mar Vista Drive",
+      "startM": 35225.0,
+      "endM": 35305.6
+     },
+     {
+      "id": "thu-0597",
+      "street": "West Mount Drive",
+      "startM": 35305.6,
+      "endM": 35400.1
+     },
+     {
+      "id": "thu-0598",
+      "street": "West Mount Drive",
+      "startM": 35400.1,
+      "endM": 35494.6
+     }
+    ]
    },
    "geometry": {
     "type": "LineString",
@@ -61,6 +3657,118 @@
      [
       -122.509399,
       47.235277
+     ],
+     [
+      -122.509309,
+      47.235219
+     ],
+     [
+      -122.509425,
+      47.23513
+     ],
+     [
+      -122.509455,
+      47.235107
+     ],
+     [
+      -122.509542,
+      47.235042
+     ],
+     [
+      -122.50966,
+      47.234954
+     ],
+     [
+      -122.509778,
+      47.234867
+     ],
+     [
+      -122.509879,
+      47.234792
+     ],
+     [
+      -122.50998,
+      47.234716
+     ],
+     [
+      -122.510082,
+      47.234641
+     ],
+     [
+      -122.510183,
+      47.234566
+     ],
+     [
+      -122.510284,
+      47.234491
+     ],
+     [
+      -122.510386,
+      47.234416
+     ],
+     [
+      -122.510487,
+      47.234341
+     ],
+     [
+      -122.510588,
+      47.234266
+     ],
+     [
+      -122.510689,
+      47.234191
+     ],
+     [
+      -122.510588,
+      47.234266
+     ],
+     [
+      -122.510487,
+      47.234341
+     ],
+     [
+      -122.510386,
+      47.234416
+     ],
+     [
+      -122.510284,
+      47.234491
+     ],
+     [
+      -122.510183,
+      47.234566
+     ],
+     [
+      -122.510082,
+      47.234641
+     ],
+     [
+      -122.50998,
+      47.234716
+     ],
+     [
+      -122.509879,
+      47.234792
+     ],
+     [
+      -122.509778,
+      47.234867
+     ],
+     [
+      -122.50966,
+      47.234954
+     ],
+     [
+      -122.509542,
+      47.235042
+     ],
+     [
+      -122.509455,
+      47.235107
+     ],
+     [
+      -122.509425,
+      47.23513
      ],
      [
       -122.509309,
@@ -2679,6 +6387,62 @@
       47.218104
      ],
      [
+      -122.506823,
+      47.217993
+     ],
+     [
+      -122.506824,
+      47.217882
+     ],
+     [
+      -122.506824,
+      47.21777
+     ],
+     [
+      -122.506825,
+      47.217659
+     ],
+     [
+      -122.506828,
+      47.217597
+     ],
+     [
+      -122.506837,
+      47.217568
+     ],
+     [
+      -122.506843,
+      47.21755
+     ],
+     [
+      -122.506837,
+      47.217568
+     ],
+     [
+      -122.506828,
+      47.217597
+     ],
+     [
+      -122.506825,
+      47.217659
+     ],
+     [
+      -122.506824,
+      47.21777
+     ],
+     [
+      -122.506824,
+      47.217882
+     ],
+     [
+      -122.506823,
+      47.217993
+     ],
+     [
+      -122.506823,
+      47.218104
+     ],
+     [
       -122.506653,
       47.218105
      ],
@@ -2765,30 +6529,6 @@
      [
       -122.506664,
       47.217659
-     ],
-     [
-      -122.506825,
-      47.217659
-     ],
-     [
-      -122.506828,
-      47.217597
-     ],
-     [
-      -122.506837,
-      47.217568
-     ],
-     [
-      -122.506843,
-      47.21755
-     ],
-     [
-      -122.506837,
-      47.217568
-     ],
-     [
-      -122.506828,
-      47.217597
      ],
      [
       -122.506825,
@@ -7391,46 +11131,6 @@
       47.230095
      ],
      [
-      -122.515911,
-      47.230095
-     ],
-     [
-      -122.516079,
-      47.230095
-     ],
-     [
-      -122.516247,
-      47.230096
-     ],
-     [
-      -122.516415,
-      47.230096
-     ],
-     [
-      -122.516516,
-      47.230178
-     ],
-     [
-      -122.516415,
-      47.230096
-     ],
-     [
-      -122.516247,
-      47.230096
-     ],
-     [
-      -122.516079,
-      47.230095
-     ],
-     [
-      -122.515911,
-      47.230095
-     ],
-     [
-      -122.515743,
-      47.230095
-     ],
-     [
       -122.515588,
       47.230097
      ],
@@ -7449,6 +11149,14 @@
      [
       -122.516247,
       47.230096
+     ],
+     [
+      -122.516415,
+      47.230096
+     ],
+     [
+      -122.516516,
+      47.230178
      ],
      [
       -122.516415,
@@ -12663,6 +16371,102 @@
       47.223524
      ],
      [
+      -122.520479,
+      47.223636
+     ],
+     [
+      -122.520483,
+      47.223524
+     ],
+     [
+      -122.520334,
+      47.223562
+     ],
+     [
+      -122.520185,
+      47.223599
+     ],
+     [
+      -122.520035,
+      47.223637
+     ],
+     [
+      -122.519886,
+      47.223675
+     ],
+     [
+      -122.519737,
+      47.223712
+     ],
+     [
+      -122.519615,
+      47.223743
+     ],
+     [
+      -122.519587,
+      47.223749
+     ],
+     [
+      -122.519436,
+      47.223783
+     ],
+     [
+      -122.519285,
+      47.223818
+     ],
+     [
+      -122.519134,
+      47.223852
+     ],
+     [
+      -122.518983,
+      47.223886
+     ],
+     [
+      -122.519134,
+      47.223852
+     ],
+     [
+      -122.519285,
+      47.223818
+     ],
+     [
+      -122.519436,
+      47.223783
+     ],
+     [
+      -122.519587,
+      47.223749
+     ],
+     [
+      -122.519615,
+      47.223743
+     ],
+     [
+      -122.519737,
+      47.223712
+     ],
+     [
+      -122.519886,
+      47.223675
+     ],
+     [
+      -122.520035,
+      47.223637
+     ],
+     [
+      -122.520185,
+      47.223599
+     ],
+     [
+      -122.520334,
+      47.223562
+     ],
+     [
+      -122.520483,
+      47.223524
+     ],
+     [
       -122.520484,
       47.223418
      ],
@@ -14325,126 +18129,6 @@
      [
       -122.520488,
       47.223098
-     ],
-     [
-      -122.520487,
-      47.223205
-     ],
-     [
-      -122.520486,
-      47.223311
-     ],
-     [
-      -122.520484,
-      47.223418
-     ],
-     [
-      -122.520483,
-      47.223524
-     ],
-     [
-      -122.520479,
-      47.223636
-     ],
-     [
-      -122.520483,
-      47.223524
-     ],
-     [
-      -122.520334,
-      47.223562
-     ],
-     [
-      -122.520185,
-      47.223599
-     ],
-     [
-      -122.520035,
-      47.223637
-     ],
-     [
-      -122.519886,
-      47.223675
-     ],
-     [
-      -122.519737,
-      47.223712
-     ],
-     [
-      -122.519615,
-      47.223743
-     ],
-     [
-      -122.519587,
-      47.223749
-     ],
-     [
-      -122.519436,
-      47.223783
-     ],
-     [
-      -122.519285,
-      47.223818
-     ],
-     [
-      -122.519134,
-      47.223852
-     ],
-     [
-      -122.518983,
-      47.223886
-     ],
-     [
-      -122.519134,
-      47.223852
-     ],
-     [
-      -122.519285,
-      47.223818
-     ],
-     [
-      -122.519436,
-      47.223783
-     ],
-     [
-      -122.519587,
-      47.223749
-     ],
-     [
-      -122.519615,
-      47.223743
-     ],
-     [
-      -122.519737,
-      47.223712
-     ],
-     [
-      -122.519886,
-      47.223675
-     ],
-     [
-      -122.520035,
-      47.223637
-     ],
-     [
-      -122.520185,
-      47.223599
-     ],
-     [
-      -122.520334,
-      47.223562
-     ],
-     [
-      -122.520483,
-      47.223524
-     ],
-     [
-      -122.520484,
-      47.223418
-     ],
-     [
-      -122.520486,
-      47.223311
      ],
      [
       -122.520487,

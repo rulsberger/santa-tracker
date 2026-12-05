@@ -6,12 +6,16 @@ import { arcgisThemeVersionDefine, arcgisThemeVersionHtmlPlugin } from './arcgis
 dns.setDefaultResultOrder('verbatim');
 
 export default defineConfig(() => {
-    return {
-        server: {
-            port: 3200
-        },
-        base: './',
-        define: arcgisThemeVersionDefine,
-        plugins: [react(), arcgisThemeVersionHtmlPlugin()]
-    };
+  return {
+    server: {
+      port: 3200
+    },
+    base: './',
+    define: arcgisThemeVersionDefine,
+    build: {
+      // Keep CSS light-dark() native; lowering it breaks Calcite's color tokens in shadow DOM
+      cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5']
+    },
+    plugins: [react(), arcgisThemeVersionHtmlPlugin()]
+  };
 });

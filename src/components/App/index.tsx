@@ -105,7 +105,10 @@ const App = observer(() => {
   };
 
   const live = state.liveMode;
-  const nights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops })), []);
+  const nights = useMemo(
+    () => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops, segments: n.segments })),
+    []
+  );
   const visibleNight = showAll ? undefined : night.id;
 
   useEffect(() => {

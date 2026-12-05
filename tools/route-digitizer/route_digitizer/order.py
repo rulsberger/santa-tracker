@@ -53,8 +53,14 @@ def traveled_graph(fine: nx.MultiGraph) -> nx.MultiGraph:
     return g
 
 
-def build_chains(g: nx.MultiGraph, extra_junctions: tuple = ()) -> list[Chain]:
+def build_chains(g: nx.MultiGraph, extra_junctions: tuple = (), full: nx.MultiGraph | None = None) -> list[Chain]:
     junctions = {n for n in g.nodes if g.degree(n) != 2} | {n for n in extra_junctions if n in g}
+    if full is not None:
+        # Keep intersections with untraveled side streets, and turns onto a differently named street.
+        junctions |= {n for n in g.nodes if full.degree(n) != 2}
+        for n in g.nodes:
+            if g.degree(n) == 2 and len({d["name"] for _, _, d in g.edges(n, data=True)}) > 1:
+                junctions.add(n)
     for comp in nx.connected_components(g):
         if not comp & junctions:  # pure loop
             junctions.add(next(iter(comp)))
@@ -248,7 +254,7 @@ def order_route(fine: nx.MultiGraph, start_xy, end_xy) -> tuple[OrderResult, nx.
     if end not in main:
         end = start
     g = g.subgraph(main).copy()
-    chains = build_chains(g, (start, end))
+    chains = build_chains(g, (start, end), full=fine)
     ends = {c.a for c in chains} | {c.b for c in chains}
     if start not in ends:
         start = nearest_node(g.subgraph(ends), (g.nodes[start]["x"], g.nodes[start]["y"]))
