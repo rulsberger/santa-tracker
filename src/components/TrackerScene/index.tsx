@@ -10,7 +10,7 @@ import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
-import { applySceneLighting, applySceneWeather } from './environment';
+import { applySceneLighting, applySceneWeather, setSceneEvening } from './environment';
 import effects from '../../stores/effects';
 import { reaction } from 'mobx';
 import type { TrackerMapProps } from '../TrackerMap';
@@ -114,7 +114,7 @@ const TrackerScene = ({
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
-      applySceneLighting(el.view);
+      applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
       el.view
         .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
@@ -157,6 +157,7 @@ const TrackerScene = ({
     contentRef.current?.setActiveNight(nightId);
     const view = ref.current?.view;
     if (!view?.ready) return;
+    setSceneEvening(view, visibleNight);
     view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES, heading: 0 }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
