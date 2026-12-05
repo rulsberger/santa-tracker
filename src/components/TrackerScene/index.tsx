@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Map from '@arcgis/core/Map';
 import Ground from '@arcgis/core/Ground';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
@@ -38,6 +38,13 @@ const TrackerScene = ({
 }: TrackerMapProps) => {
   const ref = useRef<HTMLArcgisSceneElement>(null);
   const searchRef = useRef<HTMLArcgisSearchElement>(null);
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 600px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const onChange = () => setPhone(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
   const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
   // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
   const frame = useRef({ route, showAll, visibleNight, nightId, live });
@@ -169,9 +176,13 @@ const TrackerScene = ({
         <arcgis-expand expandIcon='brightness'>
           <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
         </arcgis-expand>
-        <arcgis-compass></arcgis-compass>
-        <arcgis-navigation-toggle></arcgis-navigation-toggle>
-        <arcgis-zoom></arcgis-zoom>
+        {!phone && (
+          <>
+            <arcgis-compass></arcgis-compass>
+            <arcgis-navigation-toggle></arcgis-navigation-toggle>
+            <arcgis-zoom></arcgis-zoom>
+          </>
+        )}
       </div>
     </arcgis-scene>
   );
