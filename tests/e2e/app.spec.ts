@@ -22,20 +22,16 @@ test.describe('App', () => {
     await expect(page.locator('[data-testid=info-sheet]')).toBeVisible({ timeout: 30000 });
   });
 
-  test('Live toggle is disabled by default and enabled by ?demo=live', async ({ page }) => {
+  test('live view is only shown with ?demo=live', async ({ page }) => {
     await page.goto('/');
-    await page.locator('calcite-switch').waitFor({ timeout: 60000 });
-    await expect(page.locator('calcite-switch')).toHaveAttribute('disabled', '');
-    await expect(page.getByText('Available on the night')).toBeVisible();
-    await expect(page.getByText('Wednesday, Dec 16')).toBeVisible();
+    await expect(page.getByText('Wednesday, Dec 16')).toBeVisible({ timeout: 60000 });
     await expect(page.getByRole('button', { name: 'North End' })).toBeVisible();
     await expect(page.getByText('Find my street')).toHaveCount(0);
+    await expect(page.getByTestId('live-chip')).toHaveCount(0);
 
     await page.goto('/?demo=live');
-    await page.locator('calcite-switch').waitFor({ timeout: 60000 });
-    await expect(page.locator('calcite-switch')).not.toHaveAttribute('disabled', '');
-    await page.locator('calcite-switch').click();
-    await expect(page.getByText('Find my street')).toBeVisible();
+    await expect(page.getByText('Find my street')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByTestId('live-chip')).toBeVisible();
   });
 
   test('switches 2D to 3D and back without errors', async ({ page }) => {

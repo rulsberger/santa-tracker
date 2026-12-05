@@ -18,7 +18,7 @@ npm run test:e2e      # end-to-end tests (Playwright)
 
 React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-shell>` with:
 
-- **AppHeader** (header slot, includes the **LiveToggle**) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio; header shows the status chip when live
+- **AppHeader** (header slot, shows the pulsing **LIVE** status chip when live mode is on) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio
 - **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: web map item basemap when `VITE_ARCGIS_API_KEY` is set, otherwise OSM tiles; route, stops, sleigh marker; in schedule mode an `<arcgis-search>` for address lookup; the compact **NightSwitcher** and **ViewToggle** chips are slotted under the search via **MapChips**), **TrackerScene** (lazy-loaded 3D `<arcgis-scene>`: `osm-3d` basemap (OSM streets, buildings) over world terrain with a key, or flat OSM tiles under the Google photorealistic mesh (`VITE_GOOGLE_TILES_ENABLED=true` plus `VITE_GOOGLE_TILES_API_KEY`, see `TrackerScene/googleMesh.ts`; no extruded OSM buildings), otherwise flat ground and OSM; sleigh as a 3D cone; both views draw from the shared builder `buildNightsContent` in `TrackerMap/layers.ts`, which draws every night once and only toggles visibility when the night switcher changes (no map rebuild, so no white flash); live mode is the same layers restyled by tracker progress (route segments upcoming/current/visited by `mHigh`, stops) plus the sleigh point; **ViewToggle** switches 2D/3D, default 2D; the old view stays underneath, inert, while the new one fades in via `TrackerMap/reveal.ts` and `StageLayer`, and the 3D chunk is preloaded) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens). The NightSwitcher chip shows in both modes and filters the routes; live mode adds **StatusCard** and **FindMyStreet**, schedule mode adds **ScheduleSummary** (legend of nights and dates)
 - **ErrorAlert** as an overlaid status component
 
@@ -26,7 +26,7 @@ Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, n
 
 **State management** uses MobX with three singleton store instances:
 
-- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveEnabled` from `?demo=live` via `isDemoLive`, `liveMode` toggled by `setLiveMode`, which is a no-op unless `liveEnabled`; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek height while it is open)
+- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveMode` set once from `?demo=live` via `isDemoLive`, with no UI toggle; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek height while it is open)
 - `src/stores/tracker.ts` — `TrackerStore` connects a `PositionSource` (`src/source`) to the `RouteTracker` engine (`src/eta`) and exposes `snapshot`. Demo data lives in `src/demo`.
 - `src/stores/effects.ts` — `EffectsStore`: Fircrest weather (`src/weather/fircrestWeather.ts`, NWS `api.weather.gov`, polled every 15 min via `startWeather()` from `App`), `snowOverride` (null = automatic; reset when live starts) and computed `snowing`/`effect`. Consumed by `WeatherWidget` (header), `SnowOverlay` (2D canvas) and `TrackerScene` (3D weather and lighting via `TrackerScene/environment.ts`, plus `arcgis-compass`, `arcgis-navigation-toggle`, `arcgis-daylight`).
 

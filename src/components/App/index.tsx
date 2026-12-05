@@ -24,7 +24,6 @@ import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state from '../../stores/state';
-import { LiveToggle } from '../LiveToggle';
 import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
@@ -168,9 +167,8 @@ const App = observer(() => {
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={trackerState ? STATE_LABEL[trackerState] : undefined}>
+        <AppHeader statusLabel={live ? (trackerState ? STATE_LABEL[trackerState] : 'LIVE') : undefined}>
           <WeatherWidget></WeatherWidget>
-          <LiveToggle></LiveToggle>
         </AppHeader>
         <Stage>
           {layers.map((mode) => (

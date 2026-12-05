@@ -20,14 +20,13 @@ export interface Error {
   message: string | null;
 }
 
-/** Live mode is only selectable when the URL carries `?demo=live`; until a real feed exists it uses synthetic data. */
+/** Live mode is switched on only by `?demo=live`; until a real feed exists it uses synthetic data. */
 export const isDemoLive = (search: string) => new URLSearchParams(search).get('demo') === 'live';
 
 class State {
   viewLoaded: boolean = false;
   error: Error = null;
-  readonly liveEnabled: boolean = typeof window !== 'undefined' && isDemoLive(window.location.search);
-  liveMode: boolean = false;
+  liveMode: boolean = typeof window !== 'undefined' && isDemoLive(window.location.search);
   /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
   addressPopupOpen: boolean = false;
 
@@ -37,8 +36,6 @@ class State {
       setViewLoaded: action,
       error: observable,
       setError: action,
-      liveMode: observable,
-      setLiveMode: action,
       addressPopupOpen: observable,
       setAddressPopupOpen: action
     });
@@ -46,10 +43,6 @@ class State {
 
   setAddressPopupOpen(open: boolean) {
     this.addressPopupOpen = open;
-  }
-
-  setLiveMode(on: boolean) {
-    this.liveMode = on && this.liveEnabled;
   }
 
   setViewLoaded() {
