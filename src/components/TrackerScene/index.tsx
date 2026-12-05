@@ -156,11 +156,11 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
         resultGraphicDisabled
       ></arcgis-search>
       {viewToggle}
-      <arcgis-zoom slot='bottom-left'></arcgis-zoom>
-      <arcgis-navigation-toggle slot='bottom-left'></arcgis-navigation-toggle>
-      <arcgis-compass slot='bottom-left'></arcgis-compass>
-      <arcgis-expand slot='bottom-right' expandIcon='brightness'>
-        <arcgis-daylight hideDatePicker></arcgis-daylight>
+      <arcgis-zoom slot='top-left'></arcgis-zoom>
+      <arcgis-navigation-toggle slot='top-left'></arcgis-navigation-toggle>
+      <arcgis-compass slot='top-left'></arcgis-compass>
+      <arcgis-expand slot='top-left' expandIcon='brightness'>
+        <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
       </arcgis-expand>
     </arcgis-scene>
   );
