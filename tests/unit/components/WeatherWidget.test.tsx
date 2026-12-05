@@ -1,11 +1,19 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { WeatherWidget } from '../../../src/components/WeatherWidget';
+import { WeatherWidget, weatherIcon } from '../../../src/components/WeatherWidget';
 import effects from '../../../src/stores/effects';
 
 afterEach(() => effects.setWeather(null));
 
 describe('WeatherWidget', () => {
+  it('picks an icon from the condition text', () => {
+    expect(weatherIcon('Light Snow')).toBe('snow');
+    expect(weatherIcon('Light Rain')).toBe('light-rain');
+    expect(weatherIcon('Mostly Cloudy')).toBe('cloudy');
+    expect(weatherIcon('Partly Cloudy')).toBe('partly-cloudy');
+    expect(weatherIcon('Clear')).toBe('brightness');
+  });
+
   it('renders nothing until weather is known', () => {
     render(<WeatherWidget />);
     expect(screen.queryByTestId('weather-widget')).toBeNull();
