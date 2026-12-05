@@ -19,7 +19,7 @@ The 3D view is an `<arcgis-scene>` built from a `Map` in `TrackerScene`, with th
 - **SDK primitives:** use `scene.environment` (`SnowyWeather`, `CloudyWeather`, `SunnyWeather`, lighting date, atmosphere, stars) and the `arcgis-daylight`, `arcgis-compass` and `arcgis-navigation-toggle` components. Each is imported individually per the repo convention.
 - **Single effect store:** a new MobX `effects` store holds `snow` (user override or automatic), `weather` and `lightingTime`. Both views read it; the 3D scene applies it to `environment.weather`, the 2D overlay renders from it.
 - **2D snow:** a CSS/canvas overlay above the map with `pointer-events: none`, capped particle count, paused when the tab is hidden and disabled for reduced motion. The SDK has no 2D weather.
-- **Weather source:** the NWS API (`api.weather.gov/points/{lat},{lon}` then the nearest station's latest observation). It needs no key and supports CORS. Alternatives: Open-Meteo (simpler single call, also keyless) as a fallback if NWS proves unreliable.
+- **Weather source:** the NWS API (`api.weather.gov/points/{lat},{lon}` then the nearest station's latest observation). It needs no key and sends `Access-Control-Allow-Origin: *`. Confirmed: station KTIW (Tacoma Narrows) is the nearest, and its latest observation returns a text description and temperature in °C. NWS is the only source; failures hide the widget rather than switching providers.
 - **Default effect:** real weather when not live; snowy when live starts; the user toggle wins until live next starts.
 - **Lighting time:** set from the active night's date at 6 pm Pacific so shadows and stars look right during the visit.
 

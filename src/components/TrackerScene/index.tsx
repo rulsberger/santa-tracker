@@ -10,9 +10,16 @@ import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
+import { applySceneLighting, applySceneWeather } from './environment';
+import effects from '../../stores/effects';
+import { reaction } from 'mobx';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
+import '@arcgis/map-components/components/arcgis-compass';
+import '@arcgis/map-components/components/arcgis-daylight';
+import '@arcgis/map-components/components/arcgis-expand';
+import '@arcgis/map-components/components/arcgis-navigation-toggle';
 import '@arcgis/map-components/components/arcgis-search';
 import '@arcgis/map-components/components/arcgis-zoom';
 
@@ -91,7 +98,8 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
-      el.view.environment.lighting.directShadowsEnabled = false;
+      applySceneLighting(el.view);
+      applySceneWeather(el.view, effects.effect);
       el.view
         .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
         .catch(() => {
@@ -100,9 +108,16 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
+    const stopWeather = reaction(
+      () => effects.effect,
+      (effect) => {
+        if (el.view?.ready) applySceneWeather(el.view, effect);
+      }
+    );
     const stopReveal = revealWhenReady(el);
 
     return () => {
+      stopWeather();
       popupWatch?.remove();
       state.setAddressPopupOpen(false);
       stopReveal();
@@ -142,6 +157,11 @@ const TrackerScene = ({ nights, nightId, route, live = false, showAll, visibleNi
       ></arcgis-search>
       {viewToggle}
       <arcgis-zoom slot='bottom-left'></arcgis-zoom>
+      <arcgis-navigation-toggle slot='bottom-left'></arcgis-navigation-toggle>
+      <arcgis-compass slot='bottom-left'></arcgis-compass>
+      <arcgis-expand slot='bottom-right' expandIcon='brightness'>
+        <arcgis-daylight hideDatePicker></arcgis-daylight>
+      </arcgis-expand>
     </arcgis-scene>
   );
 };

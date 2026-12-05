@@ -30,6 +30,9 @@ import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { MapChips } from '../MapChips';
+import { WeatherWidget } from '../WeatherWidget';
+import { SnowOverlay } from '../SnowOverlay';
+import effects from '../../stores/effects';
 import type { ViewMode } from '../TrackerMap/layers';
 import { FADE_MS, MAX_WAIT_MS, VIEW_REVEALED } from '../TrackerMap/reveal';
 
@@ -104,6 +107,8 @@ const App = observer(() => {
     if (id !== ALL) setNightId(id);
   };
 
+  useEffect(() => effects.startWeather(), []);
+
   const live = state.liveMode;
   const nights = useMemo(
     () => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops, segments: n.segments })),
@@ -140,15 +145,18 @@ const App = observer(() => {
         />
       </Suspense>
     ) : (
-      <TrackerMap
-        nights={nights}
-        nightId={night.id}
-        route={night.route}
-        live={live}
-        showAll={showAll}
-        visibleNight={visibleNight}
-        viewToggle={viewToggle}
-      ></TrackerMap>
+      <>
+        <TrackerMap
+          nights={nights}
+          nightId={night.id}
+          route={night.route}
+          live={live}
+          showAll={showAll}
+          visibleNight={visibleNight}
+          viewToggle={viewToggle}
+        ></TrackerMap>
+        <SnowOverlay></SnowOverlay>
+      </>
     );
   const layers = leaving && leaving !== viewMode ? [leaving, viewMode] : [viewMode];
 
@@ -156,6 +164,7 @@ const App = observer(() => {
     <>
       <calcite-shell>
         <AppHeader statusLabel={trackerState ? STATE_LABEL[trackerState] : undefined}>
+          <WeatherWidget></WeatherWidget>
           <LiveToggle></LiveToggle>
         </AppHeader>
         <Stage>
