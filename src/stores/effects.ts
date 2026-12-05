@@ -1,4 +1,4 @@
-import { action, computed, makeObservable, observable, reaction } from 'mobx';
+import { action, computed, makeObservable, observable } from 'mobx';
 import state from './state';
 import { fetchFircrestWeather, type FircrestWeather, type WeatherEffect } from '../weather/fircrestWeather';
 
@@ -12,7 +12,7 @@ const prefersReducedMotion = () =>
 /** Scene effects: Fircrest weather, and whether it snows (automatically for the live parade, or by user choice). */
 export class EffectsStore {
   weather: FircrestWeather | null = null;
-  /** The user's snow choice; null means automatic. Reset when live mode starts. */
+  /** The user's snow choice; null means automatic. */
   snowOverride: boolean | null = null;
   readonly reducedMotion = prefersReducedMotion();
 
@@ -26,12 +26,6 @@ export class EffectsStore {
       snowing: computed,
       effect: computed
     });
-    reaction(
-      () => state.liveMode,
-      (live) => {
-        if (live) this.resetSnow();
-      }
-    );
   }
 
   setWeather(weather: FircrestWeather | null) {

@@ -27,11 +27,4 @@ describe('effects store', () => {
     effects.setSnow(false);
     expect(effects.snowing).toBe(false);
   });
-
-  it('resets the override when live starts', () => {
-    effects.setSnow(false);
-    state.liveMode = true;
-    expect(effects.snowOverride).toBeNull();
-    expect(effects.snowing).toBe(true);
-  });
 });

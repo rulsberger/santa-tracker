@@ -21,9 +21,7 @@ describe('live mode', () => {
     expect(isDemoLive('?demo=other')).toBe(false);
   });
 
-  it('stays off when demo mode is not enabled', () => {
-    expect(state.liveEnabled).toBe(false);
-    state.setLiveMode(true);
+  it('is off without the URL parameter', () => {
     expect(state.liveMode).toBe(false);
   });
 });

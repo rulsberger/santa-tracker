@@ -18,6 +18,11 @@
 }
 
 @media (max-width: 600px) {
+  .wrap {
+    justify-content: flex-end;
+    font-size: 0.75rem;
+  }
+
   .reading {
     display: none;
   }
