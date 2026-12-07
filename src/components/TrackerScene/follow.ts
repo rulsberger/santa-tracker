@@ -7,8 +7,8 @@ import type { Route } from '../../eta/route';
 
 /** Looks ahead along the route from behind and above, rather than straight down. */
 export const CHASE_TILT = 65;
-/** Camera distance while following; far enough back to show the surrounding streets. Zooming cancels follow. */
-export const FOLLOW_SCALE = 4000;
+/** Camera distance while following; close enough to see the houses Santa drives past. Zooming cancels follow. */
+export const FOLLOW_SCALE = 1200;
 /** Matches the tracker's refresh, so each move finishes as the next one starts and the camera glides. */
 const MOVE_MS = 1000;
 
