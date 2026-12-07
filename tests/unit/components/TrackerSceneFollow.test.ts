@@ -1,9 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 
+vi.mock('@arcgis/core/Camera', () => ({ default: class Camera {} }));
+vi.mock('../../../src/stores/glide', () => ({ smoothedSleigh: vi.fn() }));
 vi.mock('@arcgis/core/geometry/Point', () => ({ default: class Point {} }));
 vi.mock('../../../src/components/TrackerMap/layers', () => ({ routeHeading: vi.fn() }));
 
-import { unwrapHeading } from '../../../src/components/TrackerScene/follow';
+import { easeHeading, unwrapHeading } from '../../../src/components/TrackerScene/follow';
 
 describe('unwrapHeading', () => {
   it('returns the target when it is already nearby', () => {
@@ -18,5 +20,17 @@ describe('unwrapHeading', () => {
 
   it('stays continuous after several wraps', () => {
     expect(unwrapHeading(725, 10)).toBe(730);
+  });
+});
+
+describe('easeHeading', () => {
+  it('moves part of the way the short way round', () => {
+    const next = easeHeading(350, 10, 500);
+    expect(next).toBeGreaterThan(350);
+    expect(next).toBeLessThan(370);
+  });
+
+  it('does not move without elapsed time', () => {
+    expect(easeHeading(40, 90, 0)).toBe(40);
   });
 });
