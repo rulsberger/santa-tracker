@@ -28,6 +28,8 @@ import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
+import { FollowToggle } from '../FollowToggle';
+import { availableBasemaps, resolveBasemap } from '../TrackerScene/basemaps';
 import { MapChips } from '../MapChips';
 import { WeatherWidget } from '../WeatherWidget';
 import { SnowOverlay } from '../SnowOverlay';
@@ -103,6 +105,7 @@ const App = observer(() => {
   const night = demoNights.find((n) => n.id === nightId) ?? demoNights[0];
   const options = useMemo(() => [{ id: ALL, label: 'Fircrest' }, ...demoNights], []);
   const choose = (id: string) => {
+    state.setFollowSanta(false);
     setShowAll(id === ALL);
     if (id !== ALL) setNightId(id);
     // Choosing Fircrest again acts as a home button and re-frames the view.
@@ -112,6 +115,10 @@ const App = observer(() => {
   useEffect(() => effects.startWeather(), []);
 
   const live = state.liveMode;
+  // Follow only exists in live 3D, so it starts off whenever live begins and ends when the view leaves 3D.
+  useEffect(() => {
+    if (!live || viewMode !== '3d') state.setFollowSanta(false);
+  }, [live, viewMode]);
   const nights = useMemo(
     () => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops, segments: n.segments })),
     []
@@ -126,7 +133,9 @@ const App = observer(() => {
   }, [night, live]);
 
   const trackerState = live ? tracker.snapshot?.state : undefined;
-  const viewToggle = (
+  const basemapOptions = availableBasemaps();
+  const basemap = resolveBasemap(state.sceneBasemap, basemapOptions);
+  const chips = () => (
     <MapChips>
       <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose} compact></NightSwitcher>
       {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
@@ -143,8 +152,9 @@ const App = observer(() => {
           live={live}
           showAll={showAll}
           visibleNight={visibleNight}
-          viewToggle={viewToggle}
+          viewToggle={chips()}
           homeRequest={homeRequest}
+          basemap={basemap}
         />
       </Suspense>
     ) : (
@@ -156,7 +166,7 @@ const App = observer(() => {
           live={live}
           showAll={showAll}
           visibleNight={visibleNight}
-          viewToggle={viewToggle}
+          viewToggle={chips()}
           homeRequest={homeRequest}
         ></TrackerMap>
         <SnowOverlay></SnowOverlay>
@@ -181,6 +191,7 @@ const App = observer(() => {
           <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen}>
             {live ? (
               <>
+                {viewMode === '3d' && <FollowToggle></FollowToggle>}
                 <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
                 <FindMyStreet stops={night.stops}></FindMyStreet>
               </>

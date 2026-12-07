@@ -26,7 +26,7 @@ Both ArcGIS Maps SDK and Calcite Design System are used as **web components**, n
 
 **State management** uses MobX with three singleton store instances:
 
-- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `liveMode` set once from `?demo=live` via `isDemoLive`, with no UI toggle; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek height while it is open)
+- `src/stores/state.ts` — global app state (`viewLoaded`, `error`, `followSanta` (3D live camera chase, set by **FollowToggle**, camera logic in `TrackerScene/follow.ts`), `sceneBasemap` (`null` = best available; chosen in the collapsed `arcgis-basemap-gallery` (bottom-left, above the daylight control) of `TrackerScene` (shared `Basemap` objects, applied in place by `applyBasemap`); options in `TrackerScene/basemaps.ts`), `liveMode` set once from `?demo=live` via `isDemoLive`, with no UI toggle; `addressPopupOpen` mirrors the map popup so the phone InfoSheet drops to its peek height while it is open)
 - `src/stores/tracker.ts` — `TrackerStore` connects a `PositionSource` (`src/source`) to the `RouteTracker` engine (`src/eta`) and exposes `snapshot`. Demo data lives in `src/demo`.
 - `src/stores/effects.ts` — `EffectsStore`: Fircrest weather (`src/weather/fircrestWeather.ts`, NWS `api.weather.gov`, polled every 15 min via `startWeather()` from `App`), `snowOverride` (null = automatic; reset when live starts) and computed `snowing`/`effect`. Consumed by `WeatherWidget` (header), `SnowOverlay` (2D canvas) and `TrackerScene` (3D weather and lighting via `TrackerScene/environment.ts`, plus `arcgis-compass`, `arcgis-navigation-toggle`, `arcgis-daylight`).
 

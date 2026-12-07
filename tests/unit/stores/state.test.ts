@@ -60,4 +60,15 @@ describe('State store', () => {
     state.setError({ name: 'TestError', message: null });
     expect(state.error).toBeNull();
   });
+
+  it('follows Santa only when asked, and sceneBasemap defaults to automatic', () => {
+    expect(state.followSanta).toBe(false);
+    expect(state.sceneBasemap).toBeNull();
+    state.setFollowSanta(true);
+    state.setSceneBasemap('flat');
+    expect(state.followSanta).toBe(true);
+    expect(state.sceneBasemap).toBe('flat');
+    state.setFollowSanta(false);
+    state.setSceneBasemap(null);
+  });
 });

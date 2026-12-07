@@ -54,4 +54,15 @@ test.describe('App', () => {
     );
     expect(errors).toEqual([]);
   });
+
+  test('Follow Santa toggle is offered only in live 3D', async ({ page }) => {
+    test.setTimeout(120000);
+    await page.addInitScript(() => localStorage.setItem('santa.viewMode', '2d'));
+    await page.goto('/?demo=live');
+    await expect(page.getByText('Find my street')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText('Follow Santa')).toHaveCount(0);
+
+    await page.locator('arcgis-map').getByRole('button', { name: '3D', exact: true }).click();
+    await expect(page.getByText('Follow Santa')).toBeVisible({ timeout: 30000 });
+  });
 });
