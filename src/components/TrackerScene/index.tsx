@@ -13,6 +13,7 @@ import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
 import { startFollow } from './follow';
+import { perfRequested, startPerfReadout } from './perfReadout';
 import { availableBasemaps, BASEMAP_LABEL, BASEMAP_THUMBNAIL, resolveBasemap, type SceneBasemap } from './basemaps';
 import type IntegratedMesh3DTilesLayer from '@arcgis/core/layers/IntegratedMesh3DTilesLayer';
 import { applySceneLighting, applySceneWeather, setSceneEvening, setSceneFlat } from './environment';
@@ -174,12 +175,15 @@ const TrackerScene = ({
 
     let popupWatch: __esri.WatchHandle | undefined;
     let stopFollow: (() => void) | undefined;
+    let stopPerf: (() => void) | undefined;
     const onReady = () => {
       installPopupTheme(el);
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       stopFollow?.();
       stopFollow = startFollow(el.view, () => frame.current.route);
+      stopPerf?.();
+      if (perfRequested()) stopPerf = startPerfReadout(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
       applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
@@ -202,6 +206,7 @@ const TrackerScene = ({
     return () => {
       stopWeather();
       stopFollow?.();
+      stopPerf?.();
       popupWatch?.remove();
       state.setAddressPopupOpen(false);
       stopReveal();
