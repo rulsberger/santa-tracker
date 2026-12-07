@@ -1,12 +1,12 @@
 ## 1. Measure
 
-- [ ] 1.1 Add a dev-only `?perf` readout of `view.performanceInfo` and fps (no effect in production builds)
-- [ ] 1.2 Record baseline numbers (graphics count, fps, memory) in the change notes
+- [x] 1.1 Add a dev-only `?perf` readout of `view.performanceInfo` and fps (no effect in production builds)
+- [x] 1.2 Record baseline numbers (graphics count, fps, memory) in the change notes
 
 ## 2. Route graphics
 
 - [x] 2.1 Regroup live segments into visited, current and upcoming graphics in `paintSegments`, updating only on boundary changes
-- [x] 2.2 Show only the shown night's graphics; build the other night lazily or in idle time
+- [x] 2.2 Hide the other nights' graphics (each night is now about ten graphics, so building them up front is cheap)
 - [x] 2.3 Replace the sleigh symbol only when the heading changes by 5 degrees or more
 - [x] 2.4 Unit tests: graphic count stays bounded, boundary regrouping matches `segmentStatusAt`, no update within a segment, heading threshold
 
@@ -18,7 +18,7 @@
 
 ## 4. Verify and document
 
-- [ ] 4.1 Re-measure and compare against the baseline in all three basemaps
-- [ ] 4.2 Browser check: routes, stops, sleigh and night switching in 2D and 3D
-- [ ] 4.3 Run `npm run lint`, `typecheck`, `test:run` and `test:e2e`; format changed files
-- [ ] 4.4 Update README and `.github/copilot-instructions.md` (route graphics, environment, `?perf`)
+- [x] 4.1 Re-measure and compare against the baseline in all three basemaps
+- [x] 4.2 Browser check: routes, stops, sleigh and night switching in 2D and 3D
+- [x] 4.3 Run `npm run lint`, `typecheck`, `test:run` and `test:e2e`; format changed files
+- [x] 4.4 Update README and `.github/copilot-instructions.md` (route graphics, environment, `?perf`)
