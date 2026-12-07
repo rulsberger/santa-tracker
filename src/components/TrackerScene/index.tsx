@@ -232,6 +232,8 @@ const TrackerScene = ({
     const view = ref.current?.view;
     if (!view?.ready) return;
     setSceneEvening(view, visibleNight);
+    // While following, the camera belongs to the chase; re-framing the route here would yank it away.
+    if (state.followSanta) return;
     view.goTo({ target: fitExtent(route, showAll), tilt: TILT_DEGREES, heading: 0 }, { duration: 600 }).catch(() => {
       /* interrupted by user navigation; nothing to do */
     });
