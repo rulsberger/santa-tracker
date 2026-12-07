@@ -14,8 +14,12 @@ const PACIFIC_OFFSET_HOURS = -8;
 
 const eveningFor = (nightId?: string) => (nightId && EVENINGS[nightId]) || DEFAULT_EVENING;
 
+let flatScene = false;
+
 const createWeather = (effect: WeatherEffect) => {
-  if (effect === 'snowy') return new SnowyWeather({ cloudCover: 0.7, precipitation: 0.5, snowCover: 'enabled' });
+  // Snow cover does not draw on draped or tiled layers, so on the flat and photorealistic basemaps it would only cost frame time.
+  const snowCover = flatScene ? 'disabled' : 'enabled';
+  if (effect === 'snowy') return new SnowyWeather({ cloudCover: 0.7, precipitation: 0.5, snowCover });
   if (effect === 'cloudy') return new CloudyWeather({ cloudCover: 0.7 });
   return new SunnyWeather({ cloudCover: 0.2 });
 };
@@ -26,11 +30,22 @@ export const applySceneLighting = (view: __esri.SceneView, nightId?: string) => 
   env.lighting = new SunLighting({
     date: eveningFor(nightId),
     displayUTCOffset: PACIFIC_OFFSET_HOURS,
-    directShadowsEnabled: true,
+    // Shadows and snow cover need real surfaces to land on; the flat and photorealistic basemaps do not take them well.
+    directShadowsEnabled: !flatScene,
     cameraTrackingEnabled: false
   });
   env.atmosphereEnabled = true;
   env.starsEnabled = true;
+};
+
+/** Turns the costly surface effects (direct shadows, snow cover) off for the flat basemap and back on otherwise. */
+export const setSceneFlat = (view: __esri.SceneView | undefined, flat: boolean, effect: WeatherEffect) => {
+  if (flat === flatScene) return;
+  flatScene = flat;
+  if (!view?.ready) return;
+  const lighting = view.environment.lighting;
+  if (lighting && 'directShadowsEnabled' in lighting) lighting.directShadowsEnabled = !flat;
+  applySceneWeather(view, effect);
 };
 
 /** Moves the lighting to the evening of the selected night (the first night when all are shown). */

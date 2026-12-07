@@ -14,6 +14,7 @@
  */
 
 import { action, makeObservable, observable } from 'mobx';
+import type { SceneBasemap } from '../components/TrackerScene/basemaps';
 
 export interface Error {
   name: string | null;
@@ -29,6 +30,10 @@ class State {
   liveMode: boolean = typeof window !== 'undefined' && isDemoLive(window.location.search);
   /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
   addressPopupOpen: boolean = false;
+  /** Live 3D: the camera tracks the sleigh. Off by default; any viewer navigation or re-framing turns it off. */
+  followSanta: boolean = false;
+  /** The viewer's 3D basemap pick; null means the best one this deployment offers. */
+  sceneBasemap: SceneBasemap | null = null;
 
   constructor() {
     makeObservable(this, {
@@ -37,8 +42,20 @@ class State {
       error: observable,
       setError: action,
       addressPopupOpen: observable,
-      setAddressPopupOpen: action
+      setAddressPopupOpen: action,
+      followSanta: observable,
+      setFollowSanta: action,
+      sceneBasemap: observable,
+      setSceneBasemap: action
     });
+  }
+
+  setFollowSanta(follow: boolean) {
+    this.followSanta = follow;
+  }
+
+  setSceneBasemap(basemap: SceneBasemap | null) {
+    this.sceneBasemap = basemap;
   }
 
   setAddressPopupOpen(open: boolean) {
