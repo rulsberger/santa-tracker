@@ -101,7 +101,7 @@ const TrackerScene = ({
   useEffect(() => {
     if (!sceneRef.current) return;
     const choice = applyBasemap(sceneRef.current, basemap);
-    setSceneFlat(ref.current?.view, choice !== 'streets', effects.effect);
+    setSceneFlat(ref.current?.view, choice !== 'streets');
   }, [basemap]);
 
   useEffect(() => {
@@ -146,7 +146,7 @@ const TrackerScene = ({
       gallery.source = new LocalBasemapsSource({ basemaps: Object.values(basemaps) });
       gallery.addEventListener('arcgisPropertyChange', onGallery);
     }
-    setSceneFlat(undefined, applyBasemap(sceneRef.current, frame.current.basemap) !== 'streets', effects.effect);
+    setSceneFlat(undefined, applyBasemap(sceneRef.current, frame.current.basemap) !== 'streets');
     installPopupTheme(el);
     const unbind = content.bind();
 
