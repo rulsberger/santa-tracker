@@ -38,11 +38,11 @@ The sleigh symbol SHALL be replaced only when its heading changes by at least a 
 - **THEN** the sleigh symbol is not replaced and only its position changes
 
 ### Requirement: Bounded 3D environment cost
-The 3D view SHALL leave the SceneView `qualityProfile` to the SDK's automatic choice, and SHALL NOT enable direct shadows or snow cover while the Flat basemap is selected.
+The 3D view SHALL leave the SceneView `qualityProfile` to the SDK's automatic choice, and SHALL NOT enable snow cover on any basemap, and SHALL NOT enable direct shadows while the Flat or Photorealistic basemap is selected.
 
 #### Scenario: Flat basemap
 - **WHEN** the Flat basemap is selected
-- **THEN** direct shadows and snow cover are disabled
+- **THEN** direct shadows are disabled and snow cover is never enabled
 
 #### Scenario: Photorealistic basemap
 - **WHEN** the Photorealistic basemap is selected
