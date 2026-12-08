@@ -48,7 +48,7 @@ Each store class (`State`, `AppAuthentication`) SHALL have unit tests covering e
 ---
 
 ### Requirement: All utility functions achieve high unit test coverage
-Every exported function in `src/utils/index.ts` and `src/utils/URLHashParams.ts` SHALL have tests covering all branches.
+Every exported function in `src/utils/index.ts` SHALL have tests covering all branches.
 
 #### Scenario: fadeIn sets opacity to 0 and visible to true
 - **WHEN** `fadeIn(layer)` is called with a layer with `visible: false`
@@ -66,17 +66,6 @@ Every exported function in `src/utils/index.ts` and `src/utils/URLHashParams.ts`
 - **WHEN** `formatDate(0)` is called
 - **THEN** a non-empty date string is returned
 
-#### Scenario: setMapCenterToHashParams writes hash
-- **WHEN** `setMapCenterToHashParams({ lon: -118.0, lat: 34.0 }, 10)` is called
-- **THEN** `window.location.hash` contains `mapCenter=-118%2C34%2C10` (or equivalent encoding)
-
-#### Scenario: getMapCenterFromHashParams reads hash
-- **WHEN** `window.location.hash` is `#mapCenter=-118,34,10`
-- **THEN** `getMapCenterFromHashParams()` returns `{ center: { lon: -118, lat: 34 }, zoom: 10 }`
-
-#### Scenario: getMapCenterFromHashParams returns null when absent
-- **WHEN** the URL hash does not contain a `mapCenter` key
-- **THEN** `getMapCenterFromHashParams()` returns `null`
 
 ---
 

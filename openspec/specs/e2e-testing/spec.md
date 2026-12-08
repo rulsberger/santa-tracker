@@ -94,16 +94,3 @@ When the user is not signed in to ArcGIS, a sign-in affordance SHALL be visible.
 #### Scenario: Sign in button is present for unauthenticated user
 - **WHEN** the app loads and ArcGIS `checkSignInStatus` fails (no active session)
 - **THEN** a "Sign in" button is visible in the navigation bar
-
----
-
-### Requirement: URL hash sync persists map center
-Navigating the map SHALL update the URL hash; loading with a hash SHALL restore the map position.
-
-#### Scenario: Hash is written after map becomes stationary
-- **WHEN** the ArcGIS scene view becomes stationary after panning
-- **THEN** `window.location.hash` contains a `mapCenter` parameter with lon, lat, and zoom values
-
-#### Scenario: Hash center is restored on page load
-- **WHEN** the page is loaded with `#mapCenter=-75.5,40.6,12` in the URL
-- **THEN** the scene view navigates to that center and zoom level
