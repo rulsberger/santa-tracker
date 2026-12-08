@@ -71,4 +71,11 @@ describe('State store', () => {
     state.setFollowSanta(false);
     state.setSceneBasemap(null);
   });
+
+  it('pauses Santa only when asked', () => {
+    expect(state.santaPaused).toBe(false);
+    state.setSantaPaused(true);
+    expect(state.santaPaused).toBe(true);
+    state.setSantaPaused(false);
+  });
 });

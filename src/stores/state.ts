@@ -32,6 +32,8 @@ class State {
   addressPopupOpen: boolean = false;
   /** Live 3D: the camera tracks the sleigh. Off by default; any viewer navigation or re-framing turns it off. */
   followSanta: boolean = false;
+  /** Holds the sleigh (and Santa) where it is, for looking at him up close; the tracker keeps running underneath. */
+  santaPaused: boolean = false;
   /** The viewer's 3D basemap pick; null means the best one this deployment offers. */
   sceneBasemap: SceneBasemap | null = null;
 
@@ -45,6 +47,8 @@ class State {
       setAddressPopupOpen: action,
       followSanta: observable,
       setFollowSanta: action,
+      santaPaused: observable,
+      setSantaPaused: action,
       sceneBasemap: observable,
       setSceneBasemap: action
     });
@@ -52,6 +56,10 @@ class State {
 
   setFollowSanta(follow: boolean) {
     this.followSanta = follow;
+  }
+
+  setSantaPaused(paused: boolean) {
+    this.santaPaused = paused;
   }
 
   setSceneBasemap(basemap: SceneBasemap | null) {

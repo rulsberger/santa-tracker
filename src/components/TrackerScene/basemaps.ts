@@ -12,11 +12,11 @@ export const BASEMAP_LABEL: Record<SceneBasemap, string> = {
   flat: 'Flat'
 };
 
-/** The 3D basemaps this deployment can show, best first. Flat OSM needs no credentials, so it is always there. */
+/** The 3D basemaps this deployment can show, best first. Flat OSM is only the fallback when there is no API key. */
 export const availableBasemaps = (): SceneBasemap[] => [
   ...(meshConfigured() && hasApiKey() ? (['photorealistic'] as const) : []),
   ...(hasApiKey() ? (['streets'] as const) : []),
-  'flat'
+  ...(hasApiKey() ? [] : (['flat'] as const))
 ];
 
 /** The viewer's choice if it is still available, otherwise the best available option. */

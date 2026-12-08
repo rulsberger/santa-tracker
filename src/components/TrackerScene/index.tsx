@@ -13,6 +13,7 @@ import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
 import { startFollow } from './follow';
+import { santaModelRequested, startSantaNode } from './santaNode';
 import { perfRequested, startPerfReadout } from './perfReadout';
 import { availableBasemaps, BASEMAP_LABEL, BASEMAP_THUMBNAIL, resolveBasemap, type SceneBasemap } from './basemaps';
 import type IntegratedMesh3DTilesLayer from '@arcgis/core/layers/IntegratedMesh3DTilesLayer';
@@ -176,6 +177,7 @@ const TrackerScene = ({
     let popupWatch: __esri.WatchHandle | undefined;
     let stopFollow: (() => void) | undefined;
     let stopPerf: (() => void) | undefined;
+    let stopSanta: (() => void) | undefined;
     const onReady = () => {
       installPopupTheme(el);
       popupWatch?.remove();
@@ -184,6 +186,8 @@ const TrackerScene = ({
       stopFollow = startFollow(el.view, () => frame.current.route);
       stopPerf?.();
       if (perfRequested()) stopPerf = startPerfReadout(el.view);
+      stopSanta?.();
+      if (santaModelRequested()) stopSanta = startSantaNode(el.view, () => frame.current.route);
       el.view.padding = sheetPadding(el.clientHeight);
       applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
@@ -207,6 +211,7 @@ const TrackerScene = ({
       stopWeather();
       stopFollow?.();
       stopPerf?.();
+      stopSanta?.();
       popupWatch?.remove();
       state.setAddressPopupOpen(false);
       stopReveal();

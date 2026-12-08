@@ -29,6 +29,7 @@ import { demoNights } from '../../demo/demo';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { FollowToggle } from '../FollowToggle';
+import { PauseToggle } from '../PauseToggle';
 import { availableBasemaps, resolveBasemap } from '../TrackerScene/basemaps';
 import { MapChips } from '../MapChips';
 import { WeatherWidget } from '../WeatherWidget';
@@ -192,6 +193,7 @@ const App = observer(() => {
             {live ? (
               <>
                 {viewMode === '3d' && <FollowToggle></FollowToggle>}
+                <PauseToggle></PauseToggle>
                 <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
                 <FindMyStreet stops={night.stops}></FindMyStreet>
               </>

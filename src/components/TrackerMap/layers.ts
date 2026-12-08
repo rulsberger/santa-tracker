@@ -187,18 +187,20 @@ const stopSymbol = (selected: boolean) => ({
   outline: { color: EVERGREEN, width: 2 }
 });
 
+/** Spike switch: `?santa` in the URL draws the animated Santa model (TrackerScene/santaNode.ts) instead of the cone. */
+export const santaModelRequested = () => new URLSearchParams(window.location.search).has('santa');
+
 const sleighSymbol = (mode: ViewMode, heading = 0) =>
   mode === '3d'
     ? {
         type: 'point-3d' as const,
-        // Placeholder. Swap `resource` for `{ href: '<glTF url>' }` when the Santa model arrives.
         symbolLayers: [
           {
             type: 'object' as const,
             resource: { primitive: 'cone' as const },
-            width: 28,
-            depth: 28,
-            height: SLEIGH_HEIGHT_M,
+            width: santaModelRequested() ? 1 : 28,
+            depth: santaModelRequested() ? 1 : 28,
+            height: santaModelRequested() ? 1 : SLEIGH_HEIGHT_M,
             anchor: 'center' as const,
             tilt: 90,
             heading,

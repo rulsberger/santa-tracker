@@ -4,13 +4,15 @@ import { reaction } from 'mobx';
 import state from '../../stores/state';
 import tracker from '../../stores/tracker';
 import { smoothedSleigh } from '../../stores/glide';
-import { routeHeading } from '../TrackerMap/layers';
+import { routeHeading, santaModelRequested } from '../TrackerMap/layers';
 import type { Route } from '../../eta/route';
 
 /** Looks ahead along the route from behind and above, rather than straight down. */
 export const CHASE_TILT = 65;
 /** Camera distance while following; close enough to see the houses Santa drives past. Zooming cancels follow. */
 export const FOLLOW_SCALE = 1200;
+/** Closer chase for the 15 ft animated Santa, so he reads as a person rather than a speck. */
+export const FOLLOW_SCALE_SANTA = 250;
 /** Time for the camera to fly from wherever it is to the chase position when follow is switched on. */
 const FLY_IN_MS = 1500;
 /** Time constant of the heading smoothing; larger turns the camera more lazily at bends. */
@@ -90,7 +92,7 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
           target: new Point({ longitude: pos.lon, latitude: pos.lat }),
           heading: unwrapHeading(view.camera.heading, routeHeading(getRoute(), snap.mHigh)),
           tilt: CHASE_TILT,
-          scale: FOLLOW_SCALE
+          scale: santaModelRequested() ? FOLLOW_SCALE_SANTA : FOLLOW_SCALE
         },
         { duration: FLY_IN_MS }
       )

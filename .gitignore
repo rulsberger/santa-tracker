@@ -16,3 +16,8 @@ coverage/
 playwright-report/
 test-results/
 tools/route-digitizer/output/*.png
+
+# Purchased Santa model: originals and the optimized glb are licensed assets, not for redistribution
+data/santa-source/
+public/models/santa.glb
+.playwright-mcp/

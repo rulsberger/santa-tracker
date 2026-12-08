@@ -1,4 +1,5 @@
 import tracker from './tracker';
+import state from './state';
 import type { LonLat } from '../eta/geometry';
 
 /** Positions that differ by more than this (meters, roughly) are shown as a jump instead of a glide. */
@@ -44,9 +45,12 @@ export class Glide {
 }
 
 const glide = new Glide();
+let held: LonLat | undefined;
 
-/** The tracker's sleigh position smoothed for drawing at `now` (performance.now()). */
+/** The tracker's sleigh position smoothed for drawing at `now` (performance.now()); frozen while Santa is paused. */
 export const smoothedSleigh = (now: number): LonLat | undefined => {
   glide.push(tracker.snapshot?.snapped, now);
+  if (state.santaPaused) return (held ??= glide.at(now));
+  held = undefined;
   return glide.at(now);
 };
