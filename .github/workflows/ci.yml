@@ -15,12 +15,9 @@ concurrency:
 
 jobs:
   build-and-test:
-    # esri-codehub enforces an org-level IP allow list; GitHub-hosted runners
-    # (e.g. ubuntu-latest) connect from IPs outside that list and get a 403 on
-    # checkout, so this must run on a self-hosted runner. Use the appsec-job
-    # label rather than [global] (the label used by the deploy workflows),
-    # per org guidance for CI jobs that build/test untrusted PR branches.
-    runs-on: [appsec-job]
+    # This repo lives under a personal account, which has no self-hosted runners, so use GitHub-hosted ones.
+    # (The Esri org template used the appsec-job label because its IP allow list blocks hosted runners.)
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source code
