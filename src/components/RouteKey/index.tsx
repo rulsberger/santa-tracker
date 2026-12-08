@@ -13,7 +13,16 @@ export const RouteKey = () => (
   <ul className={styles.key} aria-label='Map key'>
     {KEY.map((item) => (
       <li key={item.label} className={styles.item}>
-        <span className={styles.swatch} style={{ borderTop: `4px ${item.style} ${item.color}` }} aria-hidden='true' />
+        <span
+          className={styles.swatch}
+          style={{
+            background:
+              item.style === 'dashed'
+                ? `repeating-linear-gradient(90deg, ${item.color} 0 4px, transparent 4px 7px)`
+                : item.color
+          }}
+          aria-hidden='true'
+        />
         {item.label}
       </li>
     ))}
