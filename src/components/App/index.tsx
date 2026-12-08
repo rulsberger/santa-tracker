@@ -275,6 +275,7 @@ const App = observer(() => {
               <>
                 <NightSwitcher
                   nights={PANELS}
+                  dense
                   value={afterEvent ? 'schedule' : panel}
                   onChange={setPanel}
                 ></NightSwitcher>

@@ -89,7 +89,7 @@ export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsP
           {showPassed ? 'Hide passed streets' : `Show passed streets (${passedRows.length})`}
         </button>
       )}
-      {showPassed && <ol className={styles.list}>{passedRows.map(renderRow)}</ol>}
+      {showPassed && <ol className={`${styles.list} ${styles.passed}`}>{passedRows.map(renderRow)}</ol>}
       <ol className={styles.list}>{rows.map(renderRow)}</ol>
       {(hiddenAfter > 0 || expanded) && (
         <button type='button' className={styles.toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
