@@ -4,7 +4,7 @@ import Point from '@arcgis/core/geometry/Point';
 import { renderCoordinateTransformAt } from '@arcgis/core/views/3d/webgl';
 import tracker from '../../stores/tracker';
 import { smoothedSleigh } from '../../stores/glide';
-import { routeHeading, santaModelRequested } from '../TrackerMap/layers';
+import { routeHeading, santaModelRequested, markSantaModelFailed } from '../TrackerMap/layers';
 import { easeHeading } from './follow';
 import type { Route } from '../../eta/route';
 import type * as THREE from 'three';
@@ -132,7 +132,10 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     if (!ready) {
       if (!nodeRef) {
         nodeRef = node;
-        init(gl).catch((e) => console.error('Santa model failed to load', e));
+        init(gl).catch((e) => {
+          markSantaModelFailed();
+          console.error('Santa model failed to load', e);
+        });
       }
       return input;
     }

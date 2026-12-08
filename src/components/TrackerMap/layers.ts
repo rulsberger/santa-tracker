@@ -11,6 +11,7 @@ import { reaction } from 'mobx';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
 import { smoothedSleigh } from '../../stores/glide';
+import state from '../../stores/state';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
@@ -187,8 +188,13 @@ const stopSymbol = (selected: boolean) => ({
   outline: { color: EVERGREEN, width: 2 }
 });
 
-/** Spike switch: `?santa` in the URL draws the animated Santa model (TrackerScene/santaNode.ts) instead of the cone. */
-export const santaModelRequested = () => new URLSearchParams(window.location.search).has('santa');
+let santaModelFailed = false;
+/** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
+export const santaModelRequested = () => state.liveMode && !santaModelFailed;
+/** The glb is a git-ignored licensed asset, so fall back to the cone when it is missing. */
+export const markSantaModelFailed = () => {
+  santaModelFailed = true;
+};
 
 const sleighSymbol = (mode: ViewMode, heading = 0) =>
   mode === '3d'

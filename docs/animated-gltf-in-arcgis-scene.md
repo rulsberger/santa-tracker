@@ -84,7 +84,7 @@ new Node({ view });
 
 ## Dev tips
 
-- Test headless with the chrome-devtools MCP: open `?demo=live&santa&speed=1`, switch to 3D, toggle Follow Santa,
+- Test headless with the chrome-devtools MCP: open `?demo=live&speed=1`, switch to 3D, toggle Follow Santa,
   wait about 30 s for tiles, then screenshot. Watch the console for `GL_INVALID_OPERATION`.
 - `?clip=<name>` pins one animation; `?speed=N` speeds up the demo route; a Pause toggle freezes him for inspection.
 - Ignore known harmless warnings (calcite deprecations, `texImage3D FLIP_Y`).
