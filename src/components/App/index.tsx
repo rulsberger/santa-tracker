@@ -24,6 +24,7 @@ import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state from '../../stores/state';
 import { ScheduleSummary } from '../ScheduleSummary';
+import { WhereIsSanta } from '../WhereIsSanta';
 import { Countdown } from '../Countdown';
 import { UpcomingStreets } from '../UpcomingStreets';
 import { streetRuns } from '../../eta/streets';
@@ -72,11 +73,6 @@ const readViewMode = (): ViewMode => {
   }
 };
 
-const PANELS = [
-  { id: 'streets', label: 'Streets' },
-  { id: 'schedule', label: 'Schedule' }
-];
-
 const estimateParams = (nightId: NightId): EstimateParams => {
   const flag = state.goLiveFlag;
   return {
@@ -90,7 +86,6 @@ const estimateParams = (nightId: NightId): EstimateParams => {
 
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
-  const [panel, setPanel] = useState('streets');
   const [showAll, setShowAll] = useState(true);
   const [homeRequest, setHomeRequest] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
@@ -197,7 +192,6 @@ const App = observer(() => {
   }, [flagKey, trackedNight.id]);
 
   const runs = useMemo(() => streetRuns(night.segments), [night]);
-  const afterEvent = !live && currentPhase(clockNow()).phase === 'after';
   const trackerState = live ? tracker.snapshot?.state : undefined;
   const statusLabel = !live
     ? undefined
@@ -215,6 +209,20 @@ const App = observer(() => {
       <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose} compact></NightSwitcher>
       {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
     </MapChips>
+  );
+
+  const pinnedBlock = (
+    <>
+      <WhereIsSanta></WhereIsSanta>
+      <Countdown></Countdown>
+      {live && (
+        <>
+          {viewMode === '3d' && <FollowToggle></FollowToggle>}
+          <PauseToggle></PauseToggle>
+          <StatusCard runs={runs} routeLength={night.route.length}></StatusCard>
+        </>
+      )}
+    </>
   );
 
   const renderView = (mode: ViewMode) =>
@@ -252,7 +260,7 @@ const App = observer(() => {
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={statusLabel} countdown={live ? undefined : <Countdown></Countdown>}>
+        <AppHeader statusLabel={statusLabel}>
           <WeatherWidget></WeatherWidget>
         </AppHeader>
         <Stage>
@@ -263,28 +271,11 @@ const App = observer(() => {
             </StageLayer>
           ))}
           {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
-          <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen}>
+          <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen} pinned={pinnedBlock}>
             {live ? (
-              <>
-                {viewMode === '3d' && <FollowToggle></FollowToggle>}
-                <PauseToggle></PauseToggle>
-                <StatusCard runs={runs} routeLength={night.route.length}></StatusCard>
-                <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
-              </>
+              <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
             ) : (
-              <>
-                <NightSwitcher
-                  nights={PANELS}
-                  dense
-                  value={afterEvent ? 'schedule' : panel}
-                  onChange={setPanel}
-                ></NightSwitcher>
-                {afterEvent || panel === 'schedule' ? (
-                  <ScheduleSummary></ScheduleSummary>
-                ) : (
-                  <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
-                )}
-              </>
+              <ScheduleSummary></ScheduleSummary>
             )}
           </InfoSheet>
         </Stage>

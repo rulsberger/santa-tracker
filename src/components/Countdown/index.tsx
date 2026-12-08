@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { countdownTickMs, currentPhase, formatCountdown } from '../../eta/phase';
 import { SCHEDULE } from '../../data/schedule';
 import { useNow } from '../useNow';
+import styles from './Countdown.module.css';
 
 const clockFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Los_Angeles',
@@ -17,18 +18,22 @@ const untilNext = (at: number) => {
   return { nightId: info.nightId, ms: SCHEDULE.nights[info.nightId].startMs - at };
 };
 
-/** Countdown to the next night's start plus the current local time. Hidden once nothing is waiting to start. */
+/** The current time, plus a countdown to the next night's start while one is waiting to begin. */
 export const Countdown = () => {
   const [tick, setTick] = useState(1000);
   const at = useNow(tick);
   const next = untilNext(at);
   const wanted = next ? countdownTickMs(next.ms) : 60_000;
   if (wanted !== tick) setTick(wanted);
-  if (!next) return null;
-  const label = next.ms < 1000 ? 'Starting now' : `Starts in ${formatCountdown(next.ms)}`;
+  const clock = `Now ${clockFormat.format(at)}`;
+  const label = !next
+    ? clock
+    : next.ms < 1000
+      ? `Starting now · ${clock}`
+      : `Starts in ${formatCountdown(next.ms)} · ${clock}`;
   return (
-    <p data-testid='countdown'>
-      {label} · now {clockFormat.format(at)}
+    <p className={styles.line} data-testid='countdown'>
+      {label}
     </p>
   );
 };

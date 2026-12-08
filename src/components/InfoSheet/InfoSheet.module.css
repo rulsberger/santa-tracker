@@ -44,6 +44,7 @@
     border-radius: 14px 14px 0 0;
   }
   .sheet[data-snap='peek'] .heading,
+  .sheet[data-snap='peek'] .pinned,
   .sheet[data-snap='peek'] .content,
   .sheet[data-snap='peek'] .grip {
     display: none;
@@ -86,6 +87,11 @@
   font-family: 'Lora', Georgia, serif;
   font-size: 1.125rem;
   color: #14452f;
+}
+
+.pinned {
+  flex: none;
+  padding: 0 16px 6px;
 }
 
 .content {

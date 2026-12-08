@@ -11,6 +11,8 @@ export interface InfoSheetProps {
   initialSnap?: SheetSnap;
   /** Drops the sheet to its peek height when this turns true (e.g. a map popup opens); the user can re-expand it. */
   collapse?: boolean;
+  /** Stays fixed under the heading while the content scrolls. */
+  pinned?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -18,7 +20,13 @@ export interface InfoSheetProps {
  * Overlay panel: a bottom sheet on phones (three snap heights) and a floating card
  * on wider screens. Layout is pure CSS; the snap state only affects the phone layout.
  */
-export const InfoSheet: React.FC<InfoSheetProps> = ({ heading, initialSnap = 'half', collapse = false, children }) => {
+export const InfoSheet: React.FC<InfoSheetProps> = ({
+  heading,
+  initialSnap = 'half',
+  collapse = false,
+  pinned,
+  children
+}) => {
   const [snap, setSnap] = useState<SheetSnap>(initialSnap);
   const [seenCollapse, setSeenCollapse] = useState(collapse);
   if (collapse !== seenCollapse) {
@@ -46,6 +54,7 @@ export const InfoSheet: React.FC<InfoSheetProps> = ({ heading, initialSnap = 'ha
       <h2 id={headingId} className={styles.heading}>
         {heading}
       </h2>
+      {pinned ? <div className={styles.pinned}>{pinned}</div> : null}
       <div id={contentId} className={styles.content}>
         {children}
       </div>

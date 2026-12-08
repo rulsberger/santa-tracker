@@ -20,7 +20,13 @@
   border-radius: 2px;
 }
 
-.hint {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+
+.prompt {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e8f3ec;
+  color: #14452f;
+  font-weight: 600;
+  line-height: 1.4;
 }

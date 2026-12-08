@@ -24,9 +24,8 @@ test.describe('App', () => {
 
   test('live view is only shown with ?demo=live', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /streets/i })).toBeVisible({ timeout: 60000 });
-    await page.getByRole('button', { name: 'Schedule' }).click();
-    await expect(page.getByText('Wednesday, Dec 16')).toBeVisible();
+    await expect(page.getByText('North End: Wednesday, Dec 16')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByRole('heading', { name: /streets/i })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'North End' })).toBeVisible();
     await expect(page.getByTestId('live-chip')).toHaveCount(0);
 

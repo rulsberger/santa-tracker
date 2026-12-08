@@ -70,13 +70,13 @@ describe('Countdown', () => {
     vi.useFakeTimers();
     vi.setSystemTime(north.startMs - 2 * 60 * MIN);
     const { getByTestId } = render(<Countdown />);
-    expect(getByTestId('countdown').textContent).toMatch(/Starts in 2h 0m · now 3:30 PM PST/);
+    expect(getByTestId('countdown').textContent).toMatch(/Starts in 2h 0m · Now 3:30 PM PST/);
   });
 
-  it('is hidden once the event is over', () => {
+  it('shows only the clock once the event is over', () => {
     vi.useFakeTimers();
     vi.setSystemTime(SCHEDULE.nights.south.startMs + 5 * 60 * MIN);
-    const { queryByTestId } = render(<Countdown />);
-    expect(queryByTestId('countdown')).toBeNull();
+    const { getByTestId } = render(<Countdown />);
+    expect(getByTestId('countdown').textContent).toMatch(/^Now /);
   });
 });

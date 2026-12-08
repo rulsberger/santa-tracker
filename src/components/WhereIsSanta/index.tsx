@@ -1,0 +1,55 @@
+import { useMemo } from 'react';
+import { observer } from 'mobx-react-lite';
+import { demoNights } from '../../demo/demo';
+import { SCHEDULE } from '../../data/schedule';
+import type { NightId } from '../../data/schedule';
+import { now } from '../../eta/clock';
+import { currentPhase } from '../../eta/phase';
+import { streetRuns } from '../../eta/streets';
+import state from '../../stores/state';
+import tracker from '../../stores/tracker';
+import styles from './WhereIsSanta.module.css';
+
+/** One line that says which neighborhood Santa is in (live) or which one he visits next (before the event). */
+export const WhereIsSanta = observer(() => {
+  const live = state.liveMode;
+  const nightId: NightId | undefined = live ? (tracker.nightId ?? undefined) : nextNight();
+  const runs = useMemo(() => streetRuns(demoNights.find((n) => n.id === nightId)?.segments ?? []), [nightId]);
+  if (!nightId) return <p className={styles.line}>Thanks for watching, and Merry Christmas!</p>;
+
+  const night = SCHEDULE.nights[nightId];
+  if (!live) {
+    return (
+      <p className={styles.line} data-testid='where-santa'>
+        Next: <strong>{night.neighborhood}</strong>, {night.date}
+      </p>
+    );
+  }
+  const snap = tracker.snapshot;
+  if (!snap || snap.state === 'not-started') {
+    return (
+      <p className={styles.line} data-testid='where-santa'>
+        Starting in <strong>{night.neighborhood}</strong> at {night.startTime}
+      </p>
+    );
+  }
+  if (snap.state === 'finished') {
+    return (
+      <p className={styles.line} data-testid='where-santa'>
+        Finished in <strong>{night.neighborhood}</strong>
+      </p>
+    );
+  }
+  const street = runs.filter((r) => r.startM <= snap.mHigh).pop()?.street;
+  return (
+    <p className={styles.line} data-testid='where-santa'>
+      In <strong>{night.neighborhood}</strong>
+      {street ? `, on ${street}` : ''}
+    </p>
+  );
+});
+
+const nextNight = (): NightId | undefined => {
+  const info = currentPhase(now());
+  return info.phase === 'before' || info.phase === 'between' || info.phase === 'live' ? info.nightId : undefined;
+};
