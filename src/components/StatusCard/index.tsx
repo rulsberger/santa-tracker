@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import tracker from '../../stores/tracker';
+import state from '../../stores/state';
 import type { TrackerState } from '../../eta/tracker';
 import type { Stop } from '../../demo/demo';
 import styles from './StatusCard.module.css';
@@ -42,10 +43,16 @@ export const StatusCard = observer(({ stops, routeLength }: { stops: Stop[]; rou
   const snap = tracker.snapshot;
   const next = snap ? nextStop(stops, snap.mHigh) : stops[0];
   const percent = snap ? Math.min(100, Math.round((snap.mHigh / routeLength) * 100)) : 0;
+  const positionLabel = { demo: 'Demo replay', estimated: 'Estimated position', measured: '' }[state.positionKind];
 
   return (
     <div className={styles.card}>
       <p className={styles.message}>{message(snap?.state, next, next ? next.m - (snap?.mHigh ?? 0) : 0)}</p>
+      {positionLabel && (
+        <p className={styles.caption} data-testid='position-kind'>
+          {positionLabel}
+        </p>
+      )}
       <div className={styles.row}>
         <div
           className={styles.progress}

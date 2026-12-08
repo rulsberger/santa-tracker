@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { ErrorAlert } from '../ErrorAlert';
 import { TrackerMap } from '../TrackerMap';
@@ -26,6 +26,13 @@ import tracker from '../../stores/tracker';
 import state from '../../stores/state';
 import { ScheduleSummary } from '../ScheduleSummary';
 import { demoNights } from '../../demo/demo';
+import { SCHEDULE } from '../../data/schedule';
+import type { NightId } from '../../data/schedule';
+import { now as clockNow, setClock } from '../../eta/clock';
+import { currentPhase } from '../../eta/phase';
+import { EstimatedSource } from '../../source/estimated';
+import type { EstimateParams } from '../../source/estimated';
+import { LiveJsonSource } from '../../source/goLive';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { FollowToggle } from '../FollowToggle';
@@ -61,6 +68,17 @@ const readViewMode = (): ViewMode => {
   } catch {
     return '2d';
   }
+};
+
+const estimateParams = (nightId: NightId): EstimateParams => {
+  const flag = state.goLiveFlag;
+  return {
+    startedAt: flag.startedAt ?? SCHEDULE.nights[nightId].startMs,
+    paceMph: flag.paceMph,
+    paused: flag.paused,
+    positionM: flag.positionM,
+    positionAt: flag.positionM !== undefined ? clockNow() : undefined
+  };
 };
 
 const App = observer(() => {
@@ -116,6 +134,23 @@ const App = observer(() => {
   useEffect(() => effects.startWeather(), []);
 
   const live = state.liveMode;
+  const demo = state.positionKind === 'demo';
+
+  // Without the demo, the go-live flag decides when live mode starts.
+  useEffect(() => {
+    if (demo) return;
+    const source = new LiveJsonSource();
+    source.start((flag) => state.applyGoLiveFlag(flag));
+    return () => source.stop();
+  }, [demo]);
+
+  // The night being tracked: the clock's active night when estimating, the viewed night in the demo replay.
+  const trackedNight = useMemo(() => {
+    if (demo || !live) return night;
+    const active = currentPhase(clockNow()).nightId;
+    return demoNights.find((n) => n.id === active) ?? night;
+  }, [demo, night, live]);
+
   // Follow only exists in live 3D, so it starts off whenever live begins and ends when the view leaves 3D.
   useEffect(() => {
     if (!live || viewMode !== '3d') state.setFollowSanta(false);
@@ -126,14 +161,44 @@ const App = observer(() => {
   );
   const visibleNight = showAll ? undefined : night.id;
 
+  const estimatedRef = useRef<EstimatedSource | undefined>(undefined);
+  const flagKey = JSON.stringify(state.goLiveFlag);
+
   useEffect(() => {
     if (!live) return;
-    const source = night.createSource();
-    tracker.start(night.route, source, () => source.virtualNow());
-    return () => tracker.stop();
-  }, [night, live]);
+    if (demo) {
+      const source = trackedNight.createSource();
+      setClock(() => source.virtualNow());
+      tracker.start(trackedNight.route, source, () => source.virtualNow());
+      return () => {
+        setClock();
+        tracker.stop();
+      };
+    }
+    const source = new EstimatedSource(trackedNight.route, estimateParams(trackedNight.id));
+    estimatedRef.current = source;
+    tracker.start(trackedNight.route, source, clockNow);
+    return () => {
+      estimatedRef.current = undefined;
+      tracker.stop();
+    };
+  }, [trackedNight, live, demo]);
+
+  // A corrected start, pace or position applies to the running estimate without restarting it.
+  useEffect(() => {
+    estimatedRef.current?.update(estimateParams(trackedNight.id));
+  }, [flagKey, trackedNight.id]);
 
   const trackerState = live ? tracker.snapshot?.state : undefined;
+  const statusLabel = !live
+    ? undefined
+    : demo
+      ? trackerState && trackerState !== 'live'
+        ? `DEMO · ${STATE_LABEL[trackerState]}`
+        : 'DEMO REPLAY'
+      : state.positionKind === 'measured' && trackerState
+        ? STATE_LABEL[trackerState]
+        : undefined;
   const basemapOptions = availableBasemaps();
   const basemap = resolveBasemap(state.sceneBasemap, basemapOptions);
   const chips = () => (
@@ -178,7 +243,7 @@ const App = observer(() => {
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={live ? (trackerState ? STATE_LABEL[trackerState] : 'LIVE') : undefined}>
+        <AppHeader statusLabel={statusLabel}>
           <WeatherWidget></WeatherWidget>
         </AppHeader>
         <Stage>

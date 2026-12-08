@@ -15,19 +15,29 @@
 
 import { action, makeObservable, observable } from 'mobx';
 import type { SceneBasemap } from '../components/TrackerScene/basemaps';
+import { NOT_LIVE } from '../source/goLive';
+import type { GoLiveFlag } from '../source/goLive';
 
 export interface Error {
   name: string | null;
   message: string | null;
 }
 
-/** Live mode is switched on only by `?demo=live`; until a real feed exists it uses synthetic data. */
+/** Live mode is switched on by `?demo=live` (a synthetic replay for review) or by the go-live flag. */
 export const isDemoLive = (search: string) => new URLSearchParams(search).get('demo') === 'live';
+
+/** Where the sleigh position comes from: a synthetic replay, the clock estimate, or real fixes. */
+export type PositionKind = 'demo' | 'estimated' | 'measured';
+
+const demoAtLoad = typeof window !== 'undefined' && isDemoLive(window.location.search);
 
 class State {
   viewLoaded: boolean = false;
   error: Error = null;
-  liveMode: boolean = typeof window !== 'undefined' && isDemoLive(window.location.search);
+  liveMode: boolean = demoAtLoad;
+  positionKind: PositionKind = demoAtLoad ? 'demo' : 'estimated';
+  /** The latest go-live flag; the estimate's start time and pace corrections come from here. */
+  goLiveFlag: GoLiveFlag = NOT_LIVE;
   /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
   addressPopupOpen: boolean = false;
   /** Live 3D: the camera tracks the sleigh. Off by default; any viewer navigation or re-framing turns it off. */
@@ -41,6 +51,11 @@ class State {
     makeObservable(this, {
       viewLoaded: observable,
       setViewLoaded: action,
+      liveMode: observable,
+      positionKind: observable,
+      goLiveFlag: observable,
+      applyGoLiveFlag: action,
+      setPositionKind: action,
       error: observable,
       setError: action,
       addressPopupOpen: observable,
@@ -52,6 +67,17 @@ class State {
       sceneBasemap: observable,
       setSceneBasemap: action
     });
+  }
+
+  /** The demo replay stays on while the flag is off; otherwise the flag decides live mode. */
+  applyGoLiveFlag(flag: GoLiveFlag) {
+    this.goLiveFlag = flag;
+    if (this.positionKind === 'demo') return;
+    this.liveMode = flag.live;
+  }
+
+  setPositionKind(kind: PositionKind) {
+    this.positionKind = kind;
   }
 
   setFollowSanta(follow: boolean) {

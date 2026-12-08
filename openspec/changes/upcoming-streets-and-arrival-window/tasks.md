@@ -1,7 +1,7 @@
 ## 1. Schedule and clock
 
 - [x] 1.1 Replace `SCHEDULE` display strings with ISO night starts and a `TIME_ZONE` constant in `src/data/schedule.ts`; format dates and times from them (keep existing consumers working)
-- [ ] 1.2 Add an injectable clock module and wire the demo replay's virtual time into it
+- [x] 1.2 Add an injectable clock module and wire the demo replay's virtual time into it
 - [x] 1.3 Implement `currentPhase(now)` (before, live, between, after; night ends on finished or start + 3 h) with unit tests in `tests/unit`
 - [x] 1.4 Add shared constants (assumed 12.5 mph, 30 min window, 10/20 skew, 5 min rounding, content version) in one module
 
@@ -13,13 +13,13 @@
 
 ## 3. Estimated position and go-live flag
 
-- [ ] 3.1 Implement `EstimatedSource` as a `PositionSource` emitting fixes from the clock, clamped to route length, tagged `estimated`
-- [ ] 3.2 Implement the `GoLiveSource` interface and the `live.json` poller (jitter, slower when hidden, `no-store`, fail-closed, keep state on transient failure) with tests
+- [x] 3.1 Implement `EstimatedSource` as a `PositionSource` emitting fixes from the clock, clamped to route length, tagged `estimated`
+- [x] 3.2 Implement the `GoLiveSource` interface and the `live.json` poller (jitter, slower when hidden, `no-store`, fail-closed, keep state on transient failure) with tests
 - [ ] 3.3 Add `live.json` (`{ "live": false }`) to `public/` and document cache headers and the upload step
-- [ ] 3.4 Support `startedAt` and `paceMph` corrections and verify glide versus jump on change (500 m)
-- [ ] 3.5 (optional) Support `paused` and `positionM` in the flag
-- [ ] 3.6 Update `state.ts` and `tracker.ts` so live mode starts from `?demo=live` or the flag, picks the demo or estimated source, and exposes `positionKind`; add store tests
-- [ ] 3.7 Show the "Estimated position" label and the "Demo replay" label; keep the LIVE chip only for non-estimated live
+- [x] 3.4 Support `startedAt` and `paceMph` corrections and verify glide versus jump on change (500 m)
+- [x] 3.5 (optional) Support `paused` and `positionM` in the flag
+- [x] 3.6 Update `state.ts` and `tracker.ts` so live mode starts from `?demo=live` or the flag, picks the demo or estimated source, and exposes `positionKind`; add store tests
+- [x] 3.7 Show the "Estimated position" label and the "Demo replay" label; keep the LIVE chip only for non-estimated live
 
 ## 4. UI
 
