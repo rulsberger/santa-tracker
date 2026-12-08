@@ -56,15 +56,15 @@ describe('live route graphics', () => {
     dispose();
   });
 
-  it('leaves the lines alone while the tracker stays inside a segment, and regroups at a boundary', () => {
+  it('leaves the lines alone while the tracker stays on one road, and regroups when the road changes', () => {
     const { content, dispose } = build();
     const mid = segments[200];
     report(mid.startM + 2);
     const before = lines(content.layer.graphics.toArray()).map((g) => g.geometry);
     const visitedPoints = (before[2] as Polyline).paths[0].length;
-    report(mid.endM - 2);
+    report(segments[209].endM - 2);
     lines(content.layer.graphics.toArray()).forEach((g, i) => expect(g.geometry).toBe(before[i]));
-    report(mid.endM + 2);
+    report(segments[209].endM + 2);
     const after = lines(content.layer.graphics.toArray()).map((g) => g.geometry);
     expect(after[2]).not.toBe(before[2]);
     expect((after[2] as Polyline).paths[0].length).toBeGreaterThan(visitedPoints);
@@ -101,7 +101,7 @@ describe('next road', () => {
     report(segments[100].startM + 2);
     const first = nextLine().geometry;
     expect(nextLine().visible).toBe(true);
-    report(segments[101].startM + 2);
+    report(segments[110].startM + 2);
     expect(nextLine().geometry).not.toBe(first);
     report(route.length);
     expect(nextLine().visible).toBe(false);

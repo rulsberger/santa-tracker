@@ -156,24 +156,21 @@ const progressGraphic = (route: Route, status: ProgressKind) =>
   });
 
 /**
- * Regroups the segments into visited, current, next and upcoming. Segments are contiguous by chainage, so four polylines
- * replace one graphic per segment (hundreds per night), and nothing is touched while the tracker stays in a segment.
+ * Regroups the route into visited, current road, next road and upcoming. Segments are contiguous by chainage, so four polylines
+ * replace one graphic per segment (hundreds per night), and nothing is touched while the tracker stays on one road.
  */
 const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   const { segments, route, empty } = night;
   const next = segments.findIndex((s) => segmentStatusAt(s, mHigh) !== 'visited');
   const firstOpen = next < 0 ? segments.length : next;
   const current = firstOpen < segments.length && segmentStatusAt(segments[firstOpen], mHigh) === 'current';
-  const pos =
-    firstOpen < segments.length
-      ? current
-        ? segments[firstOpen].startM + END_TOLERANCE_M
-        : segments[firstOpen].startM
-      : Infinity;
-  // Before the sleigh moves, the first road is the one to watch.
-  const nextRun =
-    firstOpen === 0 && !current ? night.runs[0] : night.runs[night.runs.filter((r) => r.startM <= pos).length - 1 + 1];
-  const key = `${firstOpen}:${current}:${nextRun?.id}`;
+  const open = segments[firstOpen];
+  const pos = open ? (current ? open.startM + END_TOLERANCE_M : open.startM) : Infinity;
+  const at = night.runs.findIndex((r) => pos >= r.startM && pos < r.endM);
+  // While Santa is on a road, the whole road is "current" (not just the segment he is in) and the one after is "next".
+  const currentRun = current ? night.runs[at] : undefined;
+  const nextRun = current ? night.runs[at + 1] : night.runs[at];
+  const key = currentRun ? `run:${currentRun.id}` : `seg:${firstOpen}`;
   if (key === night.key) return;
   night.key = key;
 
@@ -188,13 +185,13 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
     graphic.visible = shown;
   };
   const last = segments[segments.length - 1];
-  const upcomingFrom = current ? segments[firstOpen].endM : segments[firstOpen]?.startM;
-  set(night.visited, segments[0]?.startM, firstOpen > 0 ? segments[firstOpen - 1].endM : undefined);
-  set(night.current, segments[firstOpen]?.startM, current ? segments[firstOpen].endM : undefined);
+  const visitedTo = currentRun ? currentRun.startM : firstOpen > 0 ? segments[firstOpen - 1].endM : undefined;
+  const upcomingFrom = currentRun ? currentRun.endM : open?.startM;
+  set(night.visited, segments[0]?.startM, visitedTo);
+  set(night.current, currentRun?.startM, currentRun?.endM);
   set(night.upcoming, upcomingFrom, last?.endM);
   set(night.next, nextRun?.startM, nextRun?.endM);
 };
-
 let santaModelFailed = false;
 /** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
 export const santaModelRequested = () => state.liveMode && !santaModelFailed;
