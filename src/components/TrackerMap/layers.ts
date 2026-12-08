@@ -15,6 +15,8 @@ import state from '../../stores/state';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
+import { streetRuns } from '../../eta/streets';
+import type { StreetRun } from '../../eta/streets';
 import type { RouteSegment } from '../../data/routes/types';
 
 export type ViewMode = '2d' | '3d';
@@ -113,6 +115,7 @@ const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode)
 };
 
 export type SegmentStatus = 'upcoming' | 'current' | 'visited';
+type ProgressKind = SegmentStatus | 'next';
 
 /** Exported chainages are rounded to 0.1 m, so the route's true end can fall just short of the last endM. */
 const END_TOLERANCE_M = 0.1;
@@ -124,14 +127,19 @@ export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =
 const segmentSymbols = {
   visited: { type: 'simple-line' as const, color: EVERGREEN, width: 5 },
   current: { type: 'simple-line' as const, color: GOLD, width: 6 },
-  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const }
+  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const },
+  // The street Santa reaches after the one he is on, so viewers can see where to look next.
+  next: { type: 'simple-line' as const, color: BERRY, width: 6 }
 };
 
 /** A night's route in progress: one graphic per state, rewritten only when the tracker crosses a segment boundary. */
 interface NightProgress {
   route: Route;
   segments: RouteSegment[];
+  /** Street runs, to find the road after the current one. */
+  runs: StreetRun[];
   upcoming: Graphic;
+  next: Graphic;
   visited: Graphic;
   current: Graphic;
   /** Graphics with nothing to draw right now; kept (with their last geometry) but hidden. */
@@ -139,7 +147,7 @@ interface NightProgress {
   key?: string;
 }
 
-const progressGraphic = (route: Route, status: SegmentStatus) =>
+const progressGraphic = (route: Route, status: ProgressKind) =>
   new Graphic({
     // A graphic without a geometry makes the 3D view warn, so start from a hidden stub.
     geometry: toPolyline(route.slice(0, 1)),
@@ -148,7 +156,7 @@ const progressGraphic = (route: Route, status: SegmentStatus) =>
   });
 
 /**
- * Regroups the segments into visited, current and upcoming. Segments are contiguous by chainage, so three polylines
+ * Regroups the segments into visited, current, next and upcoming. Segments are contiguous by chainage, so four polylines
  * replace one graphic per segment (hundreds per night), and nothing is touched while the tracker stays in a segment.
  */
 const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
@@ -156,7 +164,16 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   const next = segments.findIndex((s) => segmentStatusAt(s, mHigh) !== 'visited');
   const firstOpen = next < 0 ? segments.length : next;
   const current = firstOpen < segments.length && segmentStatusAt(segments[firstOpen], mHigh) === 'current';
-  const key = `${firstOpen}:${current}`;
+  const pos =
+    firstOpen < segments.length
+      ? current
+        ? segments[firstOpen].startM + END_TOLERANCE_M
+        : segments[firstOpen].startM
+      : Infinity;
+  // Before the sleigh moves, the first road is the one to watch.
+  const nextRun =
+    firstOpen === 0 && !current ? night.runs[0] : night.runs[night.runs.filter((r) => r.startM <= pos).length - 1 + 1];
+  const key = `${firstOpen}:${current}:${nextRun?.id}`;
   if (key === night.key) return;
   night.key = key;
 
@@ -175,6 +192,7 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   set(night.visited, segments[0]?.startM, firstOpen > 0 ? segments[firstOpen - 1].endM : undefined);
   set(night.current, segments[firstOpen]?.startM, current ? segments[firstOpen].endM : undefined);
   set(night.upcoming, upcomingFrom, last?.endM);
+  set(night.next, nextRun?.startM, nextRun?.endM);
 };
 
 let santaModelFailed = false;
@@ -269,14 +287,16 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     const np: NightProgress = {
       route,
       segments,
+      runs: streetRuns(segments),
       upcoming: progressGraphic(route, 'upcoming'),
+      next: progressGraphic(route, 'next'),
       visited: progressGraphic(route, 'visited'),
       current: progressGraphic(route, 'current'),
       empty: new Set()
     };
     progress.set(id, np);
-    // Upcoming first so the solid visited and current lines draw over the dashes.
-    byNight.set(id, [np.upcoming, np.visited, np.current, label]);
+    // Upcoming first so the solid next, visited and current lines draw over the dashes.
+    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, label]);
   }
   const boundary = boundaryGraphic();
   for (const np of progress.values()) paintSegments(np, 0, true);
