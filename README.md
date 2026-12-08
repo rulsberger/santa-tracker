@@ -93,7 +93,7 @@ gh variable set APP_NAME --env prod --body "my-parcel-viewer"
 
 **2. Enable the workflows** you want under _Actions_ (select the workflow, then _Enable workflow_), or with `gh workflow enable "<workflow name>"`. Enable only what you need: `deploy-push-to-dev` deploys on every push to `main`, and `deploy-on-tag-to-prod` deploys on every `v*` tag.
 
-**3. Point the app at its own config.** Set `applicationId`, `web-map-id` and the portal in `src/config.prod.ts`, and register the deployed URL as a redirect URI on your OAuth app. Otherwise the deployed app loads but sign-in and the map fail.
+**3. Point the app at its own config.** Set `applicationId`, `web-map-id` and the portal in `src/config.prod.ts`, and register the deployed URL as a redirect URI on your OAuth app. Otherwise the deployed app loads but sign-in and the map fail. The dev workflows also pass `VITE_ARCGIS_API_KEY` and `VITE_GOOGLE_TILES_API_KEY` (secrets) and `VITE_GOOGLE_TILES_ENABLED` (variable) from the `dev` environment to the build; without them the 3D scene falls back to flat OSM. These are bundled into public JS, so use keys restricted to the deployed origin.
 
 **4. Run a manual deploy first** (_Actions → Manual deploy to labsdev.esri.com → Run workflow_) to confirm the setup.
 

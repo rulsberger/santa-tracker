@@ -83,7 +83,7 @@ export const describeAddress = (street: string, result: AddressResult): AddressM
 
   const lines = matches.map((m) => {
     const night = SCHEDULE.nights[m.nightId];
-    return `${night.neighborhood}: Santa will pass on ${night.date} after ${SCHEDULE.startTime}!`;
+    return `${night.neighborhood}: Santa will pass on ${night.date} after ${night.startTime}!`;
   });
   if (kind === 'nearby') lines.unshift(`Santa passes about ${ft} ft away.`);
   return { title: street, lines };
