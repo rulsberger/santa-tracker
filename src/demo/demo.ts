@@ -50,8 +50,14 @@ export interface Night {
   createSource: () => MockSource;
 }
 
+/** Replay multiplier (virtual seconds per real second); `?speed=1` plays at real time, like the live night. */
+const replaySpeed = (): number => {
+  const raw = Number(new URLSearchParams(window.location.search).get('speed'));
+  return Number.isFinite(raw) && raw > 0 ? raw : 12;
+};
+
 const simulate = (route: Route, opts: Omit<DriveOptions, 'speed' | 'jitter' | 'seed'>, seed: number) =>
-  new MockSource(drive(route, { speed: 6, jitter: 3, seed, ...opts }), { speed: 12, tickMs: 1000 });
+  new MockSource(drive(route, { speed: 6, jitter: 3, seed, ...opts }), { speed: replaySpeed(), tickMs: 1000 });
 
 /** Replays a simulated night with stop-and-go, a dropout and a short detour. */
 export const demoNights: Night[] = [

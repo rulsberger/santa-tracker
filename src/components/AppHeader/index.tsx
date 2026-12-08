@@ -21,7 +21,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) =
       <div className={styles.titleRow}>
         <h1 className={styles.title}>Fircrest Santa Tracker</h1>
         {statusLabel ? (
-          <span className={styles.chip} role='status'>
+          <span className={styles.chip} role='status' data-testid='live-chip'>
+            <span className={styles.dot} aria-hidden='true'></span>
             {statusLabel}
           </span>
         ) : null}

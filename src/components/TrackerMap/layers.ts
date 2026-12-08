@@ -1,6 +1,7 @@
 import Basemap from '@arcgis/core/Basemap';
 import esriConfig from '@arcgis/core/config';
 import WebTileLayer from '@arcgis/core/layers/WebTileLayer';
+import TileInfo from '@arcgis/core/layers/support/TileInfo';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Graphic from '@arcgis/core/Graphic';
 import Polyline from '@arcgis/core/geometry/Polyline';
@@ -9,6 +10,8 @@ import Polygon from '@arcgis/core/geometry/Polygon';
 import { reaction } from 'mobx';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
+import { smoothedSleigh } from '../../stores/glide';
+import state from '../../stores/state';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
@@ -46,6 +49,8 @@ export const osmBasemap = () =>
     baseLayers: [
       new WebTileLayer({
         urlTemplate: 'https://tile.openstreetmap.org/{level}/{col}/{row}.png',
+        // OSM has no tiles past level 19; the follow camera gets close enough to ask for level 20.
+        tileInfo: TileInfo.create({ numLODs: 20 }),
         copyright: '© OpenStreetMap contributors'
       })
     ]
@@ -66,8 +71,17 @@ export const bearing = (a: LonLat, b: LonLat) => {
 };
 
 /** Direction of travel along the route at m. Read from the route, not GPS, so it cannot spin while stopped. */
-export const routeHeading = (route: Route, m: number) =>
-  bearing(route.lonLatAt(Math.max(0, m - HEADING_SPAN_M)), route.lonLatAt(Math.min(route.length, m + HEADING_SPAN_M)));
+export const routeHeading = (route: Route, m: number, span = HEADING_SPAN_M) =>
+  bearing(route.lonLatAt(Math.max(0, m - span)), route.lonLatAt(Math.min(route.length, m + span)));
+
+/** Smallest turn (degrees) that is worth redrawing the 3D sleigh for. */
+export const HEADING_STEP_DEG = 5;
+
+/** Shortest angle between two compass bearings, across 0/360. */
+export const headingDelta = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
 
 const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode) => {
   const color = active ? EVERGREEN : '#5b6b63';
@@ -110,24 +124,61 @@ const END_TOLERANCE_M = 0.1;
 export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =>
   mHigh >= s.endM - END_TOLERANCE_M ? 'visited' : mHigh > s.startM ? 'current' : 'upcoming';
 
-const segmentSymbol = (status: SegmentStatus) =>
-  status === 'visited'
-    ? { type: 'simple-line' as const, color: EVERGREEN, width: 5 }
-    : status === 'current'
-      ? { type: 'simple-line' as const, color: GOLD, width: 6 }
-      : { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const };
+const segmentSymbols = {
+  visited: { type: 'simple-line' as const, color: EVERGREEN, width: 5 },
+  current: { type: 'simple-line' as const, color: GOLD, width: 6 },
+  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const }
+};
 
-/** Restyles only the segments whose state changed since the last paint. */
-const paintSegments = (
-  night: { segments: RouteSegment[]; graphics: Graphic[]; status: SegmentStatus[] },
-  mHigh: number
-) =>
-  night.segments.forEach((s, i) => {
-    const status = segmentStatusAt(s, mHigh);
-    if (status === night.status[i]) return;
-    night.status[i] = status;
-    night.graphics[i].symbol = segmentSymbol(status) as unknown as Graphic['symbol'];
+/** A night's route in progress: one graphic per state, rewritten only when the tracker crosses a segment boundary. */
+interface NightProgress {
+  route: Route;
+  segments: RouteSegment[];
+  upcoming: Graphic;
+  visited: Graphic;
+  current: Graphic;
+  /** Graphics with nothing to draw right now; kept (with their last geometry) but hidden. */
+  empty: Set<Graphic>;
+  key?: string;
+}
+
+const progressGraphic = (route: Route, status: SegmentStatus) =>
+  new Graphic({
+    // A graphic without a geometry makes the 3D view warn, so start from a hidden stub.
+    geometry: toPolyline(route.slice(0, 1)),
+    symbol: segmentSymbols[status] as unknown as Graphic['symbol'],
+    visible: false
   });
+
+/**
+ * Regroups the segments into visited, current and upcoming. Segments are contiguous by chainage, so three polylines
+ * replace one graphic per segment (hundreds per night), and nothing is touched while the tracker stays in a segment.
+ */
+const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
+  const { segments, route, empty } = night;
+  const next = segments.findIndex((s) => segmentStatusAt(s, mHigh) !== 'visited');
+  const firstOpen = next < 0 ? segments.length : next;
+  const current = firstOpen < segments.length && segmentStatusAt(segments[firstOpen], mHigh) === 'current';
+  const key = `${firstOpen}:${current}`;
+  if (key === night.key) return;
+  night.key = key;
+
+  const set = (graphic: Graphic, from?: number, to?: number) => {
+    if (from === undefined || to === undefined || to <= from) {
+      empty.add(graphic);
+      graphic.visible = false;
+      return;
+    }
+    empty.delete(graphic);
+    graphic.geometry = toPolyline(route.slice(from, to));
+    graphic.visible = shown;
+  };
+  const last = segments[segments.length - 1];
+  const upcomingFrom = current ? segments[firstOpen].endM : segments[firstOpen]?.startM;
+  set(night.visited, segments[0]?.startM, firstOpen > 0 ? segments[firstOpen - 1].endM : undefined);
+  set(night.current, segments[firstOpen]?.startM, current ? segments[firstOpen].endM : undefined);
+  set(night.upcoming, upcomingFrom, last?.endM);
+};
 
 const stopSymbol = (selected: boolean) => ({
   type: 'simple-marker' as const,
@@ -137,18 +188,25 @@ const stopSymbol = (selected: boolean) => ({
   outline: { color: EVERGREEN, width: 2 }
 });
 
+let santaModelFailed = false;
+/** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
+export const santaModelRequested = () => state.liveMode && !santaModelFailed;
+/** The glb is a git-ignored licensed asset, so fall back to the cone when it is missing. */
+export const markSantaModelFailed = () => {
+  santaModelFailed = true;
+};
+
 const sleighSymbol = (mode: ViewMode, heading = 0) =>
   mode === '3d'
     ? {
         type: 'point-3d' as const,
-        // Placeholder. Swap `resource` for `{ href: '<glTF url>' }` when the Santa model arrives.
         symbolLayers: [
           {
             type: 'object' as const,
             resource: { primitive: 'cone' as const },
-            width: 28,
-            depth: 28,
-            height: SLEIGH_HEIGHT_M,
+            width: santaModelRequested() ? 1 : 28,
+            depth: santaModelRequested() ? 1 : 28,
+            height: santaModelRequested() ? 1 : SLEIGH_HEIGHT_M,
             anchor: 'center' as const,
             tilt: 90,
             heading,
@@ -163,6 +221,24 @@ const sleighSymbol = (mode: ViewMode, heading = 0) =>
         color: BERRY,
         outline: { color: '#ffffff', width: 3 }
       };
+
+const santaPointerSymbol = () => ({
+  type: 'point-3d' as const,
+  symbolLayers: [
+    {
+      type: 'text' as const,
+      text: 'Santa',
+      size: 14,
+      material: { color: '#ffffff' },
+      background: { color: BERRY },
+      halo: { color: '#ffffff', size: 1 },
+      font: { weight: 'bold' as const }
+    }
+  ],
+  // Floats above the cone on a leader line and keeps a constant screen size, so Santa is findable when zoomed out.
+  verticalOffset: { screenLength: 70, maxWorldLength: 600, minWorldLength: 30 },
+  callout: { type: 'line' as const, size: 2, color: BERRY }
+});
 
 export const boundaryGeometry = () =>
   new Polygon({
@@ -186,10 +262,7 @@ const boundaryGraphic = () =>
  */
 export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, live: boolean) => {
   const byNight = new Map<string, Graphic[]>();
-  const progress = new Map<
-    string,
-    { route: Route; segments: RouteSegment[]; graphics: Graphic[]; status: SegmentStatus[] }
-  >();
+  const progress = new Map<string, NightProgress>();
   const stopGraphics: Graphic[] = [];
   for (const { id, route, stops = [], segments = [] } of nights) {
     const night = SCHEDULE.nights[id];
@@ -204,15 +277,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       ]);
       continue;
     }
-    // Live: the route as segments, restyled upcoming, current or visited by the tracker.
-    const segmentGraphics = segments.map(
-      (s) =>
-        new Graphic({
-          geometry: toPolyline(route.slice(s.startM, s.endM)),
-          attributes: { id: s.id, street: s.street },
-          symbol: segmentSymbol('upcoming')
-        })
-    );
+    // Live: the route as visited, current and upcoming graphics, regrouped by the tracker.
     const stopsOfNight = stops.map(
       (s) =>
         new Graphic({
@@ -222,10 +287,20 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
         })
     );
     stopGraphics.push(...stopsOfNight);
-    progress.set(id, { route, segments, graphics: segmentGraphics, status: segments.map(() => 'upcoming') });
-    byNight.set(id, [...segmentGraphics, ...stopsOfNight, label]);
+    const np: NightProgress = {
+      route,
+      segments,
+      upcoming: progressGraphic(route, 'upcoming'),
+      visited: progressGraphic(route, 'visited'),
+      current: progressGraphic(route, 'current'),
+      empty: new Set()
+    };
+    progress.set(id, np);
+    // Upcoming first so the solid visited and current lines draw over the dashes.
+    byNight.set(id, [np.upcoming, np.visited, np.current, ...stopsOfNight, label]);
   }
   const boundary = boundaryGraphic();
+  for (const np of progress.values()) paintSegments(np, 0, true);
   // Hidden until the tracker reports a position. It starts at the first route point because a graphic without a
   // geometry makes the 3D view warn.
   const first = nights[0]?.route.lonLatAt(0);
@@ -234,27 +309,63 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     symbol: sleighSymbol(mode),
     visible: false
   });
+  // 3D only: a labeled pointer above the cone, moved and hidden together with the sleigh.
+  const pointer =
+    mode === '3d'
+      ? new Graphic({
+          geometry: first ? toPoint(first, SLEIGH_HEIGHT_M) : undefined,
+          symbol: santaPointerSymbol() as unknown as Graphic['symbol'],
+          visible: false
+        })
+      : undefined;
   const layer = new GraphicsLayer({
-    graphics: [boundary, ...[...byNight.values()].flat(), ...(live ? [sleigh] : [])],
-    // Lift the 3D sleigh so the object sits on the ground instead of being half buried.
-    elevationInfo: mode === '3d' ? { mode: 'relative-to-ground', offset: 0 } : undefined
+    graphics: [
+      boundary,
+      ...[...byNight.values()].flat(),
+      ...(live ? [sleigh] : []),
+      ...(live && pointer ? [pointer] : [])
+    ],
+    // Lift the 3D sleigh so the object sits on the ground instead of being half buried. Relative to the scene (not
+    // just the terrain) so routes follow the photorealistic mesh instead of vanishing under it.
+    elevationInfo: mode === '3d' ? { mode: 'relative-to-scene', offset: 0 } : undefined
   });
 
   /** Shows one night's route, or every night when `id` is undefined. */
+  let shownId: string | undefined;
+  const isShown = (nightId: string) => !shownId || shownId === nightId;
   const showNight = (id?: string) => {
-    for (const [nightId, graphics] of byNight) graphics.forEach((g) => (g.visible = !id || id === nightId));
+    shownId = id;
+    for (const [nightId, graphics] of byNight) {
+      const empty = progress.get(nightId)?.empty;
+      graphics.forEach((g) => (g.visible = isShown(nightId) && !empty?.has(g)));
+    }
   };
 
   let active: string | undefined;
+  let heading: number | undefined;
   const applySnapshot = () => {
     const snap = tracker.snapshot;
     const night = active ? progress.get(active) : undefined;
     if (!night || !snap) return;
-    paintSegments(night, snap.mHigh);
+    paintSegments(night, snap.mHigh, isShown(active as string));
     sleigh.visible = Boolean(snap.snapped);
-    if (snap.snapped) sleigh.geometry = toPoint(snap.snapped, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
-    if (mode === '3d')
-      sleigh.symbol = sleighSymbol(mode, routeHeading(night.route, snap.mHigh)) as unknown as typeof sleigh.symbol;
+    if (pointer) pointer.visible = sleigh.visible;
+    if (mode === '3d') {
+      const next = routeHeading(night.route, snap.mHigh);
+      // Replacing the symbol re-uploads it to the GPU, so only do it when the turn is visible.
+      if (heading === undefined || headingDelta(heading, next) >= HEADING_STEP_DEG) {
+        heading = next;
+        sleigh.symbol = sleighSymbol(mode, next) as unknown as typeof sleigh.symbol;
+      }
+    }
+  };
+  /** Moves the sleigh (and pointer) along the smoothed path; runs every frame while live. */
+  const moveSleigh = () => {
+    if (!sleigh.visible) return;
+    const pos = smoothedSleigh(performance.now());
+    if (!pos) return;
+    sleigh.geometry = toPoint(pos, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
+    if (pointer) pointer.geometry = toPoint(pos, SLEIGH_HEIGHT_M);
   };
   /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is hidden. */
   const setActiveNight = (id: string) => {
@@ -262,9 +373,10 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     active = id;
     for (const [nightId, p] of progress) {
       if (nightId === id) continue;
-      paintSegments(p, 0);
+      paintSegments(p, 0, isShown(nightId));
     }
     sleigh.visible = false;
+    if (pointer) pointer.visible = false;
     applySnapshot();
   };
 
@@ -281,7 +393,12 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       },
       { fireImmediately: true }
     );
+    let frame = requestAnimationFrame(function step() {
+      moveSleigh();
+      frame = requestAnimationFrame(step);
+    });
     return () => {
+      cancelAnimationFrame(frame);
       disposeSnapshot();
       disposeSelection();
     };
