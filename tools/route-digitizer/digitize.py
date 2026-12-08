@@ -102,6 +102,53 @@ def run(night: str, year: str, out_dir: Path, source_dir: Path | None, cache_dir
     return report
 
 
+def run_waypoints(
+    night: str, shp: Path, out_dir: Path, cache_dir: Path, max_segment_m: float = 100.0, year: str = "2026"
+) -> dict:
+    """Build the route from ordered hand-placed waypoints snapped to the street network."""
+    from route_digitizer import waypoints as wp
+
+    graph, osm_sha = load_graph(cache_dir)
+    fine = match.build_fine_graph(graph)
+    points = wp.read_waypoints(shp, night)
+    result = wp.route_through_waypoints(fine, points)
+
+    lonlat = export.simplify_lonlat(result.coords)
+    provenance = {
+        "source_url": f"ArcGIS Pro waypoints ({shp.name})",
+        "source_year": year,
+        "osm_graph_sha256": osm_sha,
+        "attribution": "Street geometry (c) OpenStreetMap contributors, ODbL",
+    }
+    lengths = sum(length for _, length in result.pieces)
+    scale = seg_mod.chainage_m(lonlat) / lengths
+    segs = seg_mod.segments_from_pieces(result.pieces, night[:3], max_m=max_segment_m, scale=scale)
+    geojson, ts = export.write_outputs(night, lonlat, provenance, out_dir, segs)
+
+    snap = np.array(result.snap_m)
+    report = {
+        "night": night,
+        "mode": "waypoints",
+        "waypoints": len(points),
+        "waypoints_on_same_node": result.skipped,
+        "off_network_waypoints": result.off_network,
+        "snap_m": {"median": round(float(np.median(snap)), 1), "max": round(float(snap.max()), 1)},
+        "far_snaps": [
+            {"order": i + 1, "m": round(float(d), 1)} for i, d in enumerate(result.snap_m) if d > 25.0
+        ],
+        "route_length_m": round(float(np.hypot(*np.diff(result.coords, axis=0).T).sum())),
+        "streets": sorted({s for s, _ in result.pieces if s}),
+        "vertices": len(lonlat),
+        "segments": len(segs),
+    }
+    (TOOL / "output").mkdir(exist_ok=True)
+    (TOOL / "output" / f"{night}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    review = TOOL / "output" / f"{night}_review.png"
+    overlay.draw_waypoint_review(fine, result.coords, result.waypoints_xy, result.snapped_xy, review)
+    report["outputs"] = [str(geojson), str(ts), str(review)]
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--night", required=True, choices=["wednesday", "thursday"])
@@ -110,8 +157,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--source-dir", type=Path, default=None)
     p.add_argument("--cache", type=Path, default=TOOL / "cache")
     p.add_argument("--max-segment-m", type=float, default=100.0, help="Subdivide blocks longer than this")
+    p.add_argument(
+        "--waypoints",
+        type=Path,
+        default=None,
+        help="Shapefile of ordered waypoints (fields Day, Order_); routes through them instead of reading the map image",
+    )
     args = p.parse_args(argv)
-    report = run(args.night, args.year, args.out, args.source_dir, args.cache, args.max_segment_m)
+    if args.waypoints:
+        report = run_waypoints(args.night, args.waypoints, args.out, args.cache, args.max_segment_m)
+    else:
+        report = run(args.night, args.year, args.out, args.source_dir, args.cache, args.max_segment_m)
     print(json.dumps(report, indent=2))
     return 0
 
