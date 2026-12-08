@@ -10,7 +10,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: [global]
+    runs-on: ubuntu-latest
     environment: dev
     permissions:
       contents: read
@@ -46,6 +46,10 @@ jobs:
           npm install
 
       - name: Build project
+        env:
+          VITE_ARCGIS_API_KEY: ${{ secrets.VITE_ARCGIS_API_KEY }}
+          VITE_GOOGLE_TILES_API_KEY: ${{ secrets.VITE_GOOGLE_TILES_API_KEY }}
+          VITE_GOOGLE_TILES_ENABLED: ${{ vars.VITE_GOOGLE_TILES_ENABLED }}
         run: NODE_OPTIONS=--max_old_space_size=4096 npm run build
 
       - name: Deploy app build to labsdev.esri.com
