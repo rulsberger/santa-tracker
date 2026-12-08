@@ -218,6 +218,7 @@ const App = observer(() => {
         <>
           {viewMode === '3d' && <FollowToggle></FollowToggle>}
           <PauseToggle></PauseToggle>
+          <RouteKey></RouteKey>
           <StatusCard routeLength={night.route.length}></StatusCard>
         </>
       )}
@@ -272,10 +273,7 @@ const App = observer(() => {
           {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
           <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen} pinned={pinnedBlock}>
             {live ? (
-              <>
-                <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
-                <RouteKey></RouteKey>
-              </>
+              <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
             ) : (
               <ScheduleSummary></ScheduleSummary>
             )}
