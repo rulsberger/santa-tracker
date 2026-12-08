@@ -14,7 +14,9 @@ export const FOLLOW_SCALE = 1200;
 /** Time for the camera to fly from wherever it is to the chase position when follow is switched on. */
 const FLY_IN_MS = 1500;
 /** Time constant of the heading smoothing; larger turns the camera more lazily at bends. */
-const HEADING_TAU_MS = 500;
+const HEADING_TAU_MS = 1500;
+/** The camera looks this far (meters) each side of the sleigh to pick its heading, so it ignores small wiggles. */
+const CAMERA_HEADING_SPAN_M = 60;
 const M_PER_DEG = 111320;
 
 /** The heading equivalent to `target` that is nearest `current`, so the camera never spins the long way past north. */
@@ -58,7 +60,7 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
       const pos = smoothedSleigh(now);
       const snap = tracker.snapshot;
       if (pos && snap) {
-        heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh), now - last);
+        heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh, CAMERA_HEADING_SPAN_M), now - last);
         const rad = (heading * Math.PI) / 180;
         view.camera = new Camera({
           position: new Point({
