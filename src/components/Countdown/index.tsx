@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { observer } from 'mobx-react-lite';
+import state from '../../stores/state';
 import { countdownTickMs, currentPhase, formatCountdown } from '../../eta/phase';
 import { SCHEDULE } from '../../data/schedule';
 import { useNow } from '../useNow';
@@ -19,10 +21,11 @@ const untilNext = (at: number) => {
 };
 
 /** The current time, plus a countdown to the next night's start while one is waiting to begin. */
-export const Countdown = () => {
+export const Countdown = observer(() => {
   const [tick, setTick] = useState(1000);
   const at = useNow(tick);
-  const next = untilNext(at);
+  // The demo replay is not tied to the real schedule, so a countdown to it would contradict the replay.
+  const next = state.liveMode ? undefined : untilNext(at);
   const wanted = next ? countdownTickMs(next.ms) : 60_000;
   if (wanted !== tick) setTick(wanted);
   const clock = `Now ${clockFormat.format(at)}`;
@@ -36,4 +39,4 @@ export const Countdown = () => {
       {label}
     </p>
   );
-};
+});
