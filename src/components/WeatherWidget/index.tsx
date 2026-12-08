@@ -36,9 +36,10 @@ export const WeatherWidget = observer(() => {
         <calcite-switch
           scale='s'
           checked={effects.snowing || undefined}
-          label='Snow'
+          label='Falling snow'
           oncalciteSwitchChange={(e: Event) => effects.setSnow((e.target as HTMLCalciteSwitchElement).checked)}
         ></calcite-switch>
+        <calcite-icon icon='snow' scale='s'></calcite-icon>
         Snow
       </calcite-label>
     </div>

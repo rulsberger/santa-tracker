@@ -15,6 +15,12 @@ describe('AppHeader', () => {
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('shows a neutral icon, and no badge image, until a badge is approved', () => {
+    const { container } = render(<AppHeader />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+  });
+
   it('shows the status pill only when a label is given', () => {
     const { queryByRole, rerender } = render(<AppHeader />);
     expect(queryByRole('status')).toBeNull();

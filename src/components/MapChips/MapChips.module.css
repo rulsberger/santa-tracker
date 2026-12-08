@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 16px 8px; /* the row gap keeps the chips' 44px hit areas from overlapping when they wrap */
   max-width: calc(100vw - 30px);
   margin-top: 8px;
 }

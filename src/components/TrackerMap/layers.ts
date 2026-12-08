@@ -127,7 +127,8 @@ export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =
 const segmentSymbols = {
   visited: { type: 'simple-line' as const, color: EVERGREEN, width: 5 },
   current: { type: 'simple-line' as const, color: GOLD, width: 6 },
-  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const },
+  // A thin, translucent solid line, so the street names beneath stay readable.
+  upcoming: { type: 'simple-line' as const, color: [217, 155, 38, 0.8], width: 3 },
   // The street Santa reaches after the one he is on, so viewers can see where to look next.
   next: { type: 'simple-line' as const, color: BERRY, width: 6 }
 };
@@ -221,9 +222,9 @@ const sleighSymbol = (mode: ViewMode, heading = 0) =>
     : {
         type: 'simple-marker' as const,
         style: 'circle' as const,
-        size: 18,
+        size: 28,
         color: BERRY,
-        outline: { color: '#ffffff', width: 3 }
+        outline: { color: GOLD, width: 4 }
       };
 
 const santaPointerSymbol = () => ({
@@ -292,7 +293,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       empty: new Set()
     };
     progress.set(id, np);
-    // Upcoming first so the solid next, visited and current lines draw over the dashes.
+    // Upcoming first so the solid next, visited and current lines draw over it.
     byNight.set(id, [np.upcoming, np.next, np.visited, np.current, label]);
   }
   const boundary = boundaryGraphic();

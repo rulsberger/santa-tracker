@@ -8,7 +8,7 @@
 
 .option {
   flex: 1;
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
   border-radius: 20px;
   background: transparent;
@@ -24,8 +24,9 @@
 }
 
 .option:focus-visible {
-  outline: 3px solid #d99b26;
+  outline: var(--focus-outline);
   outline-offset: 2px;
+  box-shadow: var(--focus-halo);
 }
 
 .compact {
@@ -36,7 +37,9 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
+/* The chip stays slim; its hit area grows to 44px tall. */
 .compact .option {
+  position: relative;
   flex: none;
   min-height: 28px;
   padding: 0 10px;
@@ -52,4 +55,10 @@
 .dense .option {
   min-height: 30px;
   font-size: 0.875rem;
+}
+
+.compact .option::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
 }

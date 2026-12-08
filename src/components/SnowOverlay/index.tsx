@@ -54,7 +54,10 @@ export const SnowOverlay = observer(() => {
     const tick = () => {
       t += 0.01;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      // A soft dark edge keeps the flakes visible on the pale basemap.
+      ctx.strokeStyle = 'rgba(40, 70, 110, 0.55)';
+      ctx.lineWidth = 1;
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.y += f.speed;
@@ -63,6 +66,7 @@ export const SnowOverlay = observer(() => {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
       frame = requestAnimationFrame(tick);
     };
