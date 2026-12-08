@@ -23,12 +23,10 @@ export const formatDistance = (m: number): string => {
 export const nextStreet = (runs: StreetRun[], mHigh: number): StreetRun | undefined =>
   runs.find((r) => r.startM > mHigh);
 
-const message = (state: TrackerState | undefined, next: StreetRun | undefined, toNextM: number): string => {
+const message = (state: TrackerState | undefined): string => {
   switch (state) {
     case 'live':
-      return next
-        ? `Santa is on the move. Next up: ${next.street}, ${formatDistance(toNextM)} ahead.`
-        : 'Santa is on the last stretch.';
+      return '';
     case 'detour':
       return 'Santa took a short detour and will be back on the route soon.';
     case 'signal-lost':
@@ -40,15 +38,15 @@ const message = (state: TrackerState | undefined, next: StreetRun | undefined, t
   }
 };
 
-export const StatusCard = observer(({ runs, routeLength }: { runs: StreetRun[]; routeLength: number }) => {
+export const StatusCard = observer(({ routeLength }: { routeLength: number }) => {
   const snap = tracker.snapshot;
-  const next = snap ? nextStreet(runs, snap.mHigh) : runs[0];
+  const text = message(snap?.state);
   const percent = snap ? Math.min(100, Math.round((snap.mHigh / routeLength) * 100)) : 0;
   const positionLabel = { demo: 'Demo replay', estimated: 'Estimated position', measured: '' }[state.positionKind];
 
   return (
     <div className={styles.card}>
-      <p className={styles.message}>{message(snap?.state, next, next ? next.startM - (snap?.mHigh ?? 0) : 0)}</p>
+      {text && <p className={styles.message}>{text}</p>}
       {positionLabel && (
         <p className={styles.caption} data-testid='position-kind'>
           {positionLabel}

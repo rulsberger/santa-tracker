@@ -41,7 +41,7 @@ describe('TrackerStore + StatusCard', () => {
     try {
       const fixes = drive(route, { speed: 6 });
       const source = new MockSource(fixes, { speed: 10, tickMs: 1000, startAt: fixes[0].arrival - 1000 });
-      const { getByText } = render(<StatusCard runs={runs} routeLength={route.length} />);
+      const { getByText } = render(<StatusCard routeLength={route.length} />);
 
       tracker.start(route, source, () => source.virtualNow());
       expect(tracker.snapshot?.state).toBe('not-started');

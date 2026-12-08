@@ -27,7 +27,7 @@ import { ScheduleSummary } from '../ScheduleSummary';
 import { WhereIsSanta } from '../WhereIsSanta';
 import { Countdown } from '../Countdown';
 import { UpcomingStreets } from '../UpcomingStreets';
-import { streetRuns } from '../../eta/streets';
+import { RouteKey } from '../RouteKey';
 import { demoNights } from '../../demo/demo';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightId } from '../../data/schedule';
@@ -191,7 +191,6 @@ const App = observer(() => {
     estimatedRef.current?.update(estimateParams(trackedNight.id));
   }, [flagKey, trackedNight.id]);
 
-  const runs = useMemo(() => streetRuns(night.segments), [night]);
   const trackerState = live ? tracker.snapshot?.state : undefined;
   const statusLabel = !live
     ? undefined
@@ -219,7 +218,7 @@ const App = observer(() => {
         <>
           {viewMode === '3d' && <FollowToggle></FollowToggle>}
           <PauseToggle></PauseToggle>
-          <StatusCard runs={runs} routeLength={night.route.length}></StatusCard>
+          <StatusCard routeLength={night.route.length}></StatusCard>
         </>
       )}
     </>
@@ -273,7 +272,10 @@ const App = observer(() => {
           {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
           <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen} pinned={pinnedBlock}>
             {live ? (
-              <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
+              <>
+                <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
+                <RouteKey></RouteKey>
+              </>
             ) : (
               <ScheduleSummary></ScheduleSummary>
             )}
