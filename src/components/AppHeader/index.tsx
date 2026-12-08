@@ -9,10 +9,12 @@ const TILES = 6;
 export interface AppHeaderProps {
   /** Short state label shown in the status pill (e.g. LIVE). Hidden when empty. */
   statusLabel?: string;
+  /** Countdown and clock line under the subtitle. */
+  countdown?: React.ReactNode;
   children?: React.ReactNode;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) => (
+export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, countdown, children }) => (
   <header className={styles.header} slot='header' data-testid='app-header'>
     <div className={styles.avatar} aria-hidden='true'>
       <calcite-icon icon='star' scale='m'></calcite-icon>
@@ -28,6 +30,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) =
         ) : null}
       </div>
       <p className={styles.subtitle}>A community companion to the Fircrest Santa Sleigh Ride</p>
+      {countdown ? <div className={styles.subtitle}>{countdown}</div> : null}
     </div>
     <div className={styles.actions}>{children}</div>
     <div className={styles.garlandWrap}>

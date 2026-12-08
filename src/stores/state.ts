@@ -17,6 +17,15 @@ import { action, makeObservable, observable } from 'mobx';
 import type { SceneBasemap } from '../components/TrackerScene/basemaps';
 import { NOT_LIVE } from '../source/goLive';
 import type { GoLiveFlag } from '../source/goLive';
+import type { NightId } from '../data/schedule';
+import { mphToMps } from '../eta/constants';
+
+export interface PinnedAddress {
+  nightId: NightId;
+  /** Chainage along that night's route, in metres. */
+  m: number;
+  label: string;
+}
 
 export interface Error {
   name: string | null;
@@ -38,6 +47,8 @@ class State {
   positionKind: PositionKind = demoAtLoad ? 'demo' : 'estimated';
   /** The latest go-live flag; the estimate's start time and pace corrections come from here. */
   goLiveFlag: GoLiveFlag = NOT_LIVE;
+  /** A searched address that stays pinned in the upcoming-streets list: the night and its chainage on the route. */
+  pinnedAddress: PinnedAddress | null = null;
   /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
   addressPopupOpen: boolean = false;
   /** Live 3D: the camera tracks the sleigh. Off by default; any viewer navigation or re-framing turns it off. */
@@ -58,6 +69,8 @@ class State {
       setPositionKind: action,
       error: observable,
       setError: action,
+      pinnedAddress: observable,
+      setPinnedAddress: action,
       addressPopupOpen: observable,
       setAddressPopupOpen: action,
       followSanta: observable,
@@ -67,6 +80,15 @@ class State {
       sceneBasemap: observable,
       setSceneBasemap: action
     });
+  }
+
+  /** Pace to assume when there is nothing better, with any correction from the go-live flag (m/s). */
+  get assumedPaceMps(): number | undefined {
+    return this.goLiveFlag.paceMph ? mphToMps(this.goLiveFlag.paceMph) : undefined;
+  }
+
+  setPinnedAddress(pinned: PinnedAddress | null) {
+    this.pinnedAddress = pinned;
   }
 
   /** The demo replay stays on while the flag is off; otherwise the flag decides live mode. */

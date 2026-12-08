@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import tracker from '../../stores/tracker';
 import state from '../../stores/state';
 import type { TrackerState } from '../../eta/tracker';
-import type { Stop } from '../../demo/demo';
+import type { StreetRun } from '../../eta/streets';
 import styles from './StatusCard.module.css';
 
 const M_PER_MILE = 1609.344;
@@ -20,13 +20,14 @@ export const formatDistance = (m: number): string => {
   return miles < 0.1 ? `${Math.max(10, Math.round((m * 3.28084) / 10) * 10)} ft` : `${miles.toFixed(1)} mi`;
 };
 
-export const nextStop = (stops: Stop[], mHigh: number): Stop | undefined => stops.find((s) => s.m > mHigh);
+export const nextStreet = (runs: StreetRun[], mHigh: number): StreetRun | undefined =>
+  runs.find((r) => r.startM > mHigh);
 
-const message = (state: TrackerState | undefined, next: Stop | undefined, toNextM: number): string => {
+const message = (state: TrackerState | undefined, next: StreetRun | undefined, toNextM: number): string => {
   switch (state) {
     case 'live':
       return next
-        ? `Santa is on the move. Next up: ${next.label}, ${formatDistance(toNextM)} ahead.`
+        ? `Santa is on the move. Next up: ${next.street}, ${formatDistance(toNextM)} ahead.`
         : 'Santa is on the last stretch.';
     case 'detour':
       return 'Santa took a short detour and will be back on the route soon.';
@@ -39,15 +40,15 @@ const message = (state: TrackerState | undefined, next: Stop | undefined, toNext
   }
 };
 
-export const StatusCard = observer(({ stops, routeLength }: { stops: Stop[]; routeLength: number }) => {
+export const StatusCard = observer(({ runs, routeLength }: { runs: StreetRun[]; routeLength: number }) => {
   const snap = tracker.snapshot;
-  const next = snap ? nextStop(stops, snap.mHigh) : stops[0];
+  const next = snap ? nextStreet(runs, snap.mHigh) : runs[0];
   const percent = snap ? Math.min(100, Math.round((snap.mHigh / routeLength) * 100)) : 0;
   const positionLabel = { demo: 'Demo replay', estimated: 'Estimated position', measured: '' }[state.positionKind];
 
   return (
     <div className={styles.card}>
-      <p className={styles.message}>{message(snap?.state, next, next ? next.m - (snap?.mHigh ?? 0) : 0)}</p>
+      <p className={styles.message}>{message(snap?.state, next, next ? next.startM - (snap?.mHigh ?? 0) : 0)}</p>
       {positionLabel && (
         <p className={styles.caption} data-testid='position-kind'>
           {positionLabel}

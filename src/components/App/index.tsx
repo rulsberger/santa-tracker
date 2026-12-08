@@ -20,11 +20,13 @@ import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
 import { Stage, StageLayer, StageLoading } from '../Stage';
-import { FindMyStreet } from '../FindMyStreet';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state from '../../stores/state';
 import { ScheduleSummary } from '../ScheduleSummary';
+import { Countdown } from '../Countdown';
+import { UpcomingStreets } from '../UpcomingStreets';
+import { streetRuns } from '../../eta/streets';
 import { demoNights } from '../../demo/demo';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightId } from '../../data/schedule';
@@ -155,10 +157,7 @@ const App = observer(() => {
   useEffect(() => {
     if (!live || viewMode !== '3d') state.setFollowSanta(false);
   }, [live, viewMode]);
-  const nights = useMemo(
-    () => demoNights.map((n) => ({ id: n.id, route: n.route, stops: n.stops, segments: n.segments })),
-    []
-  );
+  const nights = useMemo(() => demoNights.map((n) => ({ id: n.id, route: n.route, segments: n.segments })), []);
   const visibleNight = showAll ? undefined : night.id;
 
   const estimatedRef = useRef<EstimatedSource | undefined>(undefined);
@@ -170,6 +169,7 @@ const App = observer(() => {
       const source = trackedNight.createSource();
       setClock(() => source.virtualNow());
       tracker.start(trackedNight.route, source, () => source.virtualNow());
+      tracker.setNight(trackedNight.id, source.virtualNow());
       return () => {
         setClock();
         tracker.stop();
@@ -178,6 +178,7 @@ const App = observer(() => {
     const source = new EstimatedSource(trackedNight.route, estimateParams(trackedNight.id));
     estimatedRef.current = source;
     tracker.start(trackedNight.route, source, clockNow);
+    tracker.setNight(trackedNight.id, estimateParams(trackedNight.id).startedAt);
     return () => {
       estimatedRef.current = undefined;
       tracker.stop();
@@ -189,6 +190,8 @@ const App = observer(() => {
     estimatedRef.current?.update(estimateParams(trackedNight.id));
   }, [flagKey, trackedNight.id]);
 
+  const runs = useMemo(() => streetRuns(night.segments), [night]);
+  const afterEvent = !live && currentPhase(clockNow()).phase === 'after';
   const trackerState = live ? tracker.snapshot?.state : undefined;
   const statusLabel = !live
     ? undefined
@@ -243,7 +246,7 @@ const App = observer(() => {
   return (
     <>
       <calcite-shell>
-        <AppHeader statusLabel={statusLabel}>
+        <AppHeader statusLabel={statusLabel} countdown={live ? undefined : <Countdown></Countdown>}>
           <WeatherWidget></WeatherWidget>
         </AppHeader>
         <Stage>
@@ -259,11 +262,14 @@ const App = observer(() => {
               <>
                 {viewMode === '3d' && <FollowToggle></FollowToggle>}
                 <PauseToggle></PauseToggle>
-                <StatusCard stops={night.stops} routeLength={night.route.length}></StatusCard>
-                <FindMyStreet stops={night.stops}></FindMyStreet>
+                <StatusCard runs={runs} routeLength={night.route.length}></StatusCard>
+                <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
               </>
             ) : (
-              <ScheduleSummary></ScheduleSummary>
+              <>
+                {afterEvent ? null : <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>}
+                <ScheduleSummary></ScheduleSummary>
+              </>
             )}
           </InfoSheet>
         </Stage>

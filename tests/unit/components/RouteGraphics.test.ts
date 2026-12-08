@@ -3,10 +3,10 @@ import { runInAction } from 'mobx';
 import type Graphic from '@arcgis/core/Graphic';
 import type Polyline from '@arcgis/core/geometry/Polyline';
 
-const store = vi.hoisted(() => ({ current: null as null | { snapshot: unknown; selectedStopId?: string } }));
+const store = vi.hoisted(() => ({ current: null as null | { snapshot: unknown } }));
 vi.mock('../../../src/stores/tracker', async () => {
   const { observable: obs } = await import('mobx');
-  store.current = obs({ snapshot: undefined as unknown, selectedStopId: undefined as string | undefined });
+  store.current = obs({ snapshot: undefined as unknown });
   return { default: store.current };
 });
 
@@ -25,7 +25,7 @@ const segments = Array.from({ length: SEGMENTS }, (_, i) => ({
 }));
 
 const build = () => {
-  const content = buildNightsContent([{ id: 'north', route, segments, stops: [] }], '3d', true);
+  const content = buildNightsContent([{ id: 'north', route, segments }], '3d', true);
   content.setActiveNight('north');
   const dispose = content.bind();
   return { content, dispose };

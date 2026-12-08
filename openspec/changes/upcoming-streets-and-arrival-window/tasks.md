@@ -23,11 +23,11 @@
 
 ## 4. UI
 
-- [ ] 4.1 Build the upcoming-streets list component (windowed rows, show full route, statuses with icons and text, before and after states, signal messages) with a component test
-- [ ] 4.2 Add the header countdown and clock with the tiered tick rate and the between and starting-now states
-- [ ] 4.3 Handle viewed versus active night in the list (scheduled start for a non-active night)
+- [x] 4.1 Build the upcoming-streets list component (windowed rows, show full route, statuses with icons and text, before and after states, signal messages) with a component test
+- [x] 4.2 Add the header countdown and clock with the tiered tick rate and the between and starting-now states
+- [x] 4.3 Handle viewed versus active night in the list (scheduled start for a non-active night)
 - [ ] 4.4 Keep the route chainage in `NightMatch`, pin the searched address as a list row, and update the popup text, fallback line and explainer control in `addressResult.ts` and `popupTheme.ts`
-- [ ] 4.5 Remove the FindMyStreet chip picker and its stale placeholder stops; update `StatusCard` and affected unit and e2e tests
+- [x] 4.5 Remove the FindMyStreet chip picker and its stale placeholder stops; update `StatusCard` and affected unit and e2e tests
 - [ ] 4.6 Check the list in the phone InfoSheet peek height and on wide screens
 
 ## 5. Explainer dialog

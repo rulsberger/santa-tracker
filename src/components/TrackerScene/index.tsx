@@ -5,8 +5,7 @@ import Ground from '@arcgis/core/Ground';
 import LocalBasemapsSource from '@arcgis/core/widgets/BasemapGallery/support/LocalBasemapsSource';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
-import tracker from '../../stores/tracker';
-import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, pickStop, sheetPadding } from '../TrackerMap/layers';
+import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
@@ -151,13 +150,6 @@ const TrackerScene = ({
     installPopupTheme(el);
     const unbind = content.bind();
 
-    const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
-      if (!frame.current.live) return;
-      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y, frame.current.nightId);
-      if (id) tracker.selectStop(id);
-    };
-    el.addEventListener('arcgisViewClick', onClick as EventListener);
-
     const search = searchRef.current;
     const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
       const result = e.detail?.result;
@@ -217,7 +209,6 @@ const TrackerScene = ({
       stopReveal();
       unbind();
       gallery?.removeEventListener('arcgisPropertyChange', onGallery);
-      el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
       search?.removeEventListener('arcgisSelectResult', onSelect as EventListener);
       search?.removeEventListener('arcgisSearchClear', onClear);

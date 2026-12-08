@@ -1,0 +1,80 @@
+import { useMemo, useState } from 'react';
+import { observer } from 'mobx-react-lite';
+import '@esri/calcite-components/dist/components/calcite-icon';
+import { SCHEDULE } from '../../data/schedule';
+import type { NightId } from '../../data/schedule';
+import type { RouteSegment } from '../../data/routes/types';
+import { isUnreliable } from '../../eta/arrival';
+import { streetRuns } from '../../eta/streets';
+import { upcomingList } from '../../eta/upcoming';
+import type { RowStatus } from '../../eta/upcoming';
+import { etaContext } from '../../stores/estimates';
+import state from '../../stores/state';
+import { useNow } from '../useNow';
+import styles from './UpcomingStreets.module.css';
+
+const TICK_MS = 5000;
+
+const ICON = { passed: 'check', current: 'arrow-right', upcoming: 'circle' } as const satisfies Record<
+  RowStatus,
+  string
+>;
+
+export interface UpcomingStreetsProps {
+  nightId: NightId;
+  segments: RouteSegment[];
+}
+
+/** The streets Santa is on and about to reach, each with an arrival estimate. */
+export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsProps) => {
+  const [expanded, setExpanded] = useState(false);
+  const nowMs = useNow(TICK_MS);
+  const runs = useMemo(() => streetRuns(segments), [segments]);
+
+  const ctx = etaContext(nightId, nowMs);
+  const pinned = state.pinnedAddress?.nightId === nightId ? state.pinnedAddress : undefined;
+  const { rows, hiddenBefore, hiddenAfter } = upcomingList(runs, ctx, { expanded, pinnedM: pinned?.m });
+  const hidden = hiddenBefore + hiddenAfter;
+  const signalProblem = isUnreliable(ctx.snapshot);
+  const night = SCHEDULE.nights[nightId];
+
+  return (
+    <section className={styles.section} aria-labelledby='upcoming-streets'>
+      <h3 id='upcoming-streets' className={styles.heading}>
+        {night.neighborhood} streets
+      </h3>
+      {signalProblem && (
+        <p className={styles.notice} role='status'>
+          {ctx.snapshot!.state === 'signal-lost'
+            ? "We lost Santa's signal. Times will return as soon as it does."
+            : 'Santa took a short detour. Times will return when he is back on the route.'}
+        </p>
+      )}
+      <ol className={styles.list}>
+        {rows.map(({ run, status, estimate, pinned: isPinned }) => (
+          <li key={run.id} className={styles.row} data-status={status} data-pinned={isPinned || undefined}>
+            <calcite-icon icon={ICON[status]} scale='s' aria-hidden='true'></calcite-icon>
+            <span className={styles.text}>
+              <span className={styles.street}>{run.street}</span>
+              {isPinned && <span className={styles.tag}>Your address: {pinned!.label}</span>}
+              <span className={styles.when}>
+                {status === 'current' && !isPinned
+                  ? 'Santa is here now'
+                  : signalProblem
+                    ? ''
+                    : status === 'passed' && !isPinned
+                      ? 'Passed'
+                      : estimate.text}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {(hidden > 0 || expanded) && (
+        <button type='button' className={styles.toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Show fewer streets' : `Show full route (${runs.length} streets)`}
+        </button>
+      )}
+    </section>
+  );
+});
