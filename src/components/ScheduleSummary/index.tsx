@@ -11,7 +11,7 @@ export const ScheduleSummary = () => (
           <li key={id} className={styles.item}>
             <span className={styles.swatch} style={{ background: night.color }} aria-hidden='true' />
             <span>
-              <strong>{night.neighborhood}</strong>: {night.date}, after {SCHEDULE.startTime}
+              <strong>{night.neighborhood}</strong>: {night.date}, after {night.startTime}
             </span>
           </li>
         );

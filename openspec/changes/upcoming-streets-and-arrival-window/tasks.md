@@ -1,15 +1,15 @@
 ## 1. Schedule and clock
 
-- [ ] 1.1 Replace `SCHEDULE` display strings with ISO night starts and a `TIME_ZONE` constant in `src/data/schedule.ts`; format dates and times from them (keep existing consumers working)
+- [x] 1.1 Replace `SCHEDULE` display strings with ISO night starts and a `TIME_ZONE` constant in `src/data/schedule.ts`; format dates and times from them (keep existing consumers working)
 - [ ] 1.2 Add an injectable clock module and wire the demo replay's virtual time into it
-- [ ] 1.3 Implement `currentPhase(now)` (before, live, between, after; night ends on finished or start + 3 h) with unit tests in `tests/unit`
-- [ ] 1.4 Add shared constants (assumed 12.5 mph, 30 min window, 10/20 skew, 5 min rounding, content version) in one module
+- [x] 1.3 Implement `currentPhase(now)` (before, live, between, after; night ends on finished or start + 3 h) with unit tests in `tests/unit`
+- [x] 1.4 Add shared constants (assumed 12.5 mph, 30 min window, 10/20 skew, 5 min rounding, content version) in one module
 
 ## 2. ETA and street runs
 
-- [ ] 2.1 Implement `streetRuns(segments)` with name merging and the 100 m short-run fold; test against both nights' real segments
-- [ ] 2.2 Implement `arrivalWindow` (along-route distance, pace blend, skew, rounding, clamp to start, narrowing only on measured data, suppression on signal-lost or detour) with unit tests
-- [ ] 2.3 Implement estimate wording (clock window, minutes away, due any time now, passed N minutes ago) with Pacific-time formatting and tests
+- [x] 2.1 Implement `streetRuns(segments)` with name merging and the 100 m short-run fold; test against both nights' real segments
+- [x] 2.2 Implement `arrivalWindow` (along-route distance, pace blend, skew, rounding, clamp to start, narrowing only on measured data, suppression on signal-lost or detour) with unit tests
+- [x] 2.3 Implement estimate wording (clock window, minutes away, due any time now, passed N minutes ago) with Pacific-time formatting and tests
 
 ## 3. Estimated position and go-live flag
 
