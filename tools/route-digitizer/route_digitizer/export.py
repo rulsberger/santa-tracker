@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import bisect
 import json
+import math
 from datetime import date
 from pathlib import Path
 
@@ -22,6 +24,78 @@ def simplify_lonlat(coords_xy: np.ndarray, min_step_m: float = 1.0) -> list[list
     arr = np.array(keep)
     lon, lat = xy_to_lonlat(arr[:, 0], arr[:, 1])
     return [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon, lat)]
+
+
+def segment_features(night: str, lonlat: list[list[float]], segments: list[dict]) -> list[dict]:
+    """Cut the route into one LineString per segment, using the app's equirectangular chainage."""
+    earth, deg = 6371008.8, math.pi / 180
+    cos_lat = math.cos(lonlat[0][1] * deg)
+    pts = [(lon, lat) for lon, lat in lonlat]
+    step = [0.0]
+    for (lo0, la0), (lo1, la1) in zip(pts, pts[1:]):
+        step.append(step[-1] + math.hypot((lo1 - lo0) * deg * earth * cos_lat, (la1 - la0) * deg * earth))
+
+    def at(m: float) -> tuple[float, float]:
+        m = min(max(m, 0.0), step[-1])
+        i = min(max(bisect.bisect_right(step, m) - 1, 0), len(pts) - 2)
+        span = step[i + 1] - step[i]
+        t = (m - step[i]) / span if span > 0 else 0.0
+        return (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)
+
+    # A segment is a repeat when an earlier one has its midpoint within a few metres (same street, either direction).
+    mids = [at((s["startM"] + s["endM"]) / 2) for s in segments]
+    passes: list[int] = []
+    for i, (lo, la) in enumerate(mids):
+        passes.append(
+            1
+            + sum(
+                1
+                for lo2, la2 in mids[:i]
+                if math.hypot((lo - lo2) * deg * earth * cos_lat, (la - la2) * deg * earth) < 15.0
+            )
+        )
+    repeated = [
+        n > 1
+        or any(
+            p > 1 and math.hypot((mids[i][0] - mids[j][0]) * deg * earth * cos_lat, (mids[i][1] - mids[j][1]) * deg * earth) < 15.0
+            for j, p in enumerate(passes)
+            if j != i
+        )
+        for i, n in enumerate(passes)
+    ]
+
+    features = []
+    for seq, s in enumerate(segments, start=1):
+        inner = [pts[i] for i in range(len(pts)) if s["startM"] < step[i] < s["endM"]]
+        coords = [at(s["startM"]), *inner, at(s["endM"])]
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    "night": night,
+                    "seq": seq,
+                    "id": s["id"],
+                    "street": s["street"],
+                    "start_m": s["startM"],
+                    "end_m": s["endM"],
+                    "length_m": round(s["endM"] - s["startM"], 1),
+                    "pass_no": passes[seq - 1],
+                    "repeated": 1 if repeated[seq - 1] else 0,
+                },
+                "geometry": {"type": "LineString", "coordinates": [[round(a, 6), round(b, 6)] for a, b in coords]},
+            }
+        )
+    return features
+
+
+def write_segment_geojson(night: str, lonlat: list[list[float]], segments: list[dict], out_dir: Path) -> Path:
+    """One feature per progress segment, for review in ArcGIS Pro (JSON To Features)."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{night}_segments.geojson"
+    collection = {"type": "FeatureCollection", "features": segment_features(night, lonlat, segments)}
+    path.write_text(json.dumps(collection) + "\n", encoding="utf-8")
+    return path
 
 
 def write_outputs(

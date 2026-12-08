@@ -124,6 +124,7 @@ def run_waypoints(
     scale = seg_mod.chainage_m(lonlat) / lengths
     segs = seg_mod.segments_from_pieces(result.pieces, night[:3], max_m=max_segment_m, scale=scale)
     geojson, ts = export.write_outputs(night, lonlat, provenance, out_dir, segs)
+    seg_geojson = export.write_segment_geojson(night, lonlat, segs, TOOL / "output")
 
     snap = np.array(result.snap_m)
     report = {
@@ -145,7 +146,7 @@ def run_waypoints(
     (TOOL / "output" / f"{night}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     review = TOOL / "output" / f"{night}_review.png"
     overlay.draw_waypoint_review(fine, result.coords, result.waypoints_xy, result.snapped_xy, review)
-    report["outputs"] = [str(geojson), str(ts), str(review)]
+    report["outputs"] = [str(geojson), str(ts), str(review), str(seg_geojson)]
     return report
 
 
