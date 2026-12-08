@@ -70,8 +70,8 @@ export const bearing = (a: LonLat, b: LonLat) => {
 };
 
 /** Direction of travel along the route at m. Read from the route, not GPS, so it cannot spin while stopped. */
-export const routeHeading = (route: Route, m: number) =>
-  bearing(route.lonLatAt(Math.max(0, m - HEADING_SPAN_M)), route.lonLatAt(Math.min(route.length, m + HEADING_SPAN_M)));
+export const routeHeading = (route: Route, m: number, span = HEADING_SPAN_M) =>
+  bearing(route.lonLatAt(Math.max(0, m - span)), route.lonLatAt(Math.min(route.length, m + span)));
 
 /** Smallest turn (degrees) that is worth redrawing the 3D sleigh for. */
 export const HEADING_STEP_DEG = 5;
