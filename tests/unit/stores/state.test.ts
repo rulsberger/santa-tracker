@@ -21,9 +21,7 @@ describe('live mode', () => {
     expect(isDemoLive('?demo=other')).toBe(false);
   });
 
-  it('stays off when demo mode is not enabled', () => {
-    expect(state.liveEnabled).toBe(false);
-    state.setLiveMode(true);
+  it('is off without the URL parameter', () => {
     expect(state.liveMode).toBe(false);
   });
 });
@@ -61,5 +59,16 @@ describe('State store', () => {
     state.setError({ name: 'TestError', message: 'msg' });
     state.setError({ name: 'TestError', message: null });
     expect(state.error).toBeNull();
+  });
+
+  it('follows Santa only when asked, and sceneBasemap defaults to automatic', () => {
+    expect(state.followSanta).toBe(false);
+    expect(state.sceneBasemap).toBeNull();
+    state.setFollowSanta(true);
+    state.setSceneBasemap('flat');
+    expect(state.followSanta).toBe(true);
+    expect(state.sceneBasemap).toBe('flat');
+    state.setFollowSanta(false);
+    state.setSceneBasemap(null);
   });
 });
