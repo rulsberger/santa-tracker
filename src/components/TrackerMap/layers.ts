@@ -15,7 +15,8 @@ import state from '../../stores/state';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightRoute } from '../../utils/addressLookup';
 import type { Route } from '../../eta/route';
-import type { Stop } from '../../demo/demo';
+import { streetRuns } from '../../eta/streets';
+import type { StreetRun } from '../../eta/streets';
 import type { RouteSegment } from '../../data/routes/types';
 
 export type ViewMode = '2d' | '3d';
@@ -30,8 +31,6 @@ const SLEIGH_HEIGHT_M = 45;
 const HEADING_SPAN_M = 15;
 
 export interface NightLayerInput extends NightRoute {
-  /** Live only: the stops drawn along this night's route. */
-  stops?: Stop[];
   /** Live only: progress segments, drawn upcoming, current or visited as the sleigh passes. */
   segments?: RouteSegment[];
 }
@@ -116,6 +115,7 @@ const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode)
 };
 
 export type SegmentStatus = 'upcoming' | 'current' | 'visited';
+type ProgressKind = SegmentStatus | 'next';
 
 /** Exported chainages are rounded to 0.1 m, so the route's true end can fall just short of the last endM. */
 const END_TOLERANCE_M = 0.1;
@@ -127,14 +127,19 @@ export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =
 const segmentSymbols = {
   visited: { type: 'simple-line' as const, color: EVERGREEN, width: 5 },
   current: { type: 'simple-line' as const, color: GOLD, width: 6 },
-  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const }
+  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const },
+  // The street Santa reaches after the one he is on, so viewers can see where to look next.
+  next: { type: 'simple-line' as const, color: BERRY, width: 6 }
 };
 
 /** A night's route in progress: one graphic per state, rewritten only when the tracker crosses a segment boundary. */
 interface NightProgress {
   route: Route;
   segments: RouteSegment[];
+  /** Street runs, to find the road after the current one. */
+  runs: StreetRun[];
   upcoming: Graphic;
+  next: Graphic;
   visited: Graphic;
   current: Graphic;
   /** Graphics with nothing to draw right now; kept (with their last geometry) but hidden. */
@@ -142,7 +147,7 @@ interface NightProgress {
   key?: string;
 }
 
-const progressGraphic = (route: Route, status: SegmentStatus) =>
+const progressGraphic = (route: Route, status: ProgressKind) =>
   new Graphic({
     // A graphic without a geometry makes the 3D view warn, so start from a hidden stub.
     geometry: toPolyline(route.slice(0, 1)),
@@ -151,15 +156,21 @@ const progressGraphic = (route: Route, status: SegmentStatus) =>
   });
 
 /**
- * Regroups the segments into visited, current and upcoming. Segments are contiguous by chainage, so three polylines
- * replace one graphic per segment (hundreds per night), and nothing is touched while the tracker stays in a segment.
+ * Regroups the route into visited, current road, next road and upcoming. Segments are contiguous by chainage, so four polylines
+ * replace one graphic per segment (hundreds per night), and nothing is touched while the tracker stays on one road.
  */
 const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   const { segments, route, empty } = night;
   const next = segments.findIndex((s) => segmentStatusAt(s, mHigh) !== 'visited');
   const firstOpen = next < 0 ? segments.length : next;
   const current = firstOpen < segments.length && segmentStatusAt(segments[firstOpen], mHigh) === 'current';
-  const key = `${firstOpen}:${current}`;
+  const open = segments[firstOpen];
+  const pos = open ? (current ? open.startM + END_TOLERANCE_M : open.startM) : Infinity;
+  const at = night.runs.findIndex((r) => pos >= r.startM && pos < r.endM);
+  // While Santa is on a road, the whole road is "current" (not just the segment he is in) and the one after is "next".
+  const currentRun = current ? night.runs[at] : undefined;
+  const nextRun = current ? night.runs[at + 1] : night.runs[at];
+  const key = currentRun ? `run:${currentRun.id}` : `seg:${firstOpen}`;
   if (key === night.key) return;
   night.key = key;
 
@@ -174,20 +185,13 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
     graphic.visible = shown;
   };
   const last = segments[segments.length - 1];
-  const upcomingFrom = current ? segments[firstOpen].endM : segments[firstOpen]?.startM;
-  set(night.visited, segments[0]?.startM, firstOpen > 0 ? segments[firstOpen - 1].endM : undefined);
-  set(night.current, segments[firstOpen]?.startM, current ? segments[firstOpen].endM : undefined);
+  const visitedTo = currentRun ? currentRun.startM : firstOpen > 0 ? segments[firstOpen - 1].endM : undefined;
+  const upcomingFrom = currentRun ? currentRun.endM : open?.startM;
+  set(night.visited, segments[0]?.startM, visitedTo);
+  set(night.current, currentRun?.startM, currentRun?.endM);
   set(night.upcoming, upcomingFrom, last?.endM);
+  set(night.next, nextRun?.startM, nextRun?.endM);
 };
-
-const stopSymbol = (selected: boolean) => ({
-  type: 'simple-marker' as const,
-  style: 'circle' as const,
-  size: selected ? 16 : 10,
-  color: selected ? GOLD : '#ffffff',
-  outline: { color: EVERGREEN, width: 2 }
-});
-
 let santaModelFailed = false;
 /** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
 export const santaModelRequested = () => state.liveMode && !santaModelFailed;
@@ -258,13 +262,12 @@ const boundaryGraphic = () =>
 
 /**
  * Every night's route, drawn once; `showNight` just toggles visibility so switching nights never rebuilds the map.
- * Schedule: each night in its own color. Live: the same routes restyled by tracker progress, plus stops and the sleigh.
+ * Schedule: each night in its own color. Live: the same routes restyled by tracker progress, plus the sleigh.
  */
 export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, live: boolean) => {
   const byNight = new Map<string, Graphic[]>();
   const progress = new Map<string, NightProgress>();
-  const stopGraphics: Graphic[] = [];
-  for (const { id, route, stops = [], segments = [] } of nights) {
+  for (const { id, route, segments = [] } of nights) {
     const night = SCHEDULE.nights[id];
     const label = routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode);
     if (!live) {
@@ -278,26 +281,19 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       continue;
     }
     // Live: the route as visited, current and upcoming graphics, regrouped by the tracker.
-    const stopsOfNight = stops.map(
-      (s) =>
-        new Graphic({
-          geometry: toPoint(route.lonLatAt(s.m)),
-          attributes: { id: s.id, label: s.label, nightId: id },
-          symbol: stopSymbol(false)
-        })
-    );
-    stopGraphics.push(...stopsOfNight);
     const np: NightProgress = {
       route,
       segments,
+      runs: streetRuns(segments),
       upcoming: progressGraphic(route, 'upcoming'),
+      next: progressGraphic(route, 'next'),
       visited: progressGraphic(route, 'visited'),
       current: progressGraphic(route, 'current'),
       empty: new Set()
     };
     progress.set(id, np);
-    // Upcoming first so the solid visited and current lines draw over the dashes.
-    byNight.set(id, [np.upcoming, np.visited, np.current, ...stopsOfNight, label]);
+    // Upcoming first so the solid next, visited and current lines draw over the dashes.
+    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, label]);
   }
   const boundary = boundaryGraphic();
   for (const np of progress.values()) paintSegments(np, 0, true);
@@ -384,15 +380,6 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   const bind = (): (() => void) => {
     if (!live) return () => undefined;
     const disposeSnapshot = reaction(() => tracker.snapshot, applySnapshot, { fireImmediately: true });
-    const disposeSelection = reaction(
-      () => tracker.selectedStopId,
-      (id) => {
-        stopGraphics.forEach((g) => {
-          g.symbol = stopSymbol(g.attributes.id === id) as unknown as typeof g.symbol;
-        });
-      },
-      { fireImmediately: true }
-    );
     let frame = requestAnimationFrame(function step() {
       moveSleigh();
       frame = requestAnimationFrame(step);
@@ -400,11 +387,10 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     return () => {
       cancelAnimationFrame(frame);
       disposeSnapshot();
-      disposeSelection();
     };
   };
 
-  return { layer, boundary, stopGraphics, bind, showNight, setActiveNight };
+  return { layer, boundary, bind, showNight, setActiveNight };
 };
 
 /**
@@ -417,7 +403,6 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
   const both = [schedule, live];
   return {
     layers: [schedule.layer, live.layer],
-    stopGraphics: live.stopGraphics,
     bind: live.bind,
     showNight: (id?: string) => both.forEach((c) => c.showNight(id)),
     setActiveNight: (id: string) => both.forEach((c) => c.setActiveNight(id)),
@@ -428,27 +413,6 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
   };
 };
 
-const TAP_RADIUS_PX = 32;
-
-/** Nearest stop of the active night within a finger-sized radius, so taps don't need pixel precision. */
-export const pickStop = (
-  view: { toScreen: (p: Point) => { x: number; y: number } | null | undefined },
-  stopGraphics: Graphic[],
-  x: number,
-  y: number,
-  nightId?: string
-) => {
-  let best: { id: string; d: number } | undefined;
-  for (const g of stopGraphics) {
-    if (!g.visible || (nightId && g.attributes.nightId !== nightId)) continue;
-    const p = view.toScreen(g.geometry as Point);
-    if (!p) continue;
-    const d = Math.hypot(p.x - x, p.y - y);
-    if (d <= TAP_RADIUS_PX && (!best || d < best.d)) best = { id: g.attributes.id, d };
-  }
-  return best?.id;
-};
-
 /** Padding that keeps the route clear of the info sheet (bottom on phones, right card on wider screens). */
 export const sheetPadding = (elementHeight: number) => {
   const phone = window.matchMedia('(max-width: 600px)').matches;
@@ -457,3 +421,7 @@ export const sheetPadding = (elementHeight: number) => {
 
 export const fitExtent = (route: Route, showAll: boolean) =>
   (showAll ? boundaryGeometry().extent : toPolyline(route.slice(0, route.length)).extent).clone().expand(1.05);
+
+/** Extent of one street run, for zooming the view to it. */
+export const runExtent = (route: Route, startM: number, endM: number) =>
+  toPolyline(route.slice(startM, endM)).extent.clone().expand(1.6);

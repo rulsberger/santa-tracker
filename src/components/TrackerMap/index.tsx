@@ -3,19 +3,19 @@ import Map from '@arcgis/core/Map';
 import WebMap from '@arcgis/core/WebMap';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
-import tracker from '../../stores/tracker';
 import { getConfig } from '../../config';
 import type { Route } from '../../eta/route';
 import {
   buildNightsLayers,
   fitExtent,
+  runExtent,
   hasApiKey,
   osmBasemap,
-  pickStop,
   sheetPadding,
   type NightLayerInput
 } from './layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
+import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
 import { revealWhenReady } from './reveal';
@@ -30,7 +30,7 @@ export interface TrackerMapProps {
   /** The night the tracker follows (live) and the route the view frames. */
   nightId: string;
   route: Route;
-  /** Live mode: progress styling, stops and the sleigh instead of the address search. */
+  /** Live mode: progress styling and the sleigh instead of the address search. */
   live?: boolean;
   /** Fit the whole city instead of the active route. */
   showAll: boolean;
@@ -42,7 +42,7 @@ export interface TrackerMapProps {
   homeRequest?: number;
 }
 
-/** 2D map of every night's route, with address search, or in live mode the tracker's progress, stops and sleigh. */
+/** 2D map of every night's route, with address search, or in live mode the tracker's progress and sleigh. */
 export const TrackerMap = ({
   nights,
   nightId,
@@ -95,13 +95,6 @@ export const TrackerMap = ({
     installPopupTheme(el);
     const unbind = content.bind();
 
-    const onClick = (e: CustomEvent<{ x: number; y: number }>) => {
-      if (!frame.current.live) return;
-      const id = pickStop(el.view, content.stopGraphics, e.detail.x, e.detail.y, frame.current.nightId);
-      if (id) tracker.selectStop(id);
-    };
-    el.addEventListener('arcgisViewClick', onClick as EventListener);
-
     const search = searchRef.current;
     const onSelect = (e: CustomEvent<{ result?: { name: string; feature?: { geometry?: unknown } } }>) => {
       const result = e.detail?.result;
@@ -137,7 +130,6 @@ export const TrackerMap = ({
       state.setAddressPopupOpen(false);
       stopReveal();
       unbind();
-      el.removeEventListener('arcgisViewClick', onClick as EventListener);
       el.removeEventListener('arcgisViewReadyChange', onReady);
       search?.removeEventListener('arcgisSelectResult', onSelect as EventListener);
       search?.removeEventListener('arcgisSearchClear', onClear);
@@ -148,6 +140,24 @@ export const TrackerMap = ({
       }, 1000);
     };
   }, [nights]);
+
+  // Tapping a street in the list zooms to it.
+  useEffect(
+    () =>
+      reaction(
+        () => state.focusRun,
+        (focus) => {
+          const route = nights.find((n) => n.id === focus?.nightId)?.route;
+          const view = ref.current?.view;
+          if (!focus || !route || !view?.ready) return;
+          state.setFollowSanta(false);
+          view.goTo({ target: runExtent(route, focus.startM, focus.endM) }, { duration: 600 }).catch(() => {
+            /* interrupted by user navigation; nothing to do */
+          });
+        }
+      ),
+    [nights]
+  );
 
   // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing map.
   useEffect(() => {

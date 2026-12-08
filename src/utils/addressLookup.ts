@@ -1,6 +1,8 @@
 import type { LonLat } from '../eta/geometry';
 import type { Route } from '../eta/route';
 import { SCHEDULE, type NightId } from '../data/schedule';
+import { formatWindow } from '../eta/arrival';
+import type { Estimate } from '../eta/arrival';
 
 const FT_PER_M = 3.28084;
 
@@ -14,6 +16,8 @@ export interface NightMatch {
   distanceFt: number;
   /** Closest point on that night's route. */
   nearest: LonLat;
+  /** Chainage of that point along the route, in metres. */
+  m: number;
 }
 
 export type AddressKind = 'on-route' | 'nearby' | 'too-far' | 'outside';
@@ -46,7 +50,12 @@ export const classifyAddress = (point: LonLat, routes: NightRoute[], boundary: L
   const matches = routes
     .map(({ id, route }): NightMatch => {
       const hit = route.nearest(route.plane.toXY(point))!;
-      return { nightId: id, distanceFt: hit.distance * FT_PER_M, nearest: route.plane.toLonLat(hit.point) };
+      return {
+        nightId: id,
+        distanceFt: hit.distance * FT_PER_M,
+        nearest: route.plane.toLonLat(hit.point),
+        m: hit.m
+      };
     })
     .sort((a, b) => a.distanceFt - b.distanceFt);
 
@@ -70,8 +79,24 @@ export interface AddressMessage {
   lines: string[];
 }
 
-/** Popup text for a result. Deliberately has no ETA: the schedule view runs without live data. */
-export const describeAddress = (street: string, result: AddressResult): AddressMessage => {
+/** What the popup needs to say about one match's timing; absent when no estimate can be made. */
+export type EstimateFor = (match: NightMatch) => Estimate | undefined;
+
+const windowLine = (e: Estimate): string | undefined => {
+  switch (e.status) {
+    case 'upcoming':
+      return e.window ? `Plan to be outside between ${formatWindow(e.window).replace(' to ', ' and ')}.` : undefined;
+    case 'due':
+      return 'Santa is due any time now.';
+    case 'passed':
+      return `${e.text}.`;
+    default:
+      return undefined;
+  }
+};
+
+/** Popup text for a result, with an arrival window when an estimate is available. */
+export const describeAddress = (street: string, result: AddressResult, estimateFor?: EstimateFor): AddressMessage => {
   const { kind, matches } = result;
   if (kind === 'outside') return { title: street, lines: ['Santa only visits Fircrest.'] };
 
@@ -81,9 +106,13 @@ export const describeAddress = (street: string, result: AddressResult): AddressM
     return { title: street, lines: [`Santa isn't visiting this address. The nearest route is about ${ft} ft away.`] };
   }
 
-  const lines = matches.map((m) => {
+  const lines = matches.flatMap((m) => {
     const night = SCHEDULE.nights[m.nightId];
-    return `${night.neighborhood}: Santa will pass on ${night.date} after ${night.startTime}!`;
+    const estimate = estimateFor?.(m);
+    const detail = estimate && windowLine(estimate);
+    return detail
+      ? [`${night.neighborhood}: Santa will pass on ${night.date}.`, detail]
+      : [`${night.neighborhood}: Santa will pass on ${night.date} after ${night.startTime}!`];
   });
   if (kind === 'nearby') lines.unshift(`Santa passes about ${ft} ft away.`);
   return { title: street, lines };

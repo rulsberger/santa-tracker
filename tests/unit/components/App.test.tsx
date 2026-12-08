@@ -4,6 +4,13 @@ import React from 'react';
 
 vi.mock('@esri/calcite-components/dist/components/calcite-shell', () => ({}));
 vi.mock('../../../src/weather/fircrestWeather', () => ({ fetchFircrestWeather: () => new Promise(() => {}) }));
+vi.mock('../../../src/source/goLive', async (orig) => ({
+  ...(await orig<object>()),
+  LiveJsonSource: class {
+    start() {}
+    stop() {}
+  }
+}));
 vi.mock('../../../src/components/ErrorAlert', () => ({ ErrorAlert: () => <div data-testid='error-alert' /> }));
 vi.mock('../../../src/components/TrackerMap', () => ({ TrackerMap: () => <div data-testid='tracker-map' /> }));
 vi.mock('../../../src/components/AppHeader', () => ({ AppHeader: () => <div data-testid='app-header' /> }));

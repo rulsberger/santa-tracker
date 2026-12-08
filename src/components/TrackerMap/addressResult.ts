@@ -6,6 +6,8 @@ import { watch } from '@arcgis/core/core/reactiveUtils';
 import LocatorSearchSource from '@arcgis/core/widgets/Search/LocatorSearchSource';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import state from '../../stores/state';
+import { etaContext } from '../../stores/estimates';
+import { estimateAt } from '../../eta/arrival';
 import { classifyAddress, describeAddress, type AddressResult, type NightRoute } from '../../utils/addressLookup';
 import { BERRY, EVERGREEN, GOLD } from './layers';
 
@@ -94,10 +96,13 @@ export const showAddressResult = (
   name: string
 ) => {
   const result = classifyAddress({ lon: point.longitude!, lat: point.latitude! }, routes, FIRCREST_BOUNDARY);
-  const message = describeAddress(streetOf(name), result);
+  const message = describeAddress(streetOf(name), result, (match) => estimateAt(match.m, etaContext(match.nightId)));
   layer.removeAll();
   layer.addMany(resultGraphics(point, result));
   view.openPopup({ title: message.title, content: popupContent(message.lines), location: point });
+  const best = result.matches[0];
+  const visited = result.kind === 'on-route' || result.kind === 'nearby';
+  state.setPinnedAddress(best && visited ? { nightId: best.nightId, m: best.m, label: message.title } : null);
   return result;
 };
 
@@ -111,4 +116,5 @@ export const watchPopupOpen = (view: { popup?: { visible: boolean } | null }) =>
 export const clearAddressResult = (view: Pick<PopupView, 'closePopup'>, layer: GraphicsLayer) => {
   layer.removeAll();
   view.closePopup();
+  state.setPinnedAddress(null);
 };

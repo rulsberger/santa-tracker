@@ -24,13 +24,13 @@ test.describe('App', () => {
 
   test('live view is only shown with ?demo=live', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('Wednesday, Dec 16')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText('North End: Wednesday, Dec 16')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByRole('heading', { name: /streets/i })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'North End' })).toBeVisible();
-    await expect(page.getByText('Find my street')).toHaveCount(0);
     await expect(page.getByTestId('live-chip')).toHaveCount(0);
 
     await page.goto('/?demo=live');
-    await expect(page.getByText('Find my street')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByRole('heading', { name: /streets/i })).toBeVisible({ timeout: 60000 });
     await expect(page.getByTestId('live-chip')).toBeVisible();
   });
 
@@ -59,7 +59,7 @@ test.describe('App', () => {
     test.setTimeout(120000);
     await page.addInitScript(() => localStorage.setItem('santa.viewMode', '2d'));
     await page.goto('/?demo=live');
-    await expect(page.getByText('Find my street')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByRole('heading', { name: /streets/i })).toBeVisible({ timeout: 60000 });
     await expect(page.getByText('Follow Santa')).toHaveCount(0);
 
     await page.locator('arcgis-map').getByRole('button', { name: '3D', exact: true }).click();

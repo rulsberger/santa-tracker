@@ -3,10 +3,10 @@ import { runInAction } from 'mobx';
 import type Graphic from '@arcgis/core/Graphic';
 import type Polyline from '@arcgis/core/geometry/Polyline';
 
-const store = vi.hoisted(() => ({ current: null as null | { snapshot: unknown; selectedStopId?: string } }));
+const store = vi.hoisted(() => ({ current: null as null | { snapshot: unknown } }));
 vi.mock('../../../src/stores/tracker', async () => {
   const { observable: obs } = await import('mobx');
-  store.current = obs({ snapshot: undefined as unknown, selectedStopId: undefined as string | undefined });
+  store.current = obs({ snapshot: undefined as unknown });
   return { default: store.current };
 });
 
@@ -15,17 +15,18 @@ import { Route } from '../../../src/eta/route';
 
 const SEGMENTS = 400;
 const SEGMENT_M = 20;
+// Ten segments per street, so runs are long enough to stay separate.
 // A straight, north-bound route of many short segments, like a digitized night.
 const route = new Route(Array.from({ length: SEGMENTS + 1 }, (_, i) => ({ lon: -122.5, lat: 47.2 + i * 0.00018 })));
 const segments = Array.from({ length: SEGMENTS }, (_, i) => ({
   id: `s${i}`,
-  street: `Street ${i}`,
+  street: `Street ${Math.floor(i / 10)}`,
   startM: (route.length / SEGMENTS) * i,
   endM: (route.length / SEGMENTS) * (i + 1)
 }));
 
 const build = () => {
-  const content = buildNightsContent([{ id: 'north', route, segments, stops: [] }], '3d', true);
+  const content = buildNightsContent([{ id: 'north', route, segments }], '3d', true);
   content.setActiveNight('north');
   const dispose = content.bind();
   return { content, dispose };
@@ -47,26 +48,26 @@ describe('live route graphics', () => {
     dispose();
   });
 
-  it('draws visited, current and upcoming as three lines', () => {
+  it('draws visited, current, the next road and upcoming as four lines', () => {
     const { content, dispose } = build();
     report(route.length / 2 + SEGMENT_M / 4);
     const visible = lines(content.layer.graphics.toArray()).filter((g) => g.visible);
-    expect(visible).toHaveLength(3);
+    expect(visible).toHaveLength(4);
     dispose();
   });
 
-  it('leaves the lines alone while the tracker stays inside a segment, and regroups at a boundary', () => {
+  it('leaves the lines alone while the tracker stays on one road, and regroups when the road changes', () => {
     const { content, dispose } = build();
     const mid = segments[200];
     report(mid.startM + 2);
     const before = lines(content.layer.graphics.toArray()).map((g) => g.geometry);
-    const visitedPoints = (before[1] as Polyline).paths[0].length;
-    report(mid.endM - 2);
+    const visitedPoints = (before[2] as Polyline).paths[0].length;
+    report(segments[209].endM - 2);
     lines(content.layer.graphics.toArray()).forEach((g, i) => expect(g.geometry).toBe(before[i]));
-    report(mid.endM + 2);
+    report(segments[209].endM + 2);
     const after = lines(content.layer.graphics.toArray()).map((g) => g.geometry);
-    expect(after[1]).not.toBe(before[1]);
-    expect((after[1] as Polyline).paths[0].length).toBeGreaterThan(visitedPoints);
+    expect(after[2]).not.toBe(before[2]);
+    expect((after[2] as Polyline).paths[0].length).toBeGreaterThan(visitedPoints);
     dispose();
   });
 
@@ -89,6 +90,21 @@ describe('live route graphics', () => {
     const symbol = sleigh.symbol;
     report(110);
     expect(sleigh.symbol).toBe(symbol);
+    dispose();
+  });
+});
+
+describe('next road', () => {
+  it('highlights the street after the one Santa is on, and moves on when he does', () => {
+    const { content, dispose } = build();
+    const nextLine = () => lines(content.layer.graphics.toArray())[1];
+    report(segments[100].startM + 2);
+    const first = nextLine().geometry;
+    expect(nextLine().visible).toBe(true);
+    report(segments[110].startM + 2);
+    expect(nextLine().geometry).not.toBe(first);
+    report(route.length);
+    expect(nextLine().visible).toBe(false);
     dispose();
   });
 });

@@ -12,13 +12,15 @@ vi.mock('@arcgis/core/identity/IdentityManager', () => ({
   }
 }));
 
-import state, { isDemoLive } from '../../../src/stores/state';
+import state, { isDemoLive, isPauseControlRequested } from '../../../src/stores/state';
 
 describe('live mode', () => {
   it('is only enabled by ?demo=live', () => {
     expect(isDemoLive('?demo=live')).toBe(true);
     expect(isDemoLive('')).toBe(false);
     expect(isDemoLive('?demo=other')).toBe(false);
+    expect(isPauseControlRequested('?demo=live&pause')).toBe(true);
+    expect(isPauseControlRequested('?demo=live')).toBe(false);
   });
 
   it('is off without the URL parameter', () => {

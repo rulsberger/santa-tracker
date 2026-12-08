@@ -44,3 +44,12 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+.dense {
+  margin-bottom: 8px;
+}
+
+.dense .option {
+  min-height: 30px;
+  font-size: 0.875rem;
+}

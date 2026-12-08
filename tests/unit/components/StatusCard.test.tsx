@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import React from 'react';
-import { formatDistance, nextStop, StatusCard, STATE_LABEL } from '../../../src/components/StatusCard';
+import { formatDistance, nextStreet, StatusCard, STATE_LABEL } from '../../../src/components/StatusCard';
 import tracker from '../../../src/stores/tracker';
 import { MockSource } from '../../../src/source/mock';
 import { drive, routeFromXY } from '../../../tools/sim/simulate';
 
-const stops = [
-  { id: 'a', label: 'Alder Court', m: 100 },
-  { id: 'b', label: 'Birch Lane', m: 400 }
+const runs = [
+  { id: 'run-0', street: 'Alder Court', startM: 100, endM: 300 },
+  { id: 'run-1', street: 'Birch Lane', startM: 400, endM: 600 }
 ];
 const route = routeFromXY([
   { x: 0, y: 0 },
@@ -21,10 +21,10 @@ describe('StatusCard helpers', () => {
     expect(formatDistance(1609)).toBe('1.0 mi');
   });
 
-  it('finds the first stop ahead of the sleigh', () => {
-    expect(nextStop(stops, 0)?.id).toBe('a');
-    expect(nextStop(stops, 150)?.id).toBe('b');
-    expect(nextStop(stops, 500)).toBeUndefined();
+  it('finds the first street ahead of the sleigh', () => {
+    expect(nextStreet(runs, 0)?.id).toBe('run-0');
+    expect(nextStreet(runs, 150)?.id).toBe('run-1');
+    expect(nextStreet(runs, 500)).toBeUndefined();
   });
 
   it('labels every tracker state', () => {
@@ -41,7 +41,7 @@ describe('TrackerStore + StatusCard', () => {
     try {
       const fixes = drive(route, { speed: 6 });
       const source = new MockSource(fixes, { speed: 10, tickMs: 1000, startAt: fixes[0].arrival - 1000 });
-      const { getByText } = render(<StatusCard stops={stops} routeLength={route.length} />);
+      const { getByText } = render(<StatusCard routeLength={route.length} />);
 
       tracker.start(route, source, () => source.virtualNow());
       expect(tracker.snapshot?.state).toBe('not-started');

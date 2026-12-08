@@ -1,9 +1,12 @@
 import { SCHEDULE, type NightId } from '../../data/schedule';
 import styles from './ScheduleSummary.module.css';
 
-/** Legend for the schedule view: which night is which neighborhood, in the same colors as the map routes. */
+/** The schedule view's card: a prompt to look up an address, then which night is which neighborhood. */
 export const ScheduleSummary = () => (
   <section aria-label='When does Santa come?'>
+    <p className={styles.prompt}>
+      Enter your address in the search box on the map to see when Santa passes your street.
+    </p>
     <ul className={styles.list}>
       {(Object.keys(SCHEDULE.nights) as NightId[]).map((id) => {
         const night = SCHEDULE.nights[id];
@@ -17,6 +20,5 @@ export const ScheduleSummary = () => (
         );
       })}
     </ul>
-    <p className={styles.hint}>Search your address on the map to see which night Santa visits your street.</p>
   </section>
 );

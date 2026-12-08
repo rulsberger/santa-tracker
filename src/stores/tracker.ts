@@ -3,6 +3,7 @@ import type { Route } from '../eta/route';
 import { RouteTracker } from '../eta/tracker';
 import type { TrackerSnapshot } from '../eta/tracker';
 import type { PositionSource, SourceStatus } from '../source/types';
+import type { NightId } from '../data/schedule';
 
 const REFRESH_MS = 1000;
 
@@ -10,21 +11,24 @@ const REFRESH_MS = 1000;
 export class TrackerStore {
   snapshot: TrackerSnapshot | undefined = undefined;
   sourceStatus: SourceStatus = 'idle';
-  selectedStopId: string | undefined = undefined;
 
   private tracker?: RouteTracker;
   private source?: PositionSource;
   private timer?: ReturnType<typeof setInterval>;
   private now: () => number = Date.now;
+  /** The night being tracked, and when its estimate counts from (epoch ms; virtual time in the demo replay). */
+  nightId: NightId | undefined = undefined;
+  startMs: number | undefined = undefined;
 
   constructor() {
     makeObservable<TrackerStore, 'setSnapshot'>(this, {
       snapshot: observable,
       sourceStatus: observable,
-      selectedStopId: observable,
+      nightId: observable,
+      startMs: observable,
       setSnapshot: action,
       setSourceStatus: action,
-      selectStop: action
+      setNight: action
     });
   }
 
@@ -32,9 +36,13 @@ export class TrackerStore {
     return this.tracker?.route;
   }
 
+  setNight(nightId: NightId | undefined, startMs: number | undefined) {
+    this.nightId = nightId;
+    this.startMs = startMs;
+  }
+
   start(route: Route, source: PositionSource, now?: () => number) {
     this.stop();
-    this.selectStop(undefined);
     this.tracker = new RouteTracker(route);
     this.source = source;
     this.now = now ?? Date.now;
@@ -56,12 +64,9 @@ export class TrackerStore {
     this.timer = undefined;
     this.source = undefined;
     this.tracker = undefined;
+    this.setNight(undefined, undefined);
     this.setSnapshot(undefined);
     this.setSourceStatus('idle');
-  }
-
-  selectStop(id: string | undefined) {
-    this.selectedStopId = id;
   }
 
   setSourceStatus(status: SourceStatus) {
