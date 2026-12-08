@@ -110,3 +110,36 @@ def test_segments_split_long_arcs_and_merge_short_ones():
         segs = build_segments(arcs, chains, [c.length for c in chains], 'x', max_m=100)
         assert max(s['endM'] - s['startM'] for s in segs) <= 100
         assert [s['street'] for s in segs] == ['A St', 'A St', 'B St']
+
+
+def _street_line():
+    # Three 50 m pieces along x, joined at nodes 0-1-2-3, in UTM-like coordinates near Fircrest.
+    from route_digitizer.georef import lonlat_to_xy
+
+    x0, y0 = lonlat_to_xy(-122.516, 47.23)
+    fine = nx.MultiGraph()
+    for i in range(4):
+        fine.add_node(i, x=x0 + 50 * i, y=y0)
+    for i in range(3):
+        coords = np.array([[x0 + 50 * i, y0], [x0 + 50 * (i + 1), y0]])
+        fine.add_edge(i, i + 1, key=0, start=i, coords=coords, length=50.0, name='A St')
+    return fine, (x0, y0)
+
+
+def test_waypoints_follow_streets_and_join_missing_ones_with_a_line():
+    from route_digitizer.georef import xy_to_lonlat
+    from route_digitizer.waypoints import route_through_waypoints
+
+    fine, (x0, y0) = _street_line()
+
+    def ll(x, y):
+        lon, lat = xy_to_lonlat(np.array([x]), np.array([y]))
+        return (float(lon[0]), float(lat[0]))
+
+    on_street = route_through_waypoints(fine, [ll(x0 + 3, y0 + 4), ll(x0 + 148, y0 - 2)])
+    assert on_street.off_network == 0
+    assert abs(sum(length for _, length in on_street.pieces) - 150.0) < 1e-6
+
+    missing = route_through_waypoints(fine, [ll(x0, y0), ll(x0 + 50, y0 + 200)])
+    assert missing.off_network == 1
+    assert missing.pieces == [('', pytest.approx(float(np.hypot(50, 200)), abs=0.5))]

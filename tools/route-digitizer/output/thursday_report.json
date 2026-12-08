@@ -1,181 +1,46 @@
 {
   "night": "thursday",
-  "georef_control_point_rms_m": 7.95,
-  "georef_refinement": {
-    "median_before_m": 7.26,
-    "median_after_m": 5.33
+  "mode": "waypoints",
+  "waypoints": 156,
+  "waypoints_on_same_node": 0,
+  "off_network_waypoints": 6,
+  "snap_m": {
+    "median": 5.3,
+    "max": 84.0
   },
-  "route_length_m": 35521,
-  "unique_street_length_m": 17815,
-  "duplicated_arcs": 211,
-  "arrowhead_votes_used": 156,
-  "directed_chains": 87,
-  "total_chains": 213,
-  "unmatched_skeleton_px": 4572,
-  "skeleton_px": 26368,
-  "bridged_gaps": [
+  "far_snaps": [
     {
-      "length_m": 150.844081380767,
-      "streets": [
-        "Golden Gate Avenue",
-        "Regents Boulevard"
-      ]
+      "order": 33,
+      "m": 84.0
     },
     {
-      "length_m": 262.38199623035683,
-      "streets": [
-        "Electron Way"
-      ]
+      "order": 34,
+      "m": 82.8
     },
     {
-      "length_m": 23.442320488095326,
-      "streets": [
-        "Alameda Avenue"
-      ]
+      "order": 35,
+      "m": 70.9
     },
     {
-      "length_m": 34.067547980246374,
-      "streets": [
-        "Linwood Lane"
-      ]
+      "order": 36,
+      "m": 43.9
     },
     {
-      "length_m": 11.883175149895454,
-      "streets": [
-        "Panorama Drive"
-      ]
+      "order": 37,
+      "m": 63.1
     },
     {
-      "length_m": 22.96695928480603,
-      "streets": [
-        "Emerson Street"
-      ]
-    },
-    {
-      "length_m": 37.583799297272556,
-      "streets": [
-        "Alameda Avenue"
-      ]
-    },
-    {
-      "length_m": 22.983128539979823,
-      "streets": [
-        "Annapolis Street"
-      ]
-    },
-    {
-      "length_m": 34.868510618315966,
-      "streets": [
-        "Baylor Street"
-      ]
-    },
-    {
-      "length_m": 11.60830024107174,
-      "streets": [
-        "44th Street West"
-      ]
-    },
-    {
-      "length_m": 11.898205003086863,
-      "streets": [
-        "Berkeley Avenue"
-      ]
-    },
-    {
-      "length_m": 12.350112525598965,
-      "streets": [
-        "Emerson Street"
-      ]
-    },
-    {
-      "length_m": 11.067065034810476,
-      "streets": [
-        "Emerson Street"
-      ]
-    },
-    {
-      "length_m": 46.49881886386098,
-      "streets": [
-        "West Mount Drive"
-      ]
-    },
-    {
-      "length_m": 23.48214892983487,
-      "streets": [
-        "Emerson Street"
-      ]
-    },
-    {
-      "length_m": 47.327299794419105,
-      "streets": [
-        "Aloha Lane"
-      ]
-    },
-    {
-      "length_m": 11.947656852909786,
-      "streets": [
-        "Coral Drive West"
-      ]
-    },
-    {
-      "length_m": 34.72342912088628,
-      "streets": [
-        "Coral Drive / Coral Drive West"
-      ]
-    },
-    {
-      "length_m": 60.14294308642434,
-      "streets": [
-        "Del Monte Avenue"
-      ]
-    },
-    {
-      "length_m": 73.18403152206115,
-      "streets": [
-        "Emerson Street"
-      ]
-    },
-    {
-      "length_m": 85.38137010891612,
-      "streets": [
-        "Emerson Street"
-      ]
-    },
-    {
-      "length_m": 24.517103856511362,
-      "streets": [
-        "67th Avenue West"
-      ]
-    },
-    {
-      "length_m": 106.1980440420266,
-      "streets": [
-        "Contra Costa Avenue"
-      ]
-    },
-    {
-      "length_m": 117.20529203595987,
-      "streets": [
-        "67th Avenue West"
-      ]
-    },
-    {
-      "length_m": 57.93337888265742,
-      "streets": [
-        "67th Avenue West"
-      ]
+      "order": 38,
+      "m": 72.2
     }
   ],
-  "unbalanced_nodes": 0,
+  "route_length_m": 24198,
   "streets": [
-    "36th Street West",
     "37th Street West",
     "38th Street Court West",
-    "39th Street Court West",
-    "42nd Street West",
     "44th Street West",
     "60th Avenue Court West / Rainier Drive",
-    "66th Avenue West",
+    "64th Avenue West",
     "67th Avenue West",
     "Alameda Avenue",
     "Alameda Avenue West",
@@ -188,7 +53,6 @@
     "Baylor Street / Berkeley Avenue",
     "Berkeley Avenue",
     "Birch Street",
-    "Boise Street",
     "Boise Street West",
     "Brentwood Place",
     "Broadview Drive / Corona Drive",
@@ -196,12 +60,12 @@
     "Cherry Avenue",
     "Claremont Street",
     "Contra Costa Avenue",
-    "Contra Costa Avenue / Elm Tree Lane",
     "Coral Drive / Coral Drive West",
     "Coral Drive West",
     "Corona Drive / Manor Drive",
     "Cottonwood Avenue",
     "Crestwood Lane",
+    "Cypress Point Avenue",
     "Daniels Drive",
     "Del Monte Avenue",
     "Drake Avenue",
@@ -217,30 +81,20 @@
     "Evergreen Drive / Evergreen Place",
     "Farallone Avenue",
     "Fir Park Lane",
-    "Flora Drive",
-    "Golden Gate Avenue",
-    "Greenway Avenue",
-    "Haven Court",
     "Itaska Lane",
-    "Kootnai Street",
     "Laurel Court",
     "Linwood Lane",
-    "Magnolia Court",
     "Magnolia Drive",
     "Magnolia Drive / Orchid Lane",
     "Manor Drive",
     "Maple Street / Twinberry Avenue",
     "Mar Vista Drive",
-    "Maywood Street",
     "Palm Drive",
-    "Panorama Court",
     "Panorama Drive",
     "Paradise Lane",
     "Paradise Parkway",
-    "Rainier Court",
+    "Pasadena Avenue",
     "Rainier Drive",
-    "Ramsdell Street",
-    "Regents Boulevard",
     "Rosewood Lane",
     "Shoshone Street West",
     "South Orchard Street",
@@ -251,9 +105,8 @@
     "Weathervane Drive",
     "West Mount Drive",
     "Wild Rose Street",
-    "Woodside Court",
     "Woodside Drive"
   ],
-  "vertices": 3631,
-  "segments": 599
+  "vertices": 2394,
+  "segments": 415
 }

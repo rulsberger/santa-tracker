@@ -23,9 +23,12 @@ Application template using [ArcGIS Maps SDK for JavaScript](https://developers.a
 ```sh
 cd tools/route-digitizer
 py -3.12 -m venv .venv && .venv\Scripts\pip install -r requirements.txt   # once
-.venv\Scripts\python digitize.py --night wednesday                        # regenerate a night
+.venv\Scripts\python digitize.py --night wednesday                        # regenerate a night from the map image
+.venv\Scripts\python digitize.py --night wednesday --waypoints path\to\WayPoints.shp   # or from ordered waypoints
 .venv\Scripts\python -m pytest tests                                      # pipeline tests
 ```
+
+**Waypoints (preferred when available).** `--waypoints` takes a point shapefile with fields `Day` (starts with the night name) and `Order_` (visit order). Each point snaps to the nearest street node and consecutive points are joined by the shortest street path, so waypoints don't need to hit every intersection. Points more than 25 m from any street (roads missing from OSM) are joined to their neighbours with straight lines. The report lists snap distances, `far_snaps` and `off_network_waypoints`, and the review image (`output/<night>_review.png`) shows the network, route, waypoints and snap lines.
 
 Inputs live in `data/source/<year>/<night>/` (`map.jpg`, `control_points.json`, optional `overrides.json` with `exclude_streets`, `start_px`, `end_px`; `include_red: true` in `control_points.json` also traces the red secondary legs). Set `OVERPASS_URL` to use another Overpass mirror when fetching OSM data. Each run writes a review overlay (`output/<night>_review.png`) and report (`output/<night>_report.json`: length, streets, unmatched pixels, bridged gaps); check the overlay against the source map. Street geometry is © OpenStreetMap contributors (ODbL). Limitation: the maps show which streets are driven and their one-way arrows, not the exact chronological order, so the order is a plausible traversal.
 
