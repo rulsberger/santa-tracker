@@ -31,5 +31,5 @@
 ## 6. Verification and docs
 
 - [x] 6.1 Update e2e spec: disabled toggle, `?demo=live`, search flow
-- [ ] 6.2 Run lint, typecheck, unit and e2e tests; verify visually via dev server
+- [x] 6.2 Run lint, typecheck, unit and e2e tests; verify visually via dev server
 - [x] 6.3 Update `README.md` features and `.github/copilot-instructions.md` architecture
