@@ -14,11 +14,11 @@
 ## 3. UI
 
 - [x] 3.1 2D | 3D toggle control, styled like the night switcher
-- [ ] 3.2 Unit and e2e tests: toggle, state preserved across switch, no credential requests
-- [ ] 3.3 Stretch: Follow Santa camera, glTF model swap when the asset arrives
-- [ ] 3.4 Nice to have: sleigh bobbing or rotation animation
-- [ ] 3.5 Later change: terrain and 3D buildings with a restricted API key
+- [x] 3.2 Unit and e2e tests: toggle, state preserved across switch, no credential requests
+- [x] 3.3 Stretch: Follow Santa camera, glTF model swap when the asset arrives
+- [x] 3.4 Dropped: the animated Santa model replaced the bobbing idea
+- [x] 3.5 Terrain and 3D buildings with an API key (shipped in later changes)
 
 ## 4. Docs
 
-- [ ] 4.1 Update `SPEC.md` §12 and `.github/copilot-instructions.md`
+- [x] 4.1 Update (`SPEC.md` has no 3D section and was left alone) and `.github/copilot-instructions.md`
