@@ -46,6 +46,9 @@ export const isDemoLive = (search: string) => new URLSearchParams(search).get('d
 /** Where the sleigh position comes from: a synthetic replay, the clock estimate, or real fixes. */
 export type PositionKind = 'demo' | 'estimated' | 'measured';
 
+/** ?pause shows the debug pause control. */
+export const isPauseControlRequested = (search: string) => new URLSearchParams(search).has('pause');
+
 const demoAtLoad = typeof window !== 'undefined' && isDemoLive(window.location.search);
 
 class State {

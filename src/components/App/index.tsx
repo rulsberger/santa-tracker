@@ -22,7 +22,7 @@ import { InfoSheet } from '../InfoSheet';
 import { Stage, StageLayer, StageLoading } from '../Stage';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
-import state from '../../stores/state';
+import state, { isPauseControlRequested } from '../../stores/state';
 import { ScheduleSummary } from '../ScheduleSummary';
 import { WhereIsSanta } from '../WhereIsSanta';
 import { Countdown } from '../Countdown';
@@ -217,7 +217,7 @@ const App = observer(() => {
       {live && (
         <>
           {viewMode === '3d' && <FollowToggle></FollowToggle>}
-          <PauseToggle></PauseToggle>
+          {isPauseControlRequested(window.location.search) && <PauseToggle></PauseToggle>}
           <RouteKey></RouteKey>
           <StatusCard routeLength={night.route.length}></StatusCard>
         </>
