@@ -27,6 +27,14 @@ export interface PinnedAddress {
   label: string;
 }
 
+/** A request to zoom the map to one street run; 	oken makes repeat taps on the same street fire again. */
+export interface FocusRun {
+  nightId: NightId;
+  startM: number;
+  endM: number;
+  token: number;
+}
+
 export interface Error {
   name: string | null;
   message: string | null;
@@ -49,6 +57,8 @@ class State {
   goLiveFlag: GoLiveFlag = NOT_LIVE;
   /** A searched address that stays pinned in the upcoming-streets list: the night and its chainage on the route. */
   pinnedAddress: PinnedAddress | null = null;
+  /** The street the viewer asked to zoom to from the list. */
+  focusRun: FocusRun | null = null;
   /** Whether the address-result popup is open; the info sheet drops to its peek height meanwhile. */
   addressPopupOpen: boolean = false;
   /** Live 3D: the camera tracks the sleigh. Off by default; any viewer navigation or re-framing turns it off. */
@@ -71,6 +81,8 @@ class State {
       setError: action,
       pinnedAddress: observable,
       setPinnedAddress: action,
+      focusRun: observable,
+      focusStreet: action,
       addressPopupOpen: observable,
       setAddressPopupOpen: action,
       followSanta: observable,
@@ -85,6 +97,10 @@ class State {
   /** Pace to assume when there is nothing better, with any correction from the go-live flag (m/s). */
   get assumedPaceMps(): number | undefined {
     return this.goLiveFlag.paceMph ? mphToMps(this.goLiveFlag.paceMph) : undefined;
+  }
+
+  focusStreet(nightId: NightId, startM: number, endM: number) {
+    this.focusRun = { nightId, startM, endM, token: (this.focusRun?.token ?? 0) + 1 };
   }
 
   setPinnedAddress(pinned: PinnedAddress | null) {

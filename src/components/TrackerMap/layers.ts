@@ -404,3 +404,7 @@ export const sheetPadding = (elementHeight: number) => {
 
 export const fitExtent = (route: Route, showAll: boolean) =>
   (showAll ? boundaryGeometry().extent : toPolyline(route.slice(0, route.length)).extent).clone().expand(1.05);
+
+/** Extent of one street run, for zooming the view to it. */
+export const runExtent = (route: Route, startM: number, endM: number) =>
+  toPolyline(route.slice(startM, endM)).extent.clone().expand(1.6);

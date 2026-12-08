@@ -5,8 +5,9 @@ import Ground from '@arcgis/core/Ground';
 import LocalBasemapsSource from '@arcgis/core/widgets/BasemapGallery/support/LocalBasemapsSource';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
-import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, sheetPadding } from '../TrackerMap/layers';
+import { buildNightsLayers, fitExtent, runExtent, hasApiKey, osmBasemap, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
+import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
 import { revealWhenReady } from '../TrackerMap/reveal';
@@ -18,7 +19,6 @@ import { availableBasemaps, BASEMAP_LABEL, BASEMAP_THUMBNAIL, resolveBasemap, ty
 import type IntegratedMesh3DTilesLayer from '@arcgis/core/layers/IntegratedMesh3DTilesLayer';
 import { applySceneLighting, applySceneWeather, setSceneEvening, setSceneFlat } from './environment';
 import effects from '../../stores/effects';
-import { reaction } from 'mobx';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
@@ -219,6 +219,26 @@ const TrackerScene = ({
       }, 1000);
     };
   }, [nights]);
+
+  // Tapping a street in the list zooms to it.
+  useEffect(
+    () =>
+      reaction(
+        () => state.focusRun,
+        (focus) => {
+          const route = nights.find((n) => n.id === focus?.nightId)?.route;
+          const view = ref.current?.view;
+          if (!focus || !route || !view?.ready) return;
+          state.setFollowSanta(false);
+          view
+            .goTo({ target: runExtent(route, focus.startM, focus.endM), tilt: TILT_DEGREES }, { duration: 600 })
+            .catch(() => {
+              /* interrupted by user navigation; nothing to do */
+            });
+        }
+      ),
+    [nights]
+  );
 
   // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing scene.
   useEffect(() => {

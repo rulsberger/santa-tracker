@@ -72,6 +72,11 @@ const readViewMode = (): ViewMode => {
   }
 };
 
+const PANELS = [
+  { id: 'streets', label: 'Streets' },
+  { id: 'schedule', label: 'Schedule' }
+];
+
 const estimateParams = (nightId: NightId): EstimateParams => {
   const flag = state.goLiveFlag;
   return {
@@ -85,6 +90,7 @@ const estimateParams = (nightId: NightId): EstimateParams => {
 
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
+  const [panel, setPanel] = useState('streets');
   const [showAll, setShowAll] = useState(true);
   const [homeRequest, setHomeRequest] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
@@ -267,8 +273,16 @@ const App = observer(() => {
               </>
             ) : (
               <>
-                {afterEvent ? null : <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>}
-                <ScheduleSummary></ScheduleSummary>
+                <NightSwitcher
+                  nights={PANELS}
+                  value={afterEvent ? 'schedule' : panel}
+                  onChange={setPanel}
+                ></NightSwitcher>
+                {afterEvent || panel === 'schedule' ? (
+                  <ScheduleSummary></ScheduleSummary>
+                ) : (
+                  <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>
+                )}
               </>
             )}
           </InfoSheet>

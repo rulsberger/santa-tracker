@@ -53,20 +53,27 @@ export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsP
       <ol className={styles.list}>
         {rows.map(({ run, status, estimate, pinned: isPinned }) => (
           <li key={run.id} className={styles.row} data-status={status} data-pinned={isPinned || undefined}>
-            <calcite-icon icon={ICON[status]} scale='s' aria-hidden='true'></calcite-icon>
-            <span className={styles.text}>
-              <span className={styles.street}>{run.street}</span>
-              {isPinned && <span className={styles.tag}>Your address: {pinned!.label}</span>}
-              <span className={styles.when}>
-                {status === 'current' && !isPinned
-                  ? 'Santa is here now'
-                  : signalProblem
-                    ? ''
-                    : status === 'passed' && !isPinned
-                      ? 'Passed'
-                      : estimate.text}
+            <button
+              type='button'
+              className={styles.rowButton}
+              onClick={() => state.focusStreet(nightId, run.startM, run.endM)}
+              aria-label={`Zoom to ${run.street}`}
+            >
+              <calcite-icon icon={ICON[status]} scale='s' aria-hidden='true'></calcite-icon>
+              <span className={styles.text}>
+                <span className={styles.street}>{run.street}</span>
+                {isPinned && <span className={styles.tag}>Your address: {pinned!.label}</span>}
+                <span className={styles.when}>
+                  {status === 'current' && !isPinned
+                    ? 'Santa is here now'
+                    : signalProblem
+                      ? ''
+                      : status === 'passed' && !isPinned
+                        ? 'Passed'
+                        : estimate.text}
+                </span>
               </span>
-            </span>
+            </button>
           </li>
         ))}
       </ol>

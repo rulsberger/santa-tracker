@@ -5,8 +5,17 @@ import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import { getConfig } from '../../config';
 import type { Route } from '../../eta/route';
-import { buildNightsLayers, fitExtent, hasApiKey, osmBasemap, sheetPadding, type NightLayerInput } from './layers';
+import {
+  buildNightsLayers,
+  fitExtent,
+  runExtent,
+  hasApiKey,
+  osmBasemap,
+  sheetPadding,
+  type NightLayerInput
+} from './layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
+import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
 import { revealWhenReady } from './reveal';
@@ -131,6 +140,24 @@ export const TrackerMap = ({
       }, 1000);
     };
   }, [nights]);
+
+  // Tapping a street in the list zooms to it.
+  useEffect(
+    () =>
+      reaction(
+        () => state.focusRun,
+        (focus) => {
+          const route = nights.find((n) => n.id === focus?.nightId)?.route;
+          const view = ref.current?.view;
+          if (!focus || !route || !view?.ready) return;
+          state.setFollowSanta(false);
+          view.goTo({ target: runExtent(route, focus.startM, focus.endM) }, { duration: 600 }).catch(() => {
+            /* interrupted by user navigation; nothing to do */
+          });
+        }
+      ),
+    [nights]
+  );
 
   // Switching night or mode only toggles visibility, re-points the tracker styling and re-frames the existing map.
   useEffect(() => {
