@@ -16,6 +16,6 @@
 
 - [x] 3.1 Typecheck, lint and unit tests pass
 - [x] 3.2 Update `README.md`, `.github/copilot-instructions.md` and the reference guide in `docs/`
-- [ ] 3.3 Unit test that pausing freezes the smoothed sleigh position
-- [ ] 3.4 Add Santa and Pause Santa to the README Features section
-- [ ] 3.5 Decide how the glb is supplied to deployed builds
+- [x] 3.3 Unit test that pausing freezes the smoothed sleigh position
+- [x] 3.4 Add Santa and Pause Santa to the README Features section
+- [x] 3.5 Deployed builds: the glb is supplied at build time by placing it in `public/models/santa.glb`; without it the cone is used (documented in the README)

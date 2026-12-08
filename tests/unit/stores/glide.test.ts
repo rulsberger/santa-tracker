@@ -1,5 +1,29 @@
-import { describe, it, expect } from 'vitest';
-import { Glide } from '../../../src/stores/glide';
+import { describe, it, expect, vi } from 'vitest';
+
+const snapshot: { snapped: { lon: number; lat: number } } = { snapped: { lon: 0, lat: 0 } };
+vi.mock('../../../src/stores/tracker', () => ({
+  default: {
+    get snapshot() {
+      return snapshot;
+    }
+  }
+}));
+
+import { Glide, smoothedSleigh } from '../../../src/stores/glide';
+import state from '../../../src/stores/state';
+
+describe('smoothedSleigh', () => {
+  it('holds still while Santa is paused and resumes afterwards', () => {
+    snapshot.snapped = { lon: 0, lat: 0 };
+    state.setSantaPaused(true);
+    const held = smoothedSleigh(0);
+    snapshot.snapped = { lon: 0.0002, lat: 0 };
+    expect(smoothedSleigh(1000)).toEqual(held);
+    expect(smoothedSleigh(5000)).toEqual(held);
+    state.setSantaPaused(false);
+    expect(smoothedSleigh(9000)?.lon).toBeCloseTo(0.0002);
+  });
+});
 
 describe('Glide', () => {
   it('shows the first position immediately', () => {
