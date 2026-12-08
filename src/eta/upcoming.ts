@@ -40,12 +40,12 @@ export const currentRunIndex = (runs: StreetRun[], ctx: EtaContext): number => {
 };
 
 /**
- * The streets to show: the current one, the next few, and one just passed, or everything when expanded. With no
+ * The streets to show: the current one and the next few (passed streets are left to the caller to offer on request), or everything when expanded. With no
  * reliable position the rows carry no times.
  */
 export const upcomingList = (runs: StreetRun[], ctx: EtaContext, options: UpcomingOptions = {}): UpcomingList => {
   const cur = currentRunIndex(runs, ctx);
-  const first = options.expanded ? 0 : Math.max(0, cur - 1);
+  const first = options.expanded ? 0 : Math.max(0, cur);
   const last = options.expanded
     ? runs.length - 1
     : Math.min(runs.length - 1, cur < 0 ? LIST_AHEAD - 1 : cur + LIST_AHEAD);

@@ -38,10 +38,9 @@ describe('upcomingList', () => {
     expect(list.hiddenAfter).toBe(7);
   });
 
-  it('windows one passed street, the current one and the next five', () => {
+  it('windows the current street and the next five, leaving passed ones out', () => {
     const list = upcomingList(runs, ctx(650));
     expect(list.rows.map((r) => `${r.run.id}:${r.status}`)).toEqual([
-      'r2:passed',
       'r3:current',
       'r4:upcoming',
       'r5:upcoming',
@@ -49,7 +48,7 @@ describe('upcomingList', () => {
       'r7:upcoming',
       'r8:upcoming'
     ]);
-    expect(list.hiddenBefore).toBe(2);
+    expect(list.hiddenBefore).toBe(3);
     expect(list.hiddenAfter).toBe(3);
   });
 
