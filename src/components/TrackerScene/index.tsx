@@ -5,7 +5,7 @@ import Ground from '@arcgis/core/Ground';
 import LocalBasemapsSource from '@arcgis/core/widgets/BasemapGallery/support/LocalBasemapsSource';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
-import { buildNightsLayers, fitExtent, runExtent, hasApiKey, osmBasemap, sheetPadding } from '../TrackerMap/layers';
+import { buildNightsLayers, fitExtent, runExtent, hasApiKey, osmBasemap, overlayPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
 import { watchAttribution } from '../TrackerMap/attribution';
 import { reaction } from 'mobx';
@@ -195,7 +195,7 @@ const TrackerScene = ({
       if (perfRequested()) stopPerf = startPerfReadout(el.view);
       stopSanta?.();
       if (santaModelRequested()) stopSanta = startSantaNode(el.view, () => frame.current.route);
-      el.view.padding = sheetPadding(el.clientHeight);
+      el.view.padding = overlayPadding(el.clientHeight);
       applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
       el.view

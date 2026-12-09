@@ -414,10 +414,20 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
   };
 };
 
-/** Padding that keeps the route clear of the info sheet (bottom on phones, right card on wider screens). */
-export const sheetPadding = (elementHeight: number) => {
+/** Search box and night/view chips sit over the top of the map (slotted under the search). */
+const TOP_CHROME = 96;
+/** Footer trees overlap the bottom of the map. */
+const TREE_BAND = 52;
+
+/** Padding that keeps the route and its labels clear of the chips, the footer trees and the info sheet. */
+export const overlayPadding = (elementHeight: number) => {
   const phone = window.matchMedia('(max-width: 600px)').matches;
-  return { top: 0, left: 0, right: phone ? 0 : 392, bottom: phone ? Math.round(elementHeight * 0.34) : 0 };
+  return {
+    top: TOP_CHROME,
+    left: 0,
+    right: phone ? 0 : 392,
+    bottom: phone ? Math.round(elementHeight * 0.46) : TREE_BAND
+  };
 };
 
 export const fitExtent = (route: Route, showAll: boolean) =>

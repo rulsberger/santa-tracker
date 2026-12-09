@@ -8,15 +8,15 @@
 ## 2. Header and footer
 
 - [x] 2.1 Replace the blank avatar with the badge slot: waving Santa image (`public/images/santa-avatar.png`), or `VITE_BADGE_URL` image with alt text when set
-- [ ] 2.2 Hide the header subtitle on 600px and narrower screens in live mode and keep the LIVE chip beside the title
-- [ ] 2.3 Keep the map attribution clear of the footer trees in 2D and 3D, desktop and phone
+- [x] 2.2 Hide the header subtitle on 600px and narrower screens in live mode and keep the LIVE chip beside the title
+- [x] 2.3 Keep the map attribution clear of the footer trees in 2D and 3D, desktop and phone
 - [x] 2.4 Update `Festive.test.tsx` and the header/footer e2e spec for these changes
 
 ## 3. Framing
 
-- [ ] 3.1 Replace `sheetPadding` with an `overlayPadding` that accounts for the search box, chips, trees and the sheet
-- [ ] 3.2 Use it in `TrackerMap` and `TrackerScene` on ready, resize, sheet snap and "Fircrest" home
-- [ ] 3.3 Verify at 390x844 and 1280x800 that both routes and both date labels are fully visible
+- [x] 3.1 Replace `sheetPadding` with an `overlayPadding` that accounts for the search box, chips, trees and the sheet
+- [x] 3.2 Use it in `TrackerMap` and `TrackerScene` on ready, resize, sheet snap and "Fircrest" home
+- [x] 3.3 Verify at 390x844 and 1280x800 that both routes and both date labels are fully visible
 
 ## 4. Snow
 
@@ -32,6 +32,6 @@
 
 ## 6. Verify and document
 
-- [ ] 6.1 Run `npm run lint`, `npm run typecheck`, `npm run test:run` and `npm run test:e2e`
-- [ ] 6.2 Take screenshots (schedule and live, desktop and phone) and compare with the review
+- [x] 6.1 Run `npm run lint`, `npm run typecheck`, `npm run test:run` and `npm run test:e2e`
+- [x] 6.2 Take screenshots (schedule and live, desktop and phone) and compare with the review
 - [x] 6.3 Update `README.md` and `.github/copilot-instructions.md` (Pause with `?pause`, badge rule and `VITE_BADGE_URL`, focus-ring token, attribution inset)

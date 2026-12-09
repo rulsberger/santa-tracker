@@ -11,7 +11,7 @@ import {
   runExtent,
   hasApiKey,
   osmBasemap,
-  sheetPadding,
+  overlayPadding,
   type NightLayerInput
 } from './layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
@@ -121,7 +121,7 @@ export const TrackerMap = ({
       popupWatch = watchPopupOpen(el.view);
       stopAttribution?.();
       stopAttribution = watchAttribution(el.view);
-      el.view.padding = sheetPadding(el.clientHeight);
+      el.view.padding = overlayPadding(el.clientHeight);
       readiness.setViewReady();
       void reportSettled(
         el.view,

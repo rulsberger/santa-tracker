@@ -21,7 +21,8 @@
   height: 130px;
 }
 .sheet[data-snap='half'] {
-  height: 58%;
+  height: auto;
+  max-height: 58%;
 }
 .sheet[data-snap='full'] {
   height: 72%;
