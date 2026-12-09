@@ -10,7 +10,7 @@ import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOp
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
-import { revealWhenReady } from '../TrackerMap/reveal';
+import { reportSettled, revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
 import { startFollow } from './follow';
 import { santaModelRequested, startSantaNode } from './santaNode';
@@ -183,11 +183,13 @@ const TrackerScene = ({
       el.view.padding = sheetPadding(el.clientHeight);
       applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
-      el.view
-        .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
-        .catch(() => {
-          /* interrupted by user navigation; nothing to do */
-        });
+      void reportSettled(
+        el.view,
+        el.view.goTo(
+          { target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES },
+          { animate: false }
+        )
+      );
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();

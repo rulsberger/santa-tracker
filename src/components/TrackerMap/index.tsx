@@ -18,7 +18,7 @@ import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOp
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
-import { revealWhenReady } from './reveal';
+import { reportSettled, revealWhenReady } from './reveal';
 
 import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
@@ -117,9 +117,10 @@ export const TrackerMap = ({
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
-      el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
-        /* interrupted by user navigation; nothing to do */
-      });
+      void reportSettled(
+        el.view,
+        el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false })
+      );
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();

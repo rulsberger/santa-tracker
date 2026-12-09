@@ -17,6 +17,28 @@
   inset: 0;
 }
 
+.gate {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #cfe0e8 0%, #eef3f1 100%);
+  transition: opacity 0.5s ease;
+}
+
+.gateOpen {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate {
+    transition: opacity 0.2s ease;
+  }
+}
+
 .loading {
   position: absolute;
   top: 40px;

@@ -19,10 +19,11 @@ import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
-import { Stage, StageLayer, StageLoading } from '../Stage';
+import { Stage, StageGate, StageLayer, StageLoading } from '../Stage';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state, { isPauseControlRequested } from '../../stores/state';
+import readiness from '../../stores/readiness';
 import { ScheduleSummary } from '../ScheduleSummary';
 import { WhereIsSanta } from '../WhereIsSanta';
 import { Countdown } from '../Countdown';
@@ -135,6 +136,7 @@ const App = observer(() => {
   };
 
   useEffect(() => effects.startWeather(), []);
+  useEffect(() => readiness.startTimeout(), []);
 
   const live = state.liveMode;
   const demo = state.positionKind === 'demo';
@@ -271,6 +273,7 @@ const App = observer(() => {
             </StageLayer>
           ))}
           {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
+          <StageGate label='Preparing the map…' open={readiness.revealed}></StageGate>
           <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen} pinned={pinnedBlock}>
             {live ? (
               <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>

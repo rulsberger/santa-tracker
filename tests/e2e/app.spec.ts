@@ -6,6 +6,12 @@ test.describe('App', () => {
     await expect(page.locator('calcite-shell')).toBeVisible({ timeout: 120000 });
   });
 
+  test('the first-load loader goes away and the map is revealed', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('stage-gate')).toHaveAttribute('aria-hidden', 'true', { timeout: 30000 });
+    await expect(page.locator('arcgis-map')).toHaveClass(/view-ready/);
+  });
+
   test('page title is set', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/.+/);

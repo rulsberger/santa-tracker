@@ -14,6 +14,18 @@ export const StageLayer: React.FC<{ children: React.ReactNode; inert?: boolean }
   </div>
 );
 
+/** Full-stage loader shown on first load until the app is ready; fades out and stops blocking input once revealed. */
+export const StageGate: React.FC<{ label: string; open: boolean }> = ({ label, open }) => (
+  <div
+    className={`${styles.gate} ${open ? styles.gateOpen : ''}`}
+    role='status'
+    aria-hidden={open}
+    data-testid='stage-gate'
+  >
+    <calcite-loader label={label} text={label}></calcite-loader>
+  </div>
+);
+
 /** Pill shown while the next map view loads, so the switch never looks stuck. */
 export const StageLoading: React.FC<{ label: string }> = ({ label }) => (
   <div className={styles.loading} role='status'>
