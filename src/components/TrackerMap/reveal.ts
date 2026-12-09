@@ -16,8 +16,8 @@ const READY_CLASS = 'view-ready';
 export const MAX_WAIT_MS = 1800;
 /** A 3D switch waits for terrain and then the mesh tiles to refine, so it is allowed much longer. */
 export const SCENE_MAX_WAIT_MS = 10000;
-/** How long after the terrain has loaded the streamed Google mesh gets to sharpen before the scene is shown. */
-const MESH_SETTLE_MS = 4500;
+/** How long the streamed Google mesh must stay idle before the scene counts as sharp. */
+const MESH_QUIET_MS = 1000;
 
 /** The terrain layer view appears only once the view is ready, so a missing one counts as still loading. */
 const terrainLoaded = (view: NonNullable<ViewElement['view']>) =>
@@ -33,11 +33,23 @@ export const VIEW_REVEALED = 'santa-view-revealed';
 /** A 3D scene can keep tile or terrain layers "updating" (and `goTo` pending) indefinitely, so settling is bounded. */
 export const SETTLE_GRACE_MS = 3000;
 
-/** A scene is settled once its terrain has loaded and the streamed mesh has had a fixed time to sharpen. */
-const whenSceneSettled = (el: ViewElement) =>
-  reactiveUtils
-    .whenOnce(() => el.view?.ready === true && terrainLoaded(el.view))
-    .then(() => new Promise((resolve) => setTimeout(resolve, meshConfigured() && hasApiKey() ? MESH_SETTLE_MS : 0)));
+const meshBusy = (view: NonNullable<ViewElement['view']>) =>
+  view.allLayerViews?.some((lv) => lv.layer.type === 'integrated-mesh-3dtiles') !== true ||
+  view.allLayerViews.some((lv) => lv.layer.type === 'integrated-mesh-3dtiles' && lv.updating);
+
+/**
+ * A scene is settled once its terrain has loaded and the streamed mesh has been idle for a short quiet period
+ * (tile loads arrive in bursts). The callers cap the total wait, since the mesh can stay busy for a long time.
+ */
+const whenSceneSettled = async (el: ViewElement) => {
+  await reactiveUtils.whenOnce(() => el.view?.ready === true && terrainLoaded(el.view));
+  if (!(meshConfigured() && hasApiKey())) return;
+  for (;;) {
+    await reactiveUtils.whenOnce(() => el.view != null && !meshBusy(el.view));
+    await new Promise((resolve) => setTimeout(resolve, MESH_QUIET_MS));
+    if (el.view && !meshBusy(el.view)) return;
+  }
+};
 
 /** Reports the first view as drawn once its camera move has finished and it has stopped updating, or after the grace. */
 export const reportSettled = (view: { updating: boolean } | undefined, cameraMove: Promise<unknown>): Promise<void> => {
