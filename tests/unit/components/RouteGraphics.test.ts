@@ -109,10 +109,10 @@ describe('next road', () => {
   });
 });
 
-describe('a route that ends on the road it starts on', () => {
+describe('a route that returns to the road it starts on', () => {
   const loop = segments.map((s, i) => ({
     ...s,
-    street: i < 10 || i >= SEGMENTS - 10 ? 'Electron Way' : s.street
+    street: i < 10 || (i >= 300 && i < 310) ? 'Electron Way' : s.street
   }));
   const buildLoop = () => {
     const content = buildNightsContent([{ id: 'north', route, segments: loop }], '3d', true);

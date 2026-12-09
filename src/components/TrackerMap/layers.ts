@@ -188,12 +188,11 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
     graphic.visible = shown;
   };
   const last = segments[segments.length - 1];
-  // A route that ends on the road it starts on (Electron Way) would otherwise paint the finish as passed from the
-  // moment Santa leaves the start, because both ends are the same stretch of street. Keep the start road as
+  // A route that comes back to the road it starts on (Electron Way) would otherwise paint that later pass as visited
+  // from the moment Santa leaves the start, because both are the same stretch of street. Keep the start road as
   // upcoming until the route is finished.
   const first = night.runs[0];
-  const startedAndLoops =
-    first && night.runs.length > 1 && first.street === night.runs[night.runs.length - 1].street && open;
+  const startedAndLoops = first && open && night.runs.some((r, i) => i > 0 && r.street === first.street);
   const home =
     startedAndLoops && (currentRun ? currentRun.startM >= first.endM : firstOpen > 0 && open.startM >= first.endM)
       ? first
@@ -246,10 +245,10 @@ const santaPointerSymbol = () => ({
     {
       type: 'text' as const,
       text: 'Santa',
-      size: 14,
+      size: 16,
       material: { color: '#ffffff' },
       background: { color: BERRY },
-      halo: { color: '#ffffff', size: 1 },
+      halo: { color: BERRY, size: 2 },
       font: { weight: 'bold' as const }
     }
   ],
