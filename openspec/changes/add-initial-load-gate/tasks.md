@@ -23,3 +23,13 @@
 - [x] 4.3 Verify live 2D, live 3D and schedule mode visually, and confirm 2D/3D switching is unchanged
 - [x] 4.4 Update `README.md` Features and `.github/copilot-instructions.md` (Architecture, State management)
 - [x] 4.5 Run `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e`
+
+## 5. Follow-ups made after the first implementation
+
+- [x] 5.1 Bound 3D and 2D settling per layer view (terrain, then Google mesh idle for 1 s) instead of `view.updating`
+- [x] 5.2 Use an empty basemap under the Google mesh, with an OSM fallback
+- [x] 5.3 Replace the spinner with a progress-bar loader (reindeer, stage-tied messages) driven by `readiness.progress` and `message`
+- [x] 5.4 Use the same loader for 2D/3D switches (re-mounted per switch) and remove the `StageLoading` pill
+- [x] 5.5 Rotate extra messages during 3D loads
+- [x] 5.6 Reveal a 2D switch after the map is drawn, and dispatch `VIEW_REVEALED` once per view
+- [x] 5.7 Add store tests for `progress` and `message`; update README and `.github/copilot-instructions.md`
