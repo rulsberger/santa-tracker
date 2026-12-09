@@ -19,7 +19,7 @@ import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
-import { Stage, StageGate, StageLayer, StageLoading } from '../Stage';
+import { Stage, StageGate, StageLayer } from '../Stage';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state, { isPauseControlRequested } from '../../stores/state';
@@ -92,6 +92,10 @@ const App = observer(() => {
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
   // The view being replaced stays mounted underneath until the new one has faded in.
   const [leaving, setLeaving] = useState<ViewMode | null>(null);
+  // Every 2D/3D switch re-mounts the loader so its bar starts from the beginning.
+  const [switchCount, setSwitchCount] = useState(0);
+  const [switchRevealed, setSwitchRevealed] = useState(false);
+  const [switchStarted, setSwitchStarted] = useState(false);
   const canShow3d = useMemo(supportsWebGL2, []);
 
   useEffect(() => {
@@ -99,6 +103,7 @@ const App = observer(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const clear = () => setLeaving(null);
     const onRevealed = () => {
+      setSwitchRevealed(true);
       clearTimeout(timer);
       timer = setTimeout(clear, FADE_MS);
     };
@@ -111,6 +116,13 @@ const App = observer(() => {
     };
   }, [leaving]);
 
+  // Start the bar a tick after mounting so its CSS transition runs.
+  useEffect(() => {
+    setSwitchStarted(false);
+    const id = setTimeout(() => setSwitchStarted(true), 50);
+    return () => clearTimeout(id);
+  }, [switchCount]);
+
   // Fetch the 3D chunk in the background so switching views doesn't wait on the download.
   useEffect(() => {
     if (canShow3d) void import('../TrackerScene');
@@ -118,6 +130,8 @@ const App = observer(() => {
   const chooseView = (mode: ViewMode) => {
     if (mode === viewMode) return;
     setLeaving(viewMode);
+    setSwitchCount((n) => n + 1);
+    setSwitchRevealed(false);
     setViewMode(mode);
     try {
       localStorage.setItem(VIEW_KEY, mode);
@@ -257,7 +271,8 @@ const App = observer(() => {
         <SnowOverlay></SnowOverlay>
       </>
     );
-  const layers = leaving && leaving !== viewMode ? [leaving, viewMode] : [viewMode];
+  const switching = leaving !== null && leaving !== viewMode;
+  const layers = switching ? [leaving, viewMode] : [viewMode];
 
   return (
     <>
@@ -272,8 +287,12 @@ const App = observer(() => {
               {renderView(mode)}
             </StageLayer>
           ))}
-          {leaving && leaving !== viewMode && <StageLoading label={`Loading ${viewMode.toUpperCase()} view…`} />}
-          <StageGate label='Preparing the map…' open={readiness.revealed}></StageGate>
+          <StageGate
+            key={switchCount}
+            label={switching ? `The elves are switching to the ${viewMode.toUpperCase()} view…` : readiness.message}
+            progress={switching ? (switchStarted ? 0.9 : 0.1) : readiness.progress}
+            open={readiness.revealed && (!switching || switchRevealed)}
+          ></StageGate>
           <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen} pinned={pinnedBlock}>
             {live ? (
               <UpcomingStreets nightId={night.id} segments={night.segments}></UpcomingStreets>

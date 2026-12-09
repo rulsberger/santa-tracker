@@ -19,6 +19,7 @@ import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
 import { reportSettled, revealWhenReady } from './reveal';
+import readiness from '../../stores/readiness';
 
 import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
@@ -117,6 +118,7 @@ export const TrackerMap = ({
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
+      readiness.setViewReady();
       void reportSettled(
         el.view,
         el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false })

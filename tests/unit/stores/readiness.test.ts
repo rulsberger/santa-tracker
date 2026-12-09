@@ -5,6 +5,7 @@ import tracker from '../../../src/stores/tracker';
 
 const reset = () => {
   readiness.viewDrawn = false;
+  readiness.viewReady = false;
   readiness.santaPending = false;
   readiness.timedOut = false;
   readiness.revealed = false;
@@ -43,6 +44,19 @@ describe('readiness store', () => {
     state.liveMode = true;
     readiness.markRevealed();
     expect(readiness.ready).toBe(true);
+  });
+
+  it('advances progress and the message with the load stages', () => {
+    const start = readiness.progress;
+    readiness.setViewReady();
+    const ready = readiness.progress;
+    const readyMessage = readiness.message;
+    readiness.setViewDrawn();
+    expect(start).toBeLessThan(ready);
+    expect(ready).toBeLessThan(readiness.progress);
+    expect(readiness.message).not.toBe(readyMessage);
+    readiness.markRevealed();
+    expect(readiness.progress).toBe(1);
   });
 
   it('becomes ready after the timeout', () => {

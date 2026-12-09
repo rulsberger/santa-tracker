@@ -19,6 +19,7 @@ import { availableBasemaps, BASEMAP_LABEL, BASEMAP_THUMBNAIL, resolveBasemap, ty
 import type IntegratedMesh3DTilesLayer from '@arcgis/core/layers/IntegratedMesh3DTilesLayer';
 import { applySceneLighting, applySceneWeather, setSceneEvening, setSceneFlat } from './environment';
 import effects from '../../stores/effects';
+import readiness from '../../stores/readiness';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
@@ -196,6 +197,7 @@ const TrackerScene = ({
       el.view
         .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
         .catch((): void => undefined);
+      readiness.setViewReady();
       void reportSceneSettled(el);
     };
     el.addEventListener('arcgisViewReadyChange', onReady);

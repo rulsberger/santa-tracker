@@ -28,6 +28,80 @@
   transition: opacity 0.5s ease;
 }
 
+.gateBody {
+  width: min(380px, 80vw);
+  text-align: center;
+}
+
+.gateLabel {
+  margin: 0 0 40px;
+  color: #14452f;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(20, 69, 47, 0.15);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5px;
+  background: repeating-linear-gradient(135deg, #b3202e 0 10px, #fff 10px 20px);
+  transform-origin: left;
+  transition: transform 2.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* As wide as the track, so translating it by the progress percentage carries the team along the bar. */
+.runner {
+  position: absolute;
+  inset: 0;
+  transition: transform 2.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.team {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  display: flex;
+  gap: 2px;
+  font-size: 26px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The emoji face left, so each is mirrored to run to the right. */
+.deer,
+.sleigh {
+  display: inline-block;
+  transform: scaleX(-1);
+  animation: gallop 0.5s ease-in-out infinite;
+}
+
+.deer:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.sleigh {
+  animation-delay: 0.3s;
+}
+@keyframes gallop {
+  50% {
+    transform: scaleX(-1) translateY(-5px) rotate(-4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deer,
+  .sleigh {
+    animation: none;
+  }
+}
+
 .gateOpen {
   opacity: 0;
   pointer-events: none;
