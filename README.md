@@ -85,10 +85,11 @@ Set these environment variables in the Netlify site (_Site configuration → Env
 - `VITE_ARCGIS_API_KEY`
 - `VITE_GOOGLE_TILES_API_KEY`
 - `VITE_GOOGLE_TILES_ENABLED` (`true`)
+- `SANTA_MODEL_URL` (optional): where the build downloads the licensed, git-ignored `santa.glb` from (`scripts/fetch-santa-model.mjs`, run after `npm run build`). For example `https://labsdev.esri.com/santa-tracker/models/santa.glb`.
 
 These are bundled into public JS, so restrict both keys by referrer to the production domains and the preview pattern `https://*--fircrestsantatracker.netlify.app/*`.
 
-`public/models/santa.glb` is licensed and git-ignored, so Netlify builds do not include it and live mode shows the sleigh cone. See `openspec/changes/deploy-to-netlify/` for the planned model delivery.
+Without `SANTA_MODEL_URL` the build logs that the model was skipped and live mode shows the sleigh cone. A failed download fails the build.
 
 ## Configure the app
 

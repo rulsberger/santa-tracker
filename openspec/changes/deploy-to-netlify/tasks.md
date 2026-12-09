@@ -5,9 +5,9 @@
 
 ## 2. Model delivery
 
-- [ ] 2.1 Decide where `santa.glb` is hosted for `SANTA_MODEL_URL`
-- [ ] 2.2 Add `scripts/fetch-santa-model.mjs` (download to `dist/models/santa.glb`, skip with a log line when unset) and wire it into the Netlify build command
-- [ ] 2.3 Add a unit test for the skip and download paths
+- [x] 2.1 Decide where `santa.glb` is hosted for `SANTA_MODEL_URL`
+- [x] 2.2 Add `scripts/fetch-santa-model.mjs` (download to `dist/models/santa.glb`, skip with a log line when unset) and wire it into the Netlify build command
+- [x] 2.3 Add a unit test for the skip and download paths
 
 ## 3. Netlify site setup (manual)
 
