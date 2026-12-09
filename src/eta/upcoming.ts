@@ -16,6 +16,8 @@ export interface UpcomingRow {
 export interface UpcomingOptions {
   /** Show every run instead of the window around Santa. */
   expanded?: boolean;
+  /** How many streets after the current one to show; defaults to `LIST_AHEAD`. */
+  ahead?: number;
   /** Chainage of a searched address; its street stays in the list with the address's own estimate. */
   pinnedM?: number;
 }
@@ -44,11 +46,10 @@ export const currentRunIndex = (runs: StreetRun[], ctx: EtaContext): number => {
  * reliable position the rows carry no times.
  */
 export const upcomingList = (runs: StreetRun[], ctx: EtaContext, options: UpcomingOptions = {}): UpcomingList => {
+  const ahead = options.ahead ?? LIST_AHEAD;
   const cur = currentRunIndex(runs, ctx);
   const first = options.expanded ? 0 : Math.max(0, cur);
-  const last = options.expanded
-    ? runs.length - 1
-    : Math.min(runs.length - 1, cur < 0 ? LIST_AHEAD - 1 : cur + LIST_AHEAD);
+  const last = options.expanded ? runs.length - 1 : Math.min(runs.length - 1, cur < 0 ? ahead - 1 : cur + ahead);
   const pinnedIdx =
     options.pinnedM === undefined
       ? -1

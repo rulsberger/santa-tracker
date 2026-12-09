@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import '@esri/calcite-components/dist/components/calcite-icon';
 import { SCHEDULE } from '../../data/schedule';
@@ -11,6 +11,7 @@ import type { RowStatus, UpcomingRow } from '../../eta/upcoming';
 import { etaContext } from '../../stores/estimates';
 import state from '../../stores/state';
 import { useNow } from '../useNow';
+import { useStreetsAhead } from './useStreetsAhead';
 import styles from './UpcomingStreets.module.css';
 
 const TICK_MS = 5000;
@@ -29,12 +30,14 @@ export interface UpcomingStreetsProps {
 export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsProps) => {
   const [expanded, setExpanded] = useState(false);
   const [showPassed, setShowPassed] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
+  const ahead = useStreetsAhead(listRef, expanded || showPassed);
   const nowMs = useNow(TICK_MS);
   const runs = useMemo(() => streetRuns(segments), [segments]);
 
   const ctx = etaContext(nightId, nowMs);
   const pinned = state.pinnedAddress?.nightId === nightId ? state.pinnedAddress : undefined;
-  const { rows, hiddenAfter } = upcomingList(runs, ctx, { expanded, pinnedM: pinned?.m });
+  const { rows, hiddenAfter } = upcomingList(runs, ctx, { expanded, ahead, pinnedM: pinned?.m });
   const passedRows = expanded
     ? []
     : upcomingList(runs, ctx, { expanded: true }).rows.filter((r) => r.status === 'passed' && !r.pinned);
@@ -47,7 +50,7 @@ export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsP
         type='button'
         className={styles.rowButton}
         onClick={() => state.focusStreet(nightId, run.startM, run.endM)}
-        aria-label={`Zoom to ${run.street}`}
+        aria-description='Zooms the map to this street'
       >
         <calcite-icon icon={ICON[status]} scale='s' aria-hidden='true'></calcite-icon>
         <span className={styles.text}>
@@ -90,7 +93,9 @@ export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsP
         </button>
       )}
       {showPassed && <ol className={`${styles.list} ${styles.passed}`}>{passedRows.map(renderRow)}</ol>}
-      <ol className={styles.list}>{rows.map(renderRow)}</ol>
+      <ol ref={listRef} className={styles.list}>
+        {rows.map(renderRow)}
+      </ol>
       {(hiddenAfter > 0 || expanded) && (
         <button type='button' className={styles.toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? 'Show fewer streets' : `Show full route (${runs.length} streets)`}

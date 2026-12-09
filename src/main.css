@@ -30,6 +30,9 @@ body.calcite-mode-dark,
   --margin: 15px;
   --calcite-color-surface-1: rgba(50 50 50 / 60%);
   --calcite-label-margin-bottom: 0px;
+  /* Keyboard focus ring: evergreen outline plus a white halo, 3:1 or better on white, light and evergreen surfaces. */
+  --focus-outline: 3px solid #14452f;
+  --focus-halo: 0 0 0 2px #fff;
 }
 
 html,

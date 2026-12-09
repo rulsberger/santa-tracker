@@ -15,6 +15,13 @@ describe('AppHeader', () => {
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('shows Santa in the avatar, and no badge image, until a badge is approved', () => {
+    const { container } = render(<AppHeader />);
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toContain('images/santa-avatar.png');
+    expect(img?.getAttribute('alt')).toBe('');
+  });
+
   it('shows the status pill only when a label is given', () => {
     const { queryByRole, rerender } = render(<AppHeader />);
     expect(queryByRole('status')).toBeNull();

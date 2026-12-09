@@ -82,6 +82,14 @@ describe('streetRuns', () => {
     expect(first[0]).toMatchObject({ street: 'Oak', startM: 0 });
   });
 
+  it('folds a long run with no street name into its neighbour', () => {
+    const runs = streetRuns([seg('Elm', 0, 300, 0), seg('', 300, 900, 1), seg('Oak', 900, 1300, 2)]);
+    expect(runs.map((r) => [r.street, r.endM])).toEqual([
+      ['Elm', 900],
+      ['Oak', 1300]
+    ]);
+  });
+
   it('keeps a lone short route', () => {
     expect(streetRuns([seg('Elm', 0, 50, 0)])).toHaveLength(1);
   });

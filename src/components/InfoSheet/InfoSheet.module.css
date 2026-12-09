@@ -21,7 +21,8 @@
   height: 130px;
 }
 .sheet[data-snap='half'] {
-  height: 46%;
+  height: auto;
+  max-height: 58%;
 }
 .sheet[data-snap='full'] {
   height: 72%;
@@ -31,17 +32,10 @@
   display: none;
 }
 
-/* Phone, collapsed: shrink the sheet to a small tab above the footer trees that reopens it. */
+/* Phone, collapsed: a short bar on the same white base as the open sheet, so it fills the space behind the footer trees. */
 @media (max-width: 600px) {
   .sheet[data-snap='peek'] {
-    left: 50%;
-    right: auto;
-    bottom: 52px;
-    width: 200px;
-    height: 40px;
-    padding-bottom: 0;
-    transform: translateX(-50%);
-    border-radius: 14px 14px 0 0;
+    height: 46px;
   }
   .sheet[data-snap='peek'] .heading,
   .sheet[data-snap='peek'] .pinned,
@@ -49,13 +43,11 @@
   .sheet[data-snap='peek'] .grip {
     display: none;
   }
-  .sheet[data-snap='peek'] .handle {
-    min-height: 40px;
-  }
   .sheet[data-snap='peek'] .tabLabel {
     display: inline;
     font-family: 'Lora', Georgia, serif;
-    font-size: 0.9375rem;
+    font-size: 1rem;
+    font-weight: 600;
     color: #14452f;
   }
 }
@@ -71,6 +63,12 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+/* The sheet clips its overflow, so the ring sits inside the handle. */
+.handle:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -5px;
 }
 
 .grip {
@@ -99,6 +97,8 @@
   min-height: 0;
   overflow-y: auto;
   padding: 0 16px 16px;
+  /* The global thumb is white for dark surfaces; this panel is light. */
+  scrollbar-color: rgba(20, 69, 47, 0.65) transparent;
 }
 
 /* Tablet and desktop: floating card */
@@ -111,7 +111,8 @@
     bottom: auto;
     width: 360px;
     height: auto;
-    max-height: calc(100% - 200px);
+    --sheet-reserve: 160px; /* space kept free below the card for the footer trees */
+    max-height: calc(100% - var(--sheet-reserve));
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(20, 69, 47, 0.3);
     padding-bottom: 0;

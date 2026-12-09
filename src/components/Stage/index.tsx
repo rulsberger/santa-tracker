@@ -51,7 +51,7 @@ export const StageGate: React.FC<{ label: string; progress: number; open: boolea
   open,
   rotate
 }) => {
-  const value = open ? 1 : Math.min(1, Math.max(progress, 0.04));
+  const value = open ? 1 : Math.min(1, Math.max(progress, 0.06));
   const shown = useRotatingLabel(label, rotate, open);
   return (
     <div
@@ -72,7 +72,9 @@ export const StageGate: React.FC<{ label: string; progress: number; open: boolea
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div className={styles.fill} style={{ transform: `scaleX(${value})` }}></div>
+          <div className={styles.fillClip} style={{ transform: `translateX(${(value - 1) * 100}%)` }}>
+            <div className={styles.stripes} style={{ transform: `translateX(${(1 - value) * 100}%)` }}></div>
+          </div>
           <div className={styles.runner} style={{ transform: `translateX(${(value - 1) * 100}%)` }} aria-hidden='true'>
             <div className={styles.team}>
               <span className={styles.sleigh}>🛷</span>

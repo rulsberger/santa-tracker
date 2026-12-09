@@ -6,7 +6,9 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
+/* The chip stays slim; its hit area grows to 44px tall. */
 .option {
+  position: relative;
   min-width: 36px;
   min-height: 28px;
   border: 0;
@@ -24,7 +26,14 @@
   color: #fff;
 }
 
+.option::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
 .option:focus-visible {
-  outline: 3px solid #d99b26;
+  outline: var(--focus-outline);
   outline-offset: 2px;
+  box-shadow: var(--focus-halo);
 }

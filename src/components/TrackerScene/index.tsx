@@ -5,8 +5,9 @@ import Ground from '@arcgis/core/Ground';
 import LocalBasemapsSource from '@arcgis/core/widgets/BasemapGallery/support/LocalBasemapsSource';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
-import { buildNightsLayers, fitExtent, runExtent, hasApiKey, osmBasemap, sheetPadding } from '../TrackerMap/layers';
+import { buildNightsLayers, fitExtent, runExtent, hasApiKey, osmBasemap, overlayPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
+import { watchAttribution } from '../TrackerMap/attribution';
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
@@ -178,6 +179,7 @@ const TrackerScene = ({
     }
 
     let popupWatch: __esri.WatchHandle | undefined;
+    let stopAttribution: (() => void) | undefined;
     let stopFollow: (() => void) | undefined;
     let stopPerf: (() => void) | undefined;
     let stopSanta: (() => void) | undefined;
@@ -185,13 +187,15 @@ const TrackerScene = ({
       installPopupTheme(el);
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
+      stopAttribution?.();
+      stopAttribution = watchAttribution(el.view);
       stopFollow?.();
       stopFollow = startFollow(el.view, () => frame.current.route);
       stopPerf?.();
       if (perfRequested()) stopPerf = startPerfReadout(el.view);
       stopSanta?.();
       if (santaModelRequested()) stopSanta = startSantaNode(el.view, () => frame.current.route);
-      el.view.padding = sheetPadding(el.clientHeight);
+      el.view.padding = overlayPadding(el.clientHeight);
       applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
       el.view
@@ -212,6 +216,7 @@ const TrackerScene = ({
 
     return () => {
       stopWeather();
+      stopAttribution?.();
       stopFollow?.();
       stopPerf?.();
       stopSanta?.();
@@ -267,7 +272,7 @@ const TrackerScene = ({
   }, [live, visibleNight, nightId, showAll, route, homeRequest]);
 
   return (
-    <arcgis-scene ref={ref}>
+    <arcgis-scene ref={ref} hideAttribution>
       <arcgis-search
         ref={searchRef}
         slot='top-left'

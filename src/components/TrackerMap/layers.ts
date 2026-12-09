@@ -127,7 +127,8 @@ export const segmentStatusAt = (s: RouteSegment, mHigh: number): SegmentStatus =
 const segmentSymbols = {
   visited: { type: 'simple-line' as const, color: EVERGREEN, width: 5 },
   current: { type: 'simple-line' as const, color: GOLD, width: 6 },
-  upcoming: { type: 'simple-line' as const, color: GOLD, width: 4, style: 'dash' as const },
+  // A thin, translucent solid line, so the street names beneath stay readable.
+  upcoming: { type: 'simple-line' as const, color: [217, 155, 38, 0.6], width: 2 },
   // The street Santa reaches after the one he is on, so viewers can see where to look next.
   next: { type: 'simple-line' as const, color: BERRY, width: 6 }
 };
@@ -221,9 +222,9 @@ const sleighSymbol = (mode: ViewMode, heading = 0) =>
     : {
         type: 'simple-marker' as const,
         style: 'circle' as const,
-        size: 18,
+        size: 12,
         color: BERRY,
-        outline: { color: '#ffffff', width: 3 }
+        outline: { color: GOLD, width: 2 }
       };
 
 const santaPointerSymbol = () => ({
@@ -292,7 +293,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       empty: new Set()
     };
     progress.set(id, np);
-    // Upcoming first so the solid next, visited and current lines draw over the dashes.
+    // Upcoming first so the solid next, visited and current lines draw over it.
     byNight.set(id, [np.upcoming, np.next, np.visited, np.current, label]);
   }
   const boundary = boundaryGraphic();
@@ -413,10 +414,20 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
   };
 };
 
-/** Padding that keeps the route clear of the info sheet (bottom on phones, right card on wider screens). */
-export const sheetPadding = (elementHeight: number) => {
+/** Search box and night/view chips sit over the top of the map (slotted under the search). */
+const TOP_CHROME = 96;
+/** Footer trees overlap the bottom of the map. */
+const TREE_BAND = 52;
+
+/** Padding that keeps the route and its labels clear of the chips, the footer trees and the info sheet. */
+export const overlayPadding = (elementHeight: number) => {
   const phone = window.matchMedia('(max-width: 600px)').matches;
-  return { top: 0, left: 0, right: phone ? 0 : 392, bottom: phone ? Math.round(elementHeight * 0.34) : 0 };
+  return {
+    top: TOP_CHROME,
+    left: 0,
+    right: phone ? 0 : 392,
+    bottom: phone ? Math.round(elementHeight * 0.46) : TREE_BAND
+  };
 };
 
 export const fitExtent = (route: Route, showAll: boolean) =>
