@@ -109,10 +109,10 @@ describe('next road', () => {
   });
 });
 
-describe('a route that returns to the road it starts on', () => {
+describe('Electron Way, where each night starts and ends', () => {
   const loop = segments.map((s, i) => ({
     ...s,
-    street: i < 10 || (i >= 300 && i < 310) ? 'Electron Way' : s.street
+    street: i < 10 || (i >= 100 && i < 110) || (i >= 300 && i < 310) ? 'Electron Way' : s.street
   }));
   const buildLoop = () => {
     const content = buildNightsContent([{ id: 'north', route, segments: loop }], '3d', true);
@@ -122,12 +122,12 @@ describe('a route that returns to the road it starts on', () => {
 
   afterEach(() => report(0));
 
-  it('keeps the start road upcoming until the route is finished', () => {
+  it('keeps Electron Way upcoming until the route is finished', () => {
     const { content, dispose } = buildLoop();
     const [, , visited, , home] = lines(content.layer.graphics.toArray());
-    report(segments[100].startM + 2);
+    report(segments[200].startM + 2);
     expect(home.visible).toBe(true);
-    expect((visited.geometry as Polyline).extent.ymin).toBeGreaterThan((home.geometry as Polyline).extent.ymax - 1e-9);
+    expect((home.geometry as Polyline).paths).toHaveLength(2);
     report(route.length);
     expect(home.visible).toBe(false);
     expect((visited.geometry as Polyline).paths[0].length).toBeGreaterThan(300);

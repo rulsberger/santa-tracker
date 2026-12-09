@@ -40,6 +40,9 @@ type LonLat = { lon: number; lat: number };
 const toPolyline = (coords: LonLat[]) =>
   new Polyline({ paths: [coords.map((c) => [c.lon, c.lat])], spatialReference: { wkid: 4326 } });
 
+/** Streets that stay drawn as upcoming, even after Santa has driven them, until the route is finished. */
+const HELD_UNTIL_FINISH = new Set(['Electron Way']);
+
 const toPoint = (c: LonLat, z?: number) => new Point({ longitude: c.lon, latitude: c.lat, z });
 
 /** OpenStreetMap tiles need no ArcGIS credentials, so anonymous viewers never touch a metered service. */
@@ -177,33 +180,42 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   if (key === night.key) return;
   night.key = key;
 
-  const set = (graphic: Graphic, from?: number, to?: number) => {
-    if (from === undefined || to === undefined || to <= from) {
+  type Range = [number | undefined, number | undefined];
+  const set = (graphic: Graphic, ...ranges: Range[]) => {
+    const paths = ranges.flatMap(([from, to]) =>
+      from === undefined || to === undefined || to <= from
+        ? []
+        : [route.slice(from, to).map((c): [number, number] => [c.lon, c.lat])]
+    );
+    if (!paths.length) {
       empty.add(graphic);
       graphic.visible = false;
       return;
     }
     empty.delete(graphic);
-    graphic.geometry = toPolyline(route.slice(from, to));
+    graphic.geometry = new Polyline({ paths, spatialReference: { wkid: 4326 } });
     graphic.visible = shown;
   };
   const last = segments[segments.length - 1];
-  // A route that comes back to the road it starts on (Electron Way) would otherwise paint that later pass as visited
-  // from the moment Santa leaves the start, because both are the same stretch of street. Keep the start road as
-  // upcoming until the route is finished.
-  const first = night.runs[0];
-  const startedAndLoops = first && open && night.runs.some((r, i) => i > 0 && r.street === first.street);
-  const home =
-    startedAndLoops && (currentRun ? currentRun.startM >= first.endM : firstOpen > 0 && open.startM >= first.endM)
-      ? first
-      : undefined;
   const visitedTo = currentRun ? currentRun.startM : firstOpen > 0 ? segments[firstOpen - 1].endM : undefined;
   const upcomingFrom = currentRun ? currentRun.endM : open?.startM;
-  set(night.visited, home ? home.endM : segments[0]?.startM, visitedTo);
-  set(night.home, home?.startM, home?.endM);
-  set(night.current, currentRun?.startM, currentRun?.endM);
-  set(night.upcoming, upcomingFrom, last?.endM);
-  set(night.next, nextRun?.startM, nextRun?.endM);
+  // Electron Way is where the sleigh starts and ends each night and it is driven more than once, so the passes
+  // Santa has already made stay upcoming until the route is finished instead of reading as passed from the start.
+  const held = open
+    ? night.runs.filter((r) => HELD_UNTIL_FINISH.has(r.street) && visitedTo !== undefined && r.endM <= visitedTo)
+    : [];
+  const visitedRanges: Range[] = [];
+  let from = segments[0]?.startM;
+  for (const r of held) {
+    visitedRanges.push([from, r.startM]);
+    from = r.endM;
+  }
+  visitedRanges.push([from, visitedTo]);
+  set(night.visited, ...visitedRanges);
+  set(night.home, ...held.map((r): Range => [r.startM, r.endM]));
+  set(night.current, [currentRun?.startM, currentRun?.endM]);
+  set(night.upcoming, [upcomingFrom, last?.endM]);
+  set(night.next, [nextRun?.startM, nextRun?.endM]);
 };
 let santaModelFailed = false;
 /** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
