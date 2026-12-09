@@ -85,38 +85,6 @@ export const headingDelta = (a: number, b: number) => {
   return d > 180 ? 360 - d : d;
 };
 
-const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode) => {
-  const color = active ? EVERGREEN : '#5b6b63';
-  const symbol =
-    mode === '3d'
-      ? {
-          type: 'point-3d' as const,
-          symbolLayers: [
-            {
-              type: 'text' as const,
-              text,
-              size: 12,
-              material: { color },
-              halo: { color: '#ffffff', size: 2 },
-              font: { weight: 'bold' as const }
-            }
-          ],
-          // Float the label above the route on a leader line so it never sits on the route.
-          verticalOffset: { screenLength: 44, maxWorldLength: 300, minWorldLength: 20 },
-          callout: { type: 'line' as const, size: 1, color }
-        }
-      : {
-          type: 'text' as const,
-          text,
-          color,
-          haloColor: '#ffffff',
-          haloSize: 2,
-          yoffset: 14,
-          font: { size: 12, weight: 'bold' as const, family: 'sans-serif' }
-        };
-  return new Graphic({ geometry: toPoint(route.lonLatAt(route.length / 2)), symbol });
-};
-
 export type SegmentStatus = 'upcoming' | 'current' | 'visited';
 type ProgressKind = SegmentStatus | 'next';
 
@@ -295,14 +263,12 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   const progress = new Map<string, NightProgress>();
   for (const { id, route, segments = [] } of nights) {
     const night = SCHEDULE.nights[id];
-    const label = routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode);
     if (!live) {
       byNight.set(id, [
         new Graphic({
           geometry: toPolyline(route.slice(0, route.length)),
           symbol: { type: 'simple-line', color: night.color, width: 4 }
-        }),
-        label
+        })
       ]);
       continue;
     }
@@ -320,7 +286,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     };
     progress.set(id, np);
     // Upcoming first so the solid next, visited and current lines draw over it.
-    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, np.home, label]);
+    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, np.home]);
   }
   const boundary = boundaryGraphic();
   for (const np of progress.values()) paintSegments(np, 0, true);
