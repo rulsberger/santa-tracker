@@ -119,7 +119,8 @@
     bottom: auto;
     width: 360px;
     height: auto;
-    max-height: calc(100% - 160px);
+    --sheet-reserve: 160px; /* space kept free below the card for the footer trees */
+    max-height: calc(100% - var(--sheet-reserve));
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(20, 69, 47, 0.3);
     padding-bottom: 0;
