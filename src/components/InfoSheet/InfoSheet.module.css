@@ -34,7 +34,7 @@
 /* Phone, collapsed: a short bar on the same white base as the open sheet, so it fills the space behind the footer trees. */
 @media (max-width: 600px) {
   .sheet[data-snap='peek'] {
-    height: 72px;
+    height: 58px;
   }
   .sheet[data-snap='peek'] .heading,
   .sheet[data-snap='peek'] .pinned,
