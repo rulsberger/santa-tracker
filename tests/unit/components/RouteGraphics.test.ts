@@ -109,6 +109,32 @@ describe('next road', () => {
   });
 });
 
+describe('Electron Way, where each night starts and ends', () => {
+  const loop = segments.map((s, i) => ({
+    ...s,
+    street: i < 10 || (i >= 100 && i < 110) || (i >= 300 && i < 310) ? 'Electron Way' : s.street
+  }));
+  const buildLoop = () => {
+    const content = buildNightsContent([{ id: 'north', route, segments: loop }], '3d', true);
+    content.setActiveNight('north');
+    return { content, dispose: content.bind() };
+  };
+
+  afterEach(() => report(0));
+
+  it('keeps Electron Way upcoming until the route is finished', () => {
+    const { content, dispose } = buildLoop();
+    const [, , visited, , home] = lines(content.layer.graphics.toArray());
+    report(segments[200].startM + 2);
+    expect(home.visible).toBe(true);
+    expect((home.geometry as Polyline).paths).toHaveLength(2);
+    report(route.length);
+    expect(home.visible).toBe(false);
+    expect((visited.geometry as Polyline).paths[0].length).toBeGreaterThan(300);
+    dispose();
+  });
+});
+
 describe('headingDelta', () => {
   it('measures the short way round north', () => {
     expect(headingDelta(350, 10)).toBe(20);

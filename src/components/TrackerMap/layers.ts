@@ -40,6 +40,9 @@ type LonLat = { lon: number; lat: number };
 const toPolyline = (coords: LonLat[]) =>
   new Polyline({ paths: [coords.map((c) => [c.lon, c.lat])], spatialReference: { wkid: 4326 } });
 
+/** Streets that stay drawn as upcoming, even after Santa has driven them, until the route is finished. */
+const HELD_UNTIL_FINISH = new Set(['Electron Way']);
+
 const toPoint = (c: LonLat, z?: number) => new Point({ longitude: c.lon, latitude: c.lat, z });
 
 /** OpenStreetMap tiles need no ArcGIS credentials, so anonymous viewers never touch a metered service. */
@@ -82,38 +85,6 @@ export const headingDelta = (a: number, b: number) => {
   return d > 180 ? 360 - d : d;
 };
 
-const routeLabel = (route: Route, text: string, active: boolean, mode: ViewMode) => {
-  const color = active ? EVERGREEN : '#5b6b63';
-  const symbol =
-    mode === '3d'
-      ? {
-          type: 'point-3d' as const,
-          symbolLayers: [
-            {
-              type: 'text' as const,
-              text,
-              size: 12,
-              material: { color },
-              halo: { color: '#ffffff', size: 2 },
-              font: { weight: 'bold' as const }
-            }
-          ],
-          // Float the label above the route on a leader line so it never sits on the route.
-          verticalOffset: { screenLength: 44, maxWorldLength: 300, minWorldLength: 20 },
-          callout: { type: 'line' as const, size: 1, color }
-        }
-      : {
-          type: 'text' as const,
-          text,
-          color,
-          haloColor: '#ffffff',
-          haloSize: 2,
-          yoffset: 14,
-          font: { size: 12, weight: 'bold' as const, family: 'sans-serif' }
-        };
-  return new Graphic({ geometry: toPoint(route.lonLatAt(route.length / 2)), symbol });
-};
-
 export type SegmentStatus = 'upcoming' | 'current' | 'visited';
 type ProgressKind = SegmentStatus | 'next';
 
@@ -140,6 +111,8 @@ interface NightProgress {
   /** Street runs, to find the road after the current one. */
   runs: StreetRun[];
   upcoming: Graphic;
+  /** The start road, kept as upcoming while the route ends on that same road (see paintSegments). */
+  home: Graphic;
   next: Graphic;
   visited: Graphic;
   current: Graphic;
@@ -175,23 +148,43 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   if (key === night.key) return;
   night.key = key;
 
-  const set = (graphic: Graphic, from?: number, to?: number) => {
-    if (from === undefined || to === undefined || to <= from) {
+  type Range = [number | undefined, number | undefined];
+  const set = (graphic: Graphic, ...ranges: Range[]) => {
+    const paths = ranges.flatMap(([from, to]) =>
+      from === undefined || to === undefined || to <= from
+        ? []
+        : [route.slice(from, to).map((c): [number, number] => [c.lon, c.lat])]
+    );
+    if (!paths.length) {
       empty.add(graphic);
       graphic.visible = false;
       return;
     }
     empty.delete(graphic);
-    graphic.geometry = toPolyline(route.slice(from, to));
+    graphic.geometry = new Polyline({ paths, spatialReference: { wkid: 4326 } });
     graphic.visible = shown;
   };
   const last = segments[segments.length - 1];
   const visitedTo = currentRun ? currentRun.startM : firstOpen > 0 ? segments[firstOpen - 1].endM : undefined;
   const upcomingFrom = currentRun ? currentRun.endM : open?.startM;
-  set(night.visited, segments[0]?.startM, visitedTo);
-  set(night.current, currentRun?.startM, currentRun?.endM);
-  set(night.upcoming, upcomingFrom, last?.endM);
-  set(night.next, nextRun?.startM, nextRun?.endM);
+  // Electron Way is where the sleigh starts and ends each night and it is driven more than once, so the passes
+  // Santa has already made stay upcoming until the route is finished instead of reading as passed from the start.
+  const held = open
+    ? night.runs.filter((r) => HELD_UNTIL_FINISH.has(r.street) && visitedTo !== undefined && r.endM <= visitedTo)
+    : [];
+  const visitedRanges: Range[] = [];
+  let from = segments[0]?.startM;
+  for (const r of held) {
+    visitedRanges.push([from, r.startM]);
+    from = r.endM;
+  }
+  visitedRanges.push([from, visitedTo]);
+  set(night.visited, ...visitedRanges);
+  set(night.home, ...held.map((r): Range => [r.startM, r.endM]));
+  set(night.current, [currentRun?.startM, currentRun?.endM]);
+  set(night.upcoming, [upcomingFrom, last?.endM]);
+  const nextShown = nextRun && !HELD_UNTIL_FINISH.has(nextRun.street) ? nextRun : undefined;
+  set(night.next, [nextShown?.startM, nextShown?.endM]);
 };
 let santaModelFailed = false;
 /** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
@@ -233,10 +226,10 @@ const santaPointerSymbol = () => ({
     {
       type: 'text' as const,
       text: 'Santa',
-      size: 14,
+      size: 16,
       material: { color: '#ffffff' },
       background: { color: BERRY },
-      halo: { color: '#ffffff', size: 1 },
+      halo: { color: BERRY, size: 2 },
       font: { weight: 'bold' as const }
     }
   ],
@@ -270,14 +263,12 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   const progress = new Map<string, NightProgress>();
   for (const { id, route, segments = [] } of nights) {
     const night = SCHEDULE.nights[id];
-    const label = routeLabel(route, `${night.neighborhood} · ${night.date}`, true, mode);
     if (!live) {
       byNight.set(id, [
         new Graphic({
           geometry: toPolyline(route.slice(0, route.length)),
           symbol: { type: 'simple-line', color: night.color, width: 4 }
-        }),
-        label
+        })
       ]);
       continue;
     }
@@ -287,6 +278,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       segments,
       runs: streetRuns(segments),
       upcoming: progressGraphic(route, 'upcoming'),
+      home: progressGraphic(route, 'upcoming'),
       next: progressGraphic(route, 'next'),
       visited: progressGraphic(route, 'visited'),
       current: progressGraphic(route, 'current'),
@@ -294,7 +286,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     };
     progress.set(id, np);
     // Upcoming first so the solid next, visited and current lines draw over it.
-    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, label]);
+    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, np.home]);
   }
   const boundary = boundaryGraphic();
   for (const np of progress.values()) paintSegments(np, 0, true);
