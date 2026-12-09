@@ -50,7 +50,7 @@ export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsP
         type='button'
         className={styles.rowButton}
         onClick={() => state.focusStreet(nightId, run.startM, run.endM)}
-        aria-label={`Zoom to ${run.street}`}
+        aria-description='Zooms the map to this street'
       >
         <calcite-icon icon={ICON[status]} scale='s' aria-hidden='true'></calcite-icon>
         <span className={styles.text}>
