@@ -76,29 +76,20 @@ npm run build
 
 Copy the content of the `/dist` directory to the server where you want to deploy the application.
 
-### Deploy workflows
+### Deploying with Netlify
 
-The four workflows in `.github/workflows/` (`deploy-push-to-dev`, `manual-deploy-dev`, `deploy-on-tag-to-prod`, `manual-deploy-prod`) are disabled in the template. Each one syncs `dist` to `s3://<bucket>/<APP_NAME>`, where `APP_NAME` is a variable on a GitHub Environment (`dev` for labsdev, `prod` for labs).
+The site deploys through Netlify's Git integration, configured by `netlify.toml` (build `npm run build`, publish `dist`, Node 24, SPA fallback, immutable caching for `/assets/*`, no-cache for `index.html` and `live.json`). Every push to `main` publishes production and every pull request gets a deploy preview.
 
-**1. Set `APP_NAME` for each environment** (a variable, not a secret). It becomes the app's folder in the bucket and may only contain letters, numbers, `.`, `_` and `-` (for example `my-parcel-viewer`).
+Set these environment variables in the Netlify site (_Site configuration → Environment variables_). Without them the build still passes and the 3D scene falls back to flat OSM:
 
-- In the GitHub UI: _Settings → Environments → New environment_ (`dev`, then `prod`), then _Environment variables → Add variable_ with name `APP_NAME`.
-- Or with the GitHub CLI:
+- `VITE_ARCGIS_API_KEY`
+- `VITE_GOOGLE_TILES_API_KEY`
+- `VITE_GOOGLE_TILES_ENABLED` (`true`)
+- `SANTA_MODEL_URL` (optional): where the build downloads the licensed, git-ignored `santa.glb` from (`scripts/fetch-santa-model.mjs`, run after `npm run build`). For example `https://labsdev.esri.com/santa-tracker/models/santa.glb`.
 
-```sh
-gh api -X PUT repos/<org>/<repo>/environments/dev
-gh variable set APP_NAME --env dev --body "my-parcel-viewer"
-gh api -X PUT repos/<org>/<repo>/environments/prod
-gh variable set APP_NAME --env prod --body "my-parcel-viewer"
-```
+These are bundled into public JS, so restrict both keys by referrer to the production domains and the preview pattern `https://*--fircrestsantatracker.netlify.app/*`.
 
-**2. Enable the workflows** you want under _Actions_ (select the workflow, then _Enable workflow_), or with `gh workflow enable "<workflow name>"`. Enable only what you need: `deploy-push-to-dev` deploys on every push to `main`, and `deploy-on-tag-to-prod` deploys on every `v*` tag.
-
-**3. Point the app at its own config.** Set `applicationId`, `web-map-id` and the portal in `src/config.prod.ts`, and register the deployed URL as a redirect URI on your OAuth app. Otherwise the deployed app loads but sign-in and the map fail. The dev workflows also pass `VITE_ARCGIS_API_KEY` and `VITE_GOOGLE_TILES_API_KEY` (secrets) and `VITE_GOOGLE_TILES_ENABLED` (variable) from the `dev` environment to the build; without them the 3D scene falls back to flat OSM. These are bundled into public JS, so use keys restricted to the deployed origin.
-
-**4. Run a manual deploy first** (_Actions → Manual deploy to labsdev.esri.com → Run workflow_) to confirm the setup.
-
-The job fails with a clear error if `APP_NAME` is missing or invalid, so it can never sync to the bucket root. Because the jobs run in an Environment, the AWS role's OIDC trust policy must allow the subject `repo:<org>/<repo>:environment:dev` (and `:prod`).
+Without `SANTA_MODEL_URL` the build logs that the model was skipped and live mode shows the sleigh cone. A failed download fails the build.
 
 ## Configure the app
 
