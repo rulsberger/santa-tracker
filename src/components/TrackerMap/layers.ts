@@ -128,7 +128,7 @@ const segmentSymbols = {
   visited: { type: 'simple-line' as const, color: EVERGREEN, width: 5 },
   current: { type: 'simple-line' as const, color: GOLD, width: 6 },
   // A thin, translucent solid line, so the street names beneath stay readable.
-  upcoming: { type: 'simple-line' as const, color: [217, 155, 38, 0.8], width: 3 },
+  upcoming: { type: 'simple-line' as const, color: [217, 155, 38, 0.6], width: 2 },
   // The street Santa reaches after the one he is on, so viewers can see where to look next.
   next: { type: 'simple-line' as const, color: BERRY, width: 6 }
 };

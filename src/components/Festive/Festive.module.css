@@ -24,6 +24,7 @@
   height: 44px;
   flex: none;
   border-radius: 50%;
+  overflow: hidden;
   border: 2px solid #d99b26;
   background: #ffffff;
   display: grid;

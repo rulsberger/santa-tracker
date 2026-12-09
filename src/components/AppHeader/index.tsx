@@ -7,6 +7,7 @@ const TILES = 6;
 
 /** The Fircrest PD badge, shown only once the department has approved it; see app-shell in openspec. */
 const badgeUrl: string | undefined = import.meta.env.VITE_BADGE_URL || undefined;
+const santaUrl = `${import.meta.env.BASE_URL}images/santa-avatar.png`;
 
 export interface AppHeaderProps {
   /** Short state label shown in the status pill (e.g. LIVE). Hidden when empty. */
@@ -20,15 +21,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) =
       {badgeUrl ? (
         <img className={styles.badge} src={badgeUrl} alt='Fircrest Police Department badge' />
       ) : (
-        <svg viewBox='0 0 24 24' width='26' height='26' aria-hidden='true' focusable='false'>
-          <path
-            d='M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z'
-            fill='#d99b26'
-            stroke='#9b1b24'
-            strokeWidth='1.2'
-            strokeLinejoin='round'
-          />
-        </svg>
+        <img className={styles.badge} src={santaUrl} alt='' />
       )}
     </div>
     <div className={styles.titles}>
