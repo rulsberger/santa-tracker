@@ -70,9 +70,13 @@ class State {
   santaPaused: boolean = false;
   /** The viewer's 3D basemap pick; null means the best one this deployment offers. */
   sceneBasemap: SceneBasemap | null = null;
+  /** The active map view's data attribution, shown in the footer. */
+  attribution: string = '';
 
   constructor() {
     makeObservable(this, {
+      attribution: observable,
+      setAttribution: action,
       viewLoaded: observable,
       setViewLoaded: action,
       liveMode: observable,
@@ -131,6 +135,10 @@ class State {
 
   setSceneBasemap(basemap: SceneBasemap | null) {
     this.sceneBasemap = basemap;
+  }
+
+  setAttribution(text: string) {
+    this.attribution = text;
   }
 
   setAddressPopupOpen(open: boolean) {

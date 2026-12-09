@@ -7,6 +7,7 @@ import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
 import Point from '@arcgis/core/geometry/Point';
 import { buildNightsLayers, fitExtent, runExtent, hasApiKey, osmBasemap, sheetPadding } from '../TrackerMap/layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from '../TrackerMap/addressResult';
+import { watchAttribution } from '../TrackerMap/attribution';
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
@@ -178,6 +179,7 @@ const TrackerScene = ({
     }
 
     let popupWatch: __esri.WatchHandle | undefined;
+    let stopAttribution: (() => void) | undefined;
     let stopFollow: (() => void) | undefined;
     let stopPerf: (() => void) | undefined;
     let stopSanta: (() => void) | undefined;
@@ -185,6 +187,8 @@ const TrackerScene = ({
       installPopupTheme(el);
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
+      stopAttribution?.();
+      stopAttribution = watchAttribution(el.view);
       stopFollow?.();
       stopFollow = startFollow(el.view, () => frame.current.route);
       stopPerf?.();
@@ -212,6 +216,7 @@ const TrackerScene = ({
 
     return () => {
       stopWeather();
+      stopAttribution?.();
       stopFollow?.();
       stopPerf?.();
       stopSanta?.();
@@ -267,7 +272,7 @@ const TrackerScene = ({
   }, [live, visibleNight, nightId, showAll, route, homeRequest]);
 
   return (
-    <arcgis-scene ref={ref}>
+    <arcgis-scene ref={ref} hideAttribution>
       <arcgis-search
         ref={searchRef}
         slot='top-left'

@@ -141,6 +141,12 @@
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
 }
 
+.attribution {
+  flex-basis: 100%;
+  font-size: 0.6875rem;
+  opacity: 0.8;
+}
+
 @media (max-width: 600px) {
   .garlandWrap {
     height: 36px;

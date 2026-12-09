@@ -15,6 +15,7 @@ import {
   type NightLayerInput
 } from './layers';
 import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOpen } from './addressResult';
+import { watchAttribution } from './attribution';
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
@@ -113,10 +114,13 @@ export const TrackerMap = ({
     }
 
     let popupWatch: __esri.WatchHandle | undefined;
+    let stopAttribution: (() => void) | undefined;
     const onReady = () => {
       installPopupTheme(el);
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
+      stopAttribution?.();
+      stopAttribution = watchAttribution(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
       readiness.setViewReady();
       void reportSettled(
@@ -131,6 +135,7 @@ export const TrackerMap = ({
 
     return () => {
       popupWatch?.remove();
+      stopAttribution?.();
       state.setAddressPopupOpen(false);
       stopReveal();
       unbind();
@@ -176,7 +181,7 @@ export const TrackerMap = ({
   }, [live, visibleNight, nightId, showAll, route, homeRequest]);
 
   return (
-    <arcgis-map ref={ref}>
+    <arcgis-map ref={ref} hideAttribution>
       <arcgis-search
         ref={searchRef}
         slot='top-left'

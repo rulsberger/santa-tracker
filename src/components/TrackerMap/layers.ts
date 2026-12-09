@@ -222,9 +222,9 @@ const sleighSymbol = (mode: ViewMode, heading = 0) =>
     : {
         type: 'simple-marker' as const,
         style: 'circle' as const,
-        size: 28,
+        size: 12,
         color: BERRY,
-        outline: { color: GOLD, width: 4 }
+        outline: { color: GOLD, width: 2 }
       };
 
 const santaPointerSymbol = () => ({
