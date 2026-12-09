@@ -18,7 +18,8 @@ import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOp
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from './popupTheme';
-import { revealWhenReady } from './reveal';
+import { reportSettled, revealWhenReady } from './reveal';
+import readiness from '../../stores/readiness';
 
 import '@arcgis/map-components/components/arcgis-map';
 import '@arcgis/map-components/components/arcgis-zoom';
@@ -83,7 +84,7 @@ export const TrackerMap = ({
       };
       webMap.when(attach, (error: unknown) => {
         // A map replaced while still loading (React StrictMode in dev) aborts its load; nothing to attach to.
-        if (error instanceof Error && error.name === 'AbortError') return;
+        if ((error as { name?: string } | undefined)?.name === 'AbortError') return;
         console.error('Failed to fully load the web map', error);
         attach();
       });
@@ -117,9 +118,12 @@ export const TrackerMap = ({
       popupWatch?.remove();
       popupWatch = watchPopupOpen(el.view);
       el.view.padding = sheetPadding(el.clientHeight);
-      el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }).catch(() => {
-        /* interrupted by user navigation; nothing to do */
-      });
+      readiness.setViewReady();
+      void reportSettled(
+        el.view,
+        el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }),
+        el
+      );
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();

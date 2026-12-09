@@ -3,6 +3,7 @@ import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 import Point from '@arcgis/core/geometry/Point';
 import { renderCoordinateTransformAt } from '@arcgis/core/views/3d/webgl';
 import tracker from '../../stores/tracker';
+import readiness from '../../stores/readiness';
 import { smoothedSleigh } from '../../stores/glide';
 import { routeHeading, santaModelRequested, markSantaModelFailed } from '../TrackerMap/layers';
 import { easeHeading } from './follow';
@@ -37,6 +38,7 @@ export { santaModelRequested };
  */
 export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (() => void) => {
   let disposed = false;
+  readiness.setSantaPending(true);
   let heading = 0;
   let lastHeadingAt = performance.now();
   let ground = 0;
@@ -123,6 +125,7 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
       last: performance.now()
     };
     nextClipAt = performance.now() + (actions[0]?.seconds ?? 0) * 1000;
+    readiness.setSantaPending(false);
     nodeRef?.requestRender();
   };
 
@@ -133,6 +136,7 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
       if (!nodeRef) {
         nodeRef = node;
         init(gl).catch((e) => {
+          readiness.setSantaPending(false);
           markSantaModelFailed();
           console.error('Santa model failed to load', e);
         });
@@ -279,6 +283,7 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
   const node = new Node({ view });
   return () => {
     disposed = true;
+    readiness.setSantaPending(false);
     ready?.renderer.dispose();
     (node as unknown as { destroy?: () => void }).destroy?.();
   };

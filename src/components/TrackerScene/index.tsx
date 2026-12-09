@@ -10,7 +10,7 @@ import { clearAddressResult, createSearchSource, showAddressResult, watchPopupOp
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import { installPopupTheme } from '../TrackerMap/popupTheme';
-import { revealWhenReady } from '../TrackerMap/reveal';
+import { reportSceneSettled, revealWhenReady } from '../TrackerMap/reveal';
 import { createGoogleMesh } from './googleMesh';
 import { startFollow } from './follow';
 import { santaModelRequested, startSantaNode } from './santaNode';
@@ -19,6 +19,7 @@ import { availableBasemaps, BASEMAP_LABEL, BASEMAP_THUMBNAIL, resolveBasemap, ty
 import type IntegratedMesh3DTilesLayer from '@arcgis/core/layers/IntegratedMesh3DTilesLayer';
 import { applySceneLighting, applySceneWeather, setSceneEvening, setSceneFlat } from './environment';
 import effects from '../../stores/effects';
+import readiness from '../../stores/readiness';
 import type { TrackerMapProps } from '../TrackerMap';
 
 import '@arcgis/map-components/components/arcgis-scene';
@@ -42,7 +43,13 @@ interface SceneParts {
 const createBasemaps = () => {
   const basemaps: Partial<Record<SceneBasemap, Basemap>> = {};
   for (const choice of availableBasemaps()) {
-    const base = choice === 'streets' ? Basemap.fromId('osm-3d') : osmBasemap();
+    // The opaque Google mesh covers the ground, so it gets no tile layers underneath (they only cost requests and draws).
+    const base =
+      choice === 'streets'
+        ? Basemap.fromId('osm-3d')
+        : choice === 'photorealistic'
+          ? new Basemap({ baseLayers: [] })
+          : osmBasemap();
     base.id = choice;
     base.title = BASEMAP_LABEL[choice];
     base.thumbnailUrl = BASEMAP_THUMBNAIL[choice];
@@ -137,6 +144,10 @@ const TrackerScene = ({
     el.map = scene;
     const basemaps = createBasemaps();
     sceneRef.current = { scene, mesh, basemaps };
+    // Without the mesh there is nothing covering the empty photorealistic basemap, so fall back to OSM tiles.
+    void mesh?.load().catch(() => {
+      if (scene.basemap === basemaps.photorealistic) scene.basemap = osmBasemap();
+    });
     const gallery = galleryRef.current;
     const onGallery = () => {
       const id = (gallery?.activeBasemap as Basemap | undefined)?.id as SceneBasemap | undefined;
@@ -185,9 +196,9 @@ const TrackerScene = ({
       applySceneWeather(el.view, effects.effect);
       el.view
         .goTo({ target: fitExtent(frame.current.route, frame.current.showAll), tilt: TILT_DEGREES }, { animate: false })
-        .catch(() => {
-          /* interrupted by user navigation; nothing to do */
-        });
+        .catch((): void => undefined);
+      readiness.setViewReady();
+      void reportSceneSettled(el);
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
     if (el.view?.ready) onReady();
