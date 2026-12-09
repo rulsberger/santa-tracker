@@ -215,7 +215,8 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
   set(night.home, ...held.map((r): Range => [r.startM, r.endM]));
   set(night.current, [currentRun?.startM, currentRun?.endM]);
   set(night.upcoming, [upcomingFrom, last?.endM]);
-  set(night.next, [nextRun?.startM, nextRun?.endM]);
+  const nextShown = nextRun && !HELD_UNTIL_FINISH.has(nextRun.street) ? nextRun : undefined;
+  set(night.next, [nextShown?.startM, nextShown?.endM]);
 };
 let santaModelFailed = false;
 /** Live mode draws the animated Santa (TrackerScene/santaNode.ts) instead of the cone, unless the model failed to load. */
