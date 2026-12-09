@@ -1,13 +1,30 @@
 import * as reactiveUtils from '@arcgis/core/core/reactiveUtils';
 import { when } from 'mobx';
 import readiness from '../../stores/readiness';
+import { hasApiKey } from './layers';
+import { meshConfigured } from '../TrackerScene/meshConfig';
 
 interface ViewElement extends HTMLElement {
-  view?: { ready: boolean; updating: boolean };
+  view?: {
+    ready: boolean;
+    updating: boolean;
+    allLayerViews?: { some: (fn: (lv: { updating: boolean; layer: { type: string } }) => boolean) => boolean };
+  };
 }
 
 const READY_CLASS = 'view-ready';
 export const MAX_WAIT_MS = 1800;
+/** A 3D switch waits for terrain and then the mesh tiles to refine, so it is allowed much longer. */
+export const SCENE_MAX_WAIT_MS = 10000;
+/** How long after the terrain has loaded the streamed Google mesh gets to sharpen before the scene is shown. */
+const MESH_SETTLE_MS = 4500;
+
+/** The terrain layer view appears only once the view is ready, so a missing one counts as still loading. */
+const terrainLoaded = (view: NonNullable<ViewElement['view']>) =>
+  !hasApiKey() ||
+  (view.allLayerViews?.some((lv) => lv.layer.type === 'elevation') === true &&
+    view.allLayerViews.some((lv) => lv.layer.type === 'elevation' && lv.updating) === false);
+
 /** Matches the opacity transition in `main.css`. */
 export const FADE_MS = 800;
 /** Dispatched on `document` when a map or scene has faded in. */
@@ -16,7 +33,13 @@ export const VIEW_REVEALED = 'santa-view-revealed';
 /** A 3D scene can keep tile or terrain layers "updating" (and `goTo` pending) indefinitely, so settling is bounded. */
 export const SETTLE_GRACE_MS = 3000;
 
-/** Reports the view as drawn once its camera move has finished and it has stopped updating, or after the grace. */
+/** A scene is settled once its terrain has loaded and the streamed mesh has had a fixed time to sharpen. */
+const whenSceneSettled = (el: ViewElement) =>
+  reactiveUtils
+    .whenOnce(() => el.view?.ready === true && terrainLoaded(el.view))
+    .then(() => new Promise((resolve) => setTimeout(resolve, meshConfigured() && hasApiKey() ? MESH_SETTLE_MS : 0)));
+
+/** Reports the first view as drawn once its camera move has finished and it has stopped updating, or after the grace. */
 export const reportSettled = (view: { updating: boolean } | undefined, cameraMove: Promise<unknown>): Promise<void> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const grace = new Promise<void>((resolve) => {
@@ -30,6 +53,12 @@ export const reportSettled = (view: { updating: boolean } | undefined, cameraMov
     .catch((): void => undefined)
     .finally(() => clearTimeout(timer));
 };
+
+/** The 3D version of reportSettled: terrain loaded plus the mesh settle time (its `view.updating` never idles). */
+export const reportSceneSettled = (el: ViewElement): Promise<void> =>
+  whenSceneSettled(el)
+    .then(() => readiness.setViewDrawn())
+    .catch((): void => undefined);
 
 /**
  * Fades a map or scene element in (see `main.css`) once its first view has drawn, so switching 2D/3D shows the
@@ -53,19 +82,21 @@ export const revealWhenReady = (el: ViewElement): (() => void) => {
     return stop;
   }
 
+  const scene = el.tagName === 'ARCGIS-SCENE';
   const show = () => {
     if (!cancelled) {
       el.classList.add(READY_CLASS);
       document.dispatchEvent(new CustomEvent(VIEW_REVEALED));
     }
   };
-  const timer = setTimeout(show, MAX_WAIT_MS);
+  const timer = setTimeout(show, scene ? SCENE_MAX_WAIT_MS : MAX_WAIT_MS);
 
   const whenDrawn = () => {
-    reactiveUtils
-      .whenOnce(() => el.view?.ready === true && el.view.updating === false)
-      .then(show)
-      .catch((): void => undefined);
+    // The Google mesh never reports idle, so a scene is shown a fixed time after its terrain has loaded.
+    const ready = scene
+      ? whenSceneSettled(el)
+      : reactiveUtils.whenOnce(() => el.view?.ready === true && el.view.updating === false);
+    ready.then(show).catch((): void => undefined);
   };
   el.addEventListener('arcgisViewReadyChange', whenDrawn);
   if (el.view?.ready) whenDrawn();

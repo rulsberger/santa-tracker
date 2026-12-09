@@ -23,7 +23,7 @@ import { Stage, StageGate, StageLayer, StageLoading } from '../Stage';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state, { isPauseControlRequested } from '../../stores/state';
-import readiness from '../../stores/readiness';
+import readiness, { SCENE_READY_TIMEOUT_MS } from '../../stores/readiness';
 import { ScheduleSummary } from '../ScheduleSummary';
 import { WhereIsSanta } from '../WhereIsSanta';
 import { Countdown } from '../Countdown';
@@ -47,7 +47,7 @@ import { WeatherWidget } from '../WeatherWidget';
 import { SnowOverlay } from '../SnowOverlay';
 import effects from '../../stores/effects';
 import type { ViewMode } from '../TrackerMap/layers';
-import { FADE_MS, MAX_WAIT_MS, VIEW_REVEALED } from '../TrackerMap/reveal';
+import { FADE_MS, SCENE_MAX_WAIT_MS, VIEW_REVEALED } from '../TrackerMap/reveal';
 
 import '@esri/calcite-components/dist/components/calcite-shell';
 import '@esri/calcite-components/main.css';
@@ -103,7 +103,7 @@ const App = observer(() => {
       timer = setTimeout(clear, FADE_MS);
     };
     // Backstop for a view that was already revealed (switching back mid-transition) or never reports in.
-    timer = setTimeout(clear, MAX_WAIT_MS + FADE_MS + 500);
+    timer = setTimeout(clear, SCENE_MAX_WAIT_MS + FADE_MS + 500);
     document.addEventListener(VIEW_REVEALED, onRevealed);
     return () => {
       document.removeEventListener(VIEW_REVEALED, onRevealed);
@@ -136,7 +136,7 @@ const App = observer(() => {
   };
 
   useEffect(() => effects.startWeather(), []);
-  useEffect(() => readiness.startTimeout(), []);
+  useEffect(() => readiness.startTimeout(readViewMode() === '3d' ? SCENE_READY_TIMEOUT_MS : undefined), []);
 
   const live = state.liveMode;
   const demo = state.positionKind === 'demo';

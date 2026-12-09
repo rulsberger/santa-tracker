@@ -4,6 +4,8 @@ import tracker from './tracker';
 
 /** The longest the first-load loader stays up before the app reveals anyway. */
 export const READY_TIMEOUT_MS = 10_000;
+/** The 3D scene needs its terrain and Google mesh to stream in first, so its loader may stay up longer. */
+export const SCENE_READY_TIMEOUT_MS = 20_000;
 
 /** Gates the first reveal of the map or scene until everything is drawn and, in live mode, Santa is ready. */
 export class ReadinessStore {
@@ -53,8 +55,8 @@ export class ReadinessStore {
   }
 
   /** Starts the timeout. Returns a disposer. */
-  startTimeout(): () => void {
-    const timer = setTimeout(() => this.markTimedOut(), READY_TIMEOUT_MS);
+  startTimeout(ms: number = READY_TIMEOUT_MS): () => void {
+    const timer = setTimeout(() => this.markTimedOut(), ms);
     return () => clearTimeout(timer);
   }
 }
