@@ -19,7 +19,7 @@ import { TrackerMap } from '../TrackerMap';
 import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { InfoSheet } from '../InfoSheet';
-import { Stage, StageGate, StageLayer } from '../Stage';
+import { Stage, StageGate, StageLayer, SCENE_WAIT_MESSAGES } from '../Stage';
 import { StatusCard, STATE_LABEL } from '../StatusCard';
 import tracker from '../../stores/tracker';
 import state, { isPauseControlRequested } from '../../stores/state';
@@ -291,6 +291,7 @@ const App = observer(() => {
             key={switchCount}
             label={switching ? `The elves are switching to the ${viewMode.toUpperCase()} view…` : readiness.message}
             progress={switching ? (switchStarted ? 0.9 : 0.1) : readiness.progress}
+            rotate={viewMode === '3d' ? SCENE_WAIT_MESSAGES : undefined}
             open={readiness.revealed && (!switching || switchRevealed)}
           ></StageGate>
           <InfoSheet heading='Where is Santa?' collapse={state.addressPopupOpen} pinned={pinnedBlock}>

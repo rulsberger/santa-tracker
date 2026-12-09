@@ -13,7 +13,9 @@ interface ViewElement extends HTMLElement {
 }
 
 const READY_CLASS = 'view-ready';
-export const MAX_WAIT_MS = 1800;
+export const MAX_WAIT_MS = 15000;
+/** Fired on a 2D map element once it is ready, framed on the route and settled. */
+const DRAWN_EVENT = 'santa-view-drawn';
 /** A 3D switch waits for terrain and then the mesh tiles to refine, so it is allowed much longer. */
 export const SCENE_MAX_WAIT_MS = 20000;
 /** How long the streamed Google mesh must stay idle before the scene counts as sharp. */
@@ -52,7 +54,11 @@ const whenSceneSettled = async (el: ViewElement) => {
 };
 
 /** Reports the first view as drawn once its camera move has finished and it has stopped updating, or after the grace. */
-export const reportSettled = (view: { updating: boolean } | undefined, cameraMove: Promise<unknown>): Promise<void> => {
+export const reportSettled = (
+  view: { updating: boolean } | undefined,
+  cameraMove: Promise<unknown>,
+  el?: HTMLElement
+): Promise<void> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const grace = new Promise<void>((resolve) => {
     timer = setTimeout(resolve, SETTLE_GRACE_MS);
@@ -61,7 +67,13 @@ export const reportSettled = (view: { updating: boolean } | undefined, cameraMov
     .catch((): void => undefined)
     .then(() => (view ? reactiveUtils.whenOnce(() => view.updating === false) : undefined));
   return Promise.race([settled, grace])
-    .then(() => readiness.setViewDrawn())
+    .then(() => {
+      readiness.setViewDrawn();
+      if (el) {
+        el.dataset.drawn = 'true';
+        el.dispatchEvent(new Event(DRAWN_EVENT));
+      }
+    })
     .catch((): void => undefined)
     .finally(() => clearTimeout(timer));
 };
@@ -96,7 +108,8 @@ export const revealWhenReady = (el: ViewElement): (() => void) => {
 
   const scene = el.tagName === 'ARCGIS-SCENE';
   const show = () => {
-    if (!cancelled) {
+    // Late settle promises must not announce a second reveal, which would open the loader for a different view.
+    if (!cancelled && !el.classList.contains(READY_CLASS)) {
       el.classList.add(READY_CLASS);
       document.dispatchEvent(new CustomEvent(VIEW_REVEALED));
     }
@@ -104,10 +117,13 @@ export const revealWhenReady = (el: ViewElement): (() => void) => {
   const timer = setTimeout(show, scene ? SCENE_MAX_WAIT_MS : MAX_WAIT_MS);
 
   const whenDrawn = () => {
-    // A scene is shown once its terrain and mesh are sharp and, in live mode, the Santa model is in place.
-    const ready = scene
-      ? whenSceneSettled(el).then(() => when(() => !readiness.santaPending))
-      : reactiveUtils.whenOnce(() => el.view?.ready === true && el.view.updating === false);
+    // A map is shown once it is framed and settled (the same moment the first-load gate watches); a scene once its
+    // terrain and mesh are sharp and, in live mode, the Santa model is in place.
+    const drawn = new Promise<void>((resolve) => {
+      if (el.dataset.drawn) resolve();
+      else el.addEventListener(DRAWN_EVENT, () => resolve(), { once: true });
+    });
+    const ready = scene ? whenSceneSettled(el).then(() => when(() => !readiness.santaPending)) : drawn;
     ready.then(show).catch((): void => undefined);
   };
   el.addEventListener('arcgisViewReadyChange', whenDrawn);

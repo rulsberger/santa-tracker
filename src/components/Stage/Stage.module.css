@@ -34,11 +34,24 @@
 }
 
 .gateLabel {
-  margin: 0 0 40px;
+  /* Reserves two lines so longer messages never move the bar. */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 2.6em;
+  margin: 0 0 28px;
   color: #14452f;
   font-family: 'Lora', Georgia, serif;
   font-size: 20px;
   font-weight: 700;
+  animation: labelIn 0.4s ease;
+}
+
+@keyframes labelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .track {

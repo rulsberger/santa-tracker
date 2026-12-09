@@ -84,7 +84,7 @@ export const TrackerMap = ({
       };
       webMap.when(attach, (error: unknown) => {
         // A map replaced while still loading (React StrictMode in dev) aborts its load; nothing to attach to.
-        if (error instanceof Error && error.name === 'AbortError') return;
+        if ((error as { name?: string } | undefined)?.name === 'AbortError') return;
         console.error('Failed to fully load the web map', error);
         attach();
       });
@@ -121,7 +121,8 @@ export const TrackerMap = ({
       readiness.setViewReady();
       void reportSettled(
         el.view,
-        el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false })
+        el.view.goTo(fitExtent(frame.current.route, frame.current.showAll), { animate: false }),
+        el
       );
     };
     el.addEventListener('arcgisViewReadyChange', onReady);
