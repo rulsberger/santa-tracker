@@ -17,18 +17,16 @@ const SCALE = 4.6;
 const LIFT_M = 0.3;
 /** The model faces +Z; after the Y-up to Z-up turn that is south, so turn half a circle to face north. */
 const FACING_OFFSET_DEG = 180;
-/** A parade routine, one pass of each clip: walking along, with waves, a thumbs up and a laugh. `&clip=<name>` pins a clip. */
-const ROUTINE = [
-  'walk_forward',
-  'wave_hello',
-  'walk_forward',
-  'thumbs_up',
-  'walk_forward',
-  'wave_hello',
-  'walk_forward',
-  'ho_ho_ho_laugh'
-];
-const CROSSFADE_SECONDS = 0.25;
+/** Gestures played in turn on the upper body while he keeps walking. `&clip=<name>` pins a single full-body clip. */
+const GESTURES = ['wave_hello', 'thumbs_up', 'wave_hello', 'ho_ho_ho_laugh'];
+/** Seconds of plain walking between gestures. */
+const WALK_GAP_SECONDS = 4;
+/** Seconds to blend a gesture's upper body in and out over the walk. */
+const GESTURE_BLEND_SECONDS = 0.3;
+/** Bones a gesture drives; the legs, hips and spine stay with the walk. glTF track names have their dots stripped. */
+const UPPER_BODY =
+  /^(clavicle|upper_arm|forearm|hand|thumb|index|middle|ring|pinky|neck|head|jaw|beard|mustache|hat|pompom)/;
+const isUpperTrack = (track: THREE.KeyframeTrack) => UPPER_BODY.test(track.name);
 
 export { santaModelRequested };
 
@@ -60,12 +58,19 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     sun: THREE.DirectionalLight;
     ambient: THREE.AmbientLight;
     mixer: THREE.AnimationMixer;
-    actions: { action: THREE.AnimationAction; seconds: number }[];
-    current: number;
+    /** Pinned full-body clip (`&clip=`), when set. */
+    pinned?: THREE.AnimationAction;
+    walkLegs?: THREE.AnimationAction;
+    /** The walk's arms and head, faded out while a gesture owns the upper body. */
+    walkUpper?: THREE.AnimationAction;
+    gestures: { action: THREE.AnimationAction; seconds: number }[];
+    gesture: number;
+    /** Time (ms) the current gesture started, or 0 while just walking. */
+    gestureStart: number;
+    nextGestureAt: number;
     last: number;
   };
   let ready: Ready | undefined;
-  let nextClipAt = 0;
 
   const init = async (gl: WebGL2RenderingContext) => {
     const [three, { GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
@@ -95,16 +100,30 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     camera.matrixWorldAutoUpdate = false;
     const mixer = new three.AnimationMixer(gltf.scene);
     const forced = new URLSearchParams(window.location.search).get('clip');
-    const steps = forced ? [forced] : ROUTINE;
-    // Each step lasts one pass of its clip.
-    const actions = steps
-      .map((name) => three.AnimationClip.findByName(gltf.animations, name))
-      .filter((clip): clip is THREE.AnimationClip => !!clip)
-      .map((clip) => ({ action: mixer.clipAction(clip), seconds: clip.duration }));
-    if (!actions.length && gltf.animations[0]) {
-      actions.push({ action: mixer.clipAction(gltf.animations[0]), seconds: gltf.animations[0].duration });
+    const find = (name: string) => three.AnimationClip.findByName(gltf.animations, name);
+    const subClip = (clip: THREE.AnimationClip, name: string, keep: (t: THREE.KeyframeTrack) => boolean) =>
+      new three.AnimationClip(name, clip.duration, clip.tracks.filter(keep));
+    const pinnedClip = forced ? find(forced) : undefined;
+    const walk = find('walk_forward');
+    let pinned: THREE.AnimationAction | undefined;
+    let walkLegs: THREE.AnimationAction | undefined;
+    let walkUpper: THREE.AnimationAction | undefined;
+    const gestures: Ready['gestures'] = [];
+    if (pinnedClip || !walk) {
+      const clip = pinnedClip ?? gltf.animations[0];
+      if (clip) pinned = mixer.clipAction(clip).play();
+    } else {
+      walkLegs = mixer.clipAction(subClip(walk, 'walk_legs', (t) => !isUpperTrack(t))).play();
+      walkUpper = mixer.clipAction(subClip(walk, 'walk_upper', isUpperTrack)).play();
+      for (const name of GESTURES) {
+        const clip = find(name);
+        if (!clip) continue;
+        const action = mixer.clipAction(subClip(clip, `${name}_upper`, isUpperTrack));
+        action.setLoop(three.LoopOnce, 1);
+        action.clampWhenFinished = false;
+        gestures.push({ action, seconds: clip.duration });
+      }
     }
-    actions[0]?.action.play();
     // Stand the first pose on the ground, centered on the point: feet at the origin, body centered horizontally.
     mixer.update(0);
     group.updateMatrixWorld(true);
@@ -120,11 +139,15 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
       sun,
       ambient,
       mixer,
-      actions,
-      current: 0,
+      pinned,
+      walkLegs,
+      walkUpper,
+      gestures,
+      gesture: -1,
+      gestureStart: 0,
+      nextGestureAt: performance.now() + WALK_GAP_SECONDS * 1000,
       last: performance.now()
     };
-    nextClipAt = performance.now() + (actions[0]?.seconds ?? 0) * 1000;
     readiness.setSantaPending(false);
     nodeRef?.requestRender();
   };
@@ -170,12 +193,26 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh), now - lastHeadingAt);
     lastHeadingAt = now;
 
-    const { three, renderer, scene, camera, group, sun, ambient, mixer, actions } = ready;
-    if (actions.length > 1 && now >= nextClipAt) {
-      const from = actions[ready.current].action;
-      ready.current = (ready.current + 1) % actions.length;
-      actions[ready.current].action.reset().play().crossFadeFrom(from, CROSSFADE_SECONDS, false);
-      nextClipAt = now + actions[ready.current].seconds * 1000;
+    const { three, renderer, scene, camera, group, sun, ambient, mixer, gestures, walkUpper } = ready;
+    if (gestures.length && walkUpper) {
+      if (ready.gestureStart === 0 && now >= ready.nextGestureAt) {
+        ready.gesture = (ready.gesture + 1) % gestures.length;
+        ready.gestureStart = now;
+        gestures[ready.gesture].action.reset().play();
+      }
+      let weight = 0;
+      if (ready.gestureStart !== 0) {
+        const current = gestures[ready.gesture];
+        const t = (now - ready.gestureStart) / 1000;
+        weight = Math.max(0, Math.min(1, t / GESTURE_BLEND_SECONDS, (current.seconds - t) / GESTURE_BLEND_SECONDS));
+        current.action.setEffectiveWeight(weight);
+        if (t >= current.seconds) {
+          current.action.stop();
+          ready.gestureStart = 0;
+          ready.nextGestureAt = now + WALK_GAP_SECONDS * 1000;
+        }
+      }
+      walkUpper.setEffectiveWeight(1 - weight);
     }
     const enu = renderCoordinateTransformAt(
       view,
