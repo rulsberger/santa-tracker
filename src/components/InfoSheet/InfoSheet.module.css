@@ -21,7 +21,7 @@
   height: 130px;
 }
 .sheet[data-snap='half'] {
-  height: 46%;
+  height: 58%;
 }
 .sheet[data-snap='full'] {
   height: 72%;
@@ -31,17 +31,10 @@
   display: none;
 }
 
-/* Phone, collapsed: shrink the sheet to a small tab above the footer trees that reopens it. */
+/* Phone, collapsed: a short bar on the same white base as the open sheet, so it fills the space behind the footer trees. */
 @media (max-width: 600px) {
   .sheet[data-snap='peek'] {
-    left: 50%;
-    right: auto;
-    bottom: 52px;
-    width: 200px;
-    height: 40px;
-    padding-bottom: 0;
-    transform: translateX(-50%);
-    border-radius: 14px 14px 0 0;
+    height: 72px;
   }
   .sheet[data-snap='peek'] .heading,
   .sheet[data-snap='peek'] .pinned,
@@ -49,13 +42,11 @@
   .sheet[data-snap='peek'] .grip {
     display: none;
   }
-  .sheet[data-snap='peek'] .handle {
-    min-height: 40px;
-  }
   .sheet[data-snap='peek'] .tabLabel {
     display: inline;
     font-family: 'Lora', Georgia, serif;
-    font-size: 0.9375rem;
+    font-size: 1rem;
+    font-weight: 600;
     color: #14452f;
   }
 }

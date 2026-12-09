@@ -16,7 +16,7 @@ export interface AppHeaderProps {
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) => (
-  <header className={styles.header} slot='header' data-testid='app-header'>
+  <header className={styles.header} slot='header' data-testid='app-header' data-status={statusLabel ? '' : undefined}>
     <div className={styles.avatar}>
       {badgeUrl ? (
         <img className={styles.badge} src={badgeUrl} alt='Fircrest Police Department badge' />
