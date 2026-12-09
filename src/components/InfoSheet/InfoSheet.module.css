@@ -119,7 +119,7 @@
     bottom: auto;
     width: 360px;
     height: auto;
-    max-height: calc(100% - 200px);
+    max-height: calc(100% - 160px);
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(20, 69, 47, 0.3);
     padding-bottom: 0;
