@@ -15,7 +15,7 @@ interface ViewElement extends HTMLElement {
 const READY_CLASS = 'view-ready';
 export const MAX_WAIT_MS = 1800;
 /** A 3D switch waits for terrain and then the mesh tiles to refine, so it is allowed much longer. */
-export const SCENE_MAX_WAIT_MS = 10000;
+export const SCENE_MAX_WAIT_MS = 20000;
 /** How long the streamed Google mesh must stay idle before the scene counts as sharp. */
 const MESH_QUIET_MS = 1000;
 
@@ -104,9 +104,9 @@ export const revealWhenReady = (el: ViewElement): (() => void) => {
   const timer = setTimeout(show, scene ? SCENE_MAX_WAIT_MS : MAX_WAIT_MS);
 
   const whenDrawn = () => {
-    // The Google mesh never reports idle, so a scene is shown a fixed time after its terrain has loaded.
+    // A scene is shown once its terrain and mesh are sharp and, in live mode, the Santa model is in place.
     const ready = scene
-      ? whenSceneSettled(el)
+      ? whenSceneSettled(el).then(() => when(() => !readiness.santaPending))
       : reactiveUtils.whenOnce(() => el.view?.ready === true && el.view.updating === false);
     ready.then(show).catch((): void => undefined);
   };
