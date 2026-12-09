@@ -15,13 +15,13 @@ export const AppFooter = observer(() => (
       ))}
     </div>
     <div className={styles.footerText}>
-      <span>Estimated and unofficial. Follow the police escort and stay safe near the roadway.</span>
-      <span>Powered by Esri • Fircrest, WA</span>
       {state.attribution && (
         <span className={styles.attribution} data-testid='map-attribution'>
           {state.attribution}
         </span>
       )}
+      <span>Estimated and unofficial. Follow the police escort and stay safe near the roadway.</span>
+      <span>Powered by Esri • Fircrest, WA</span>
     </div>
   </footer>
 ));
