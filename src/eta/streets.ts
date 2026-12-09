@@ -19,8 +19,8 @@ const mergeSameStreet = (runs: StreetRun[]): StreetRun[] => {
 };
 
 /**
- * Street runs for a route: consecutive segments on one street merged, then runs shorter than `minM` folded into the
- * run before them (or after, for the first). A street visited again later stays a separate run.
+ * Street runs for a route: consecutive segments on one street merged, then runs shorter than `minM`, or with no street
+ * name, folded into the run before them (or after, for the first). A street visited again later stays a separate run.
  */
 export const streetRuns = (segments: RouteSegment[], minM = MIN_RUN_M): StreetRun[] => {
   const merged = mergeSameStreet(segments.map((s) => ({ id: s.id, street: s.street, startM: s.startM, endM: s.endM })));
@@ -28,7 +28,7 @@ export const streetRuns = (segments: RouteSegment[], minM = MIN_RUN_M): StreetRu
   const folded: StreetRun[] = [];
   let carryStart: number | undefined;
   for (const run of merged) {
-    if (run.endM - run.startM < minM) {
+    if (run.endM - run.startM < minM || !run.street.trim()) {
       const prev = folded[folded.length - 1];
       if (prev) prev.endM = run.endM;
       else carryStart ??= run.startM;

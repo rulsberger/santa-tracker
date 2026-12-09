@@ -18,7 +18,7 @@ npm run test:e2e      # end-to-end tests (Playwright)
 
 React 19 + TypeScript app built with Vite. The UI shell is a single `<calcite-shell>` with:
 
-- **AppHeader** (header slot, shows the pulsing **LIVE** status chip when live mode is on) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio
+- **AppHeader** (header slot; the top-left circle shows a waving Santa (`public/images/santa-avatar.png`, rendered from the licensed model) unless `VITE_BADGE_URL` is set, which shows the Police Department badge instead and must only be set with the PD's written permission; shows the pulsing **LIVE** status chip when live mode is on) and **AppFooter** (footer slot) — festive garland and trees, tiled at natural aspect ratio
 - **Stage** — positioning context holding **TrackerMap** (2D `<arcgis-map>`: web map item basemap when `VITE_ARCGIS_API_KEY` is set, otherwise OSM tiles; route, stops, sleigh marker; in schedule mode an `<arcgis-search>` for address lookup; the compact **NightSwitcher** and **ViewToggle** chips are slotted under the search via **MapChips**), **TrackerScene** (lazy-loaded 3D `<arcgis-scene>`: `osm-3d` basemap (OSM streets, buildings) over world terrain with a key, or an empty basemap (no tile requests) under the Google photorealistic mesh, with OSM tiles as the fallback if the mesh fails to load (`VITE_GOOGLE_TILES_ENABLED=true` plus `VITE_GOOGLE_TILES_API_KEY`, see `TrackerScene/googleMesh.ts`; no extruded OSM buildings), otherwise flat ground and OSM; sleigh as a 3D cone; both views draw from the shared builder `buildNightsContent` in `TrackerMap/layers.ts`, which draws every night once and only toggles visibility when the night switcher changes (no map rebuild, so no white flash); live mode is the same layers restyled by tracker progress (route segments upcoming/current/visited by `mHigh`, stops) plus the sleigh point; **ViewToggle** switches 2D/3D, default 2D; the old view stays underneath, inert, while the new one fades in via `TrackerMap/reveal.ts` and `StageLayer`, and the 3D chunk is preloaded) and **InfoSheet** (custom overlay: bottom sheet on phones, floating card on wider screens). The NightSwitcher chip shows in both modes and filters the routes; live mode adds **StatusCard** and **FindMyStreet**, schedule mode adds **ScheduleSummary** (legend of nights and dates)
 - **ErrorAlert** as an overlaid status component
 
@@ -71,6 +71,10 @@ Each component lives in `src/components/<ComponentName>/index.tsx`. CSS Modules 
 ### Dark Mode
 
 Dark/light mode toggles by adding `calcite-mode-dark` / `calcite-mode-light` to both `document.body` and every `.esri-ui` element. The ArcGIS Maps SDK theme is swapped by replacing `href` on the `<link id="arcgis-maps-sdk-theme">` element in `index.html`. The `js.arcgis.com/<major.minor>/` segment is derived at build time from the installed `@arcgis/map-components` version (`arcgis-theme-version.js`: `__ARCGIS_THEME_VERSION__` is injected into the code by `define` and into `index.html` by a Vite plugin), so SDK upgrades need no manual edit.
+
+### Focus Rings
+
+Use the `--focus-outline` and `--focus-halo` tokens from `src/main.css` in `:focus-visible` styles (gold alone is only 2.4:1 on white). Compact chips keep a 44px hit area through an `::after` pseudo-element. The upcoming route is a thin translucent solid line, matched by the `RouteKey` swatch.
 
 ### TypeScript
 
