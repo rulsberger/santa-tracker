@@ -140,6 +140,8 @@ interface NightProgress {
   /** Street runs, to find the road after the current one. */
   runs: StreetRun[];
   upcoming: Graphic;
+  /** The start road, kept as upcoming while the route ends on that same road (see paintSegments). */
+  home: Graphic;
   next: Graphic;
   visited: Graphic;
   current: Graphic;
@@ -186,9 +188,20 @@ const paintSegments = (night: NightProgress, mHigh: number, shown: boolean) => {
     graphic.visible = shown;
   };
   const last = segments[segments.length - 1];
+  // A route that ends on the road it starts on (Electron Way) would otherwise paint the finish as passed from the
+  // moment Santa leaves the start, because both ends are the same stretch of street. Keep the start road as
+  // upcoming until the route is finished.
+  const first = night.runs[0];
+  const startedAndLoops =
+    first && night.runs.length > 1 && first.street === night.runs[night.runs.length - 1].street && open;
+  const home =
+    startedAndLoops && (currentRun ? currentRun.startM >= first.endM : firstOpen > 0 && open.startM >= first.endM)
+      ? first
+      : undefined;
   const visitedTo = currentRun ? currentRun.startM : firstOpen > 0 ? segments[firstOpen - 1].endM : undefined;
   const upcomingFrom = currentRun ? currentRun.endM : open?.startM;
-  set(night.visited, segments[0]?.startM, visitedTo);
+  set(night.visited, home ? home.endM : segments[0]?.startM, visitedTo);
+  set(night.home, home?.startM, home?.endM);
   set(night.current, currentRun?.startM, currentRun?.endM);
   set(night.upcoming, upcomingFrom, last?.endM);
   set(night.next, nextRun?.startM, nextRun?.endM);
@@ -287,6 +300,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       segments,
       runs: streetRuns(segments),
       upcoming: progressGraphic(route, 'upcoming'),
+      home: progressGraphic(route, 'upcoming'),
       next: progressGraphic(route, 'next'),
       visited: progressGraphic(route, 'visited'),
       current: progressGraphic(route, 'current'),
@@ -294,7 +308,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     };
     progress.set(id, np);
     // Upcoming first so the solid next, visited and current lines draw over it.
-    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, label]);
+    byNight.set(id, [np.upcoming, np.next, np.visited, np.current, np.home, label]);
   }
   const boundary = boundaryGraphic();
   for (const np of progress.values()) paintSegments(np, 0, true);
