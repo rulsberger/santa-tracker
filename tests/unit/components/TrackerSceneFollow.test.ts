@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@arcgis/core/Camera', () => ({ default: class Camera {} }));
 vi.mock('../../../src/stores/glide', () => ({ smoothedSleigh: vi.fn(() => ({ lon: 0, lat: 0 })) }));
+vi.mock('@arcgis/core/core/reactiveUtils', () => ({ watch: () => ({ remove: () => undefined }) }));
 vi.mock('@arcgis/core/geometry/Point', () => ({ default: class Point {} }));
 vi.mock('@arcgis/core/geometry/SpatialReference', () => ({ default: { WGS84: {} } }));
 vi.mock('../../../src/components/TrackerMap/layers', () => ({
@@ -82,8 +83,7 @@ describe('startFollow', () => {
       ready: true,
       camera: { heading: 0, position: { latitude: 0, longitude: 0, z: 100 } },
       goTo,
-      on: () => handle,
-      watch: () => handle
+      on: () => handle
     } as unknown as __esri.SceneView;
     const route = { lonLatAt: () => ({ lon: 0, lat: 0 }) } as unknown as Route;
     const setSnapshot = (m: number) =>

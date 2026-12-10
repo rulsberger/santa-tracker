@@ -1,5 +1,6 @@
 import Camera from '@arcgis/core/Camera';
 import Point from '@arcgis/core/geometry/Point';
+import { watch } from '@arcgis/core/core/reactiveUtils';
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import tracker from '../../stores/tracker';
@@ -163,7 +164,10 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
     { fireImmediately: true, equals: (a, b) => a[0] === b[0] && a[1] === b[1] }
   );
   const gestures = (['drag', 'mouse-wheel', 'key-down'] as const).map((type) => view.on(type, stopFollow));
-  const interacting = view.watch('interacting', (now: boolean) => now && stopFollow());
+  const interacting = watch(
+    () => view.interacting,
+    (now) => now && stopFollow()
+  );
   return () => {
     stopLoop();
     dispose();
