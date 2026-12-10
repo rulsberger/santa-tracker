@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { LIST_AHEAD } from '../../eta/constants';
 
@@ -13,6 +13,8 @@ const FLOATING_CARD = '(min-width: 601px)';
  */
 export const useStreetsAhead = (list: RefObject<HTMLOListElement | null>, frozen: boolean) => {
   const [ahead, setAhead] = useState(LIST_AHEAD);
+  // The last count this hook replaced; seeing it again means two counts keep trading places.
+  const before = useRef<number | null>(null);
   // A stage resize re-renders so the effect below measures again.
   const [, setStageHeight] = useState(0);
 
@@ -46,7 +48,15 @@ export const useStreetsAhead = (list: RefObject<HTMLOListElement | null>, frozen
     // One row is Santa's current street.
     const next = Math.min(MAX_AHEAD, Math.max(MIN_AHEAD, rowsFit - 1));
     // oxlint-disable-next-line react/set-state-in-effect
-    setAhead((prev) => (prev === next ? prev : next));
+    // Footer credits and the card's own scrollbar can resize the stage as the count changes, so two neighbouring
+    // counts can each look wrong for the other's layout. Settle on the smaller one instead of flipping forever.
+    setAhead((prev) => {
+      if (prev === next) return prev;
+      const settled = next === before.current ? Math.min(prev, next) : next;
+      if (settled === prev) return prev;
+      before.current = prev;
+      return settled;
+    });
   });
 
   return ahead;

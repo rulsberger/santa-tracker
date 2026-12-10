@@ -20,7 +20,10 @@ export const AppFooter = observer(() => (
           {state.attribution}
         </span>
       )}
-      <span>Estimated and unofficial. Follow the police escort and stay safe near the roadway.</span>
+      <span>
+        Estimated and unofficial. Santa and the Fircrest Police will be driving down the streets on the route, so watch
+        from a safe spot away from the street.
+      </span>
       <span>Powered by Esri • Fircrest, WA</span>
     </div>
   </footer>

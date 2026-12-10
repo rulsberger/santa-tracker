@@ -70,11 +70,15 @@ class State {
   santaPaused: boolean = false;
   /** The viewer's 3D basemap pick; null means the best one this deployment offers. */
   sceneBasemap: SceneBasemap | null = null;
+  /** Whether the instructions dialog is open. */
+  helpOpen: boolean = false;
   /** The active map view's data attribution, shown in the footer. */
   attribution: string = '';
 
   constructor() {
     makeObservable(this, {
+      helpOpen: observable,
+      setHelpOpen: action,
       attribution: observable,
       setAttribution: action,
       viewLoaded: observable,
@@ -135,6 +139,10 @@ class State {
 
   setSceneBasemap(basemap: SceneBasemap | null) {
     this.sceneBasemap = basemap;
+  }
+
+  setHelpOpen(open: boolean) {
+    this.helpOpen = open;
   }
 
   setAttribution(text: string) {

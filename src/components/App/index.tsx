@@ -43,6 +43,7 @@ import { FollowToggle } from '../FollowToggle';
 import { PauseToggle } from '../PauseToggle';
 import { availableBasemaps, resolveBasemap } from '../TrackerScene/basemaps';
 import { MapChips } from '../MapChips';
+import { HelpButton, HelpDialog } from '../HelpDialog';
 import { WeatherWidget } from '../WeatherWidget';
 import { SnowOverlay } from '../SnowOverlay';
 import effects from '../../stores/effects';
@@ -279,6 +280,7 @@ const App = observer(() => {
       <calcite-shell>
         <AppHeader statusLabel={statusLabel}>
           <WeatherWidget></WeatherWidget>
+          <HelpButton></HelpButton>
         </AppHeader>
         <Stage>
           {layers.map((mode) => (
@@ -304,6 +306,7 @@ const App = observer(() => {
         </Stage>
         <AppFooter></AppFooter>
         <ErrorAlert></ErrorAlert>
+        <HelpDialog></HelpDialog>
       </calcite-shell>
     </>
   );
