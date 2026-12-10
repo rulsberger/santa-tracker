@@ -224,7 +224,6 @@ const App = observer(() => {
     <MapChips>
       <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose} compact></NightSwitcher>
       {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
-      <HelpButton></HelpButton>
     </MapChips>
   );
 
@@ -281,6 +280,7 @@ const App = observer(() => {
       <calcite-shell>
         <AppHeader statusLabel={statusLabel}>
           <WeatherWidget></WeatherWidget>
+          <HelpButton></HelpButton>
         </AppHeader>
         <Stage>
           {layers.map((mode) => (
