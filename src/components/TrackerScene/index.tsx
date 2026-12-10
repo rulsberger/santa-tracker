@@ -195,7 +195,7 @@ const TrackerScene = ({
       if (perfRequested()) stopPerf = startPerfReadout(el.view);
       stopSanta?.();
       if (santaModelRequested()) stopSanta = startSantaNode(el.view, () => frame.current.route);
-      el.view.padding = overlayPadding();
+      el.view.padding = overlayPadding(el.clientHeight);
       applySceneLighting(el.view, frame.current.visibleNight);
       applySceneWeather(el.view, effects.effect);
       el.view
