@@ -406,22 +406,20 @@ export const buildNightsLayers = (nights: NightLayerInput[], mode: ViewMode) => 
   };
 };
 
-/** Search box and night/view chips sit over the top of the map (slotted under the search). */
-const TOP_CHROME = 96;
 /** Footer trees overlap the bottom of the map. */
 const TREE_BAND = 52;
 
-/** Padding that keeps the route and its labels clear of the chips, the footer trees and the info sheet. */
-export const overlayPadding = (elementHeight: number) => {
-  const phone = window.matchMedia('(max-width: 600px)').matches;
-  return {
-    top: TOP_CHROME,
-    left: 0,
-    right: phone ? 0 : 392,
-    bottom: phone ? Math.round(elementHeight * 0.46) : TREE_BAND
-  };
-};
+/** Search box and night/view chips sit over the top of the map (slotted under the search). */
+const TOP_CHROME = 96;
 
+/**
+ * Wider screens use even padding, so Fircrest sits in the true middle and the chips and info card float over the
+ * edges. On phones the open sheet covers the lower part of the map, so the route is framed in what stays visible.
+ */
+export const overlayPadding = (elementHeight: number) =>
+  window.matchMedia('(max-width: 600px)').matches
+    ? { top: TOP_CHROME, left: 0, right: 0, bottom: Math.round(elementHeight * 0.46) }
+    : { top: TREE_BAND, left: 0, right: 0, bottom: TREE_BAND };
 export const fitExtent = (route: Route, showAll: boolean) =>
   (showAll ? boundaryGeometry().extent : toPolyline(route.slice(0, route.length)).extent).clone().expand(1.05);
 
