@@ -1,12 +1,12 @@
 import RenderNode from '@arcgis/core/views/3d/webgl/RenderNode';
 import SpatialReference from '@arcgis/core/geometry/SpatialReference';
-import Point from '@arcgis/core/geometry/Point';
 import { renderCoordinateTransformAt } from '@arcgis/core/views/3d/webgl';
 import tracker from '../../stores/tracker';
 import readiness from '../../stores/readiness';
 import { smoothedSleigh } from '../../stores/glide';
 import { routeHeading, santaModelRequested, markSantaModelFailed } from '../TrackerMap/layers';
 import { easeHeading } from './follow';
+import { createGroundTracker } from './ground';
 import type { Route } from '../../eta/route';
 import type * as THREE from 'three';
 
@@ -39,10 +39,7 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
   readiness.setSantaPending(true);
   let heading = 0;
   let lastHeadingAt = performance.now();
-  let ground = 0;
-  let groundAt = 0;
-  let groundPending = false;
-  let groundKnown = false;
+  const groundUnder = createGroundTracker(view);
   let nodeRef: RenderNode | undefined;
   let target: THREE.WebGLRenderTarget | undefined;
   let offscreen: THREE.WebGLRenderTarget | undefined;
@@ -171,25 +168,8 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     const snap = tracker.snapshot;
     if (!pos || !snap) return input;
 
-    if (!groundPending && now - groundAt > 500) {
-      groundAt = now;
-      groundPending = true;
-      const point = new Point({ longitude: pos.lon, latitude: pos.lat, spatialReference: SpatialReference.WGS84 });
-      // The elevation service, not the view's sampler: while terrain tiles stream in, the sampler returns coarse
-      // tiles (hundreds of meters off) or "no data" (~3e37), which puts him far above or below the camera.
-      view.map?.ground
-        ?.queryElevation(point)
-        .then((r) => {
-          const z = (r.geometry as Point).z;
-          if (z != null && Number.isFinite(z) && Math.abs(z) < 9000) {
-            ground = z;
-            groundKnown = true;
-          }
-        })
-        .catch((): void => undefined)
-        .finally(() => (groundPending = false));
-    }
-    if (!groundKnown) return input;
+    const ground = groundUnder.at(pos.lon, pos.lat, now);
+    if (ground === undefined) return input;
     heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh), now - lastHeadingAt);
     lastHeadingAt = now;
 
