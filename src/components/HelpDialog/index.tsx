@@ -93,8 +93,8 @@ export const HelpDialog = observer(() => {
             the night goes on.
           </p>
           <p>
-            But the elves are also busy getting ready at the North Pole, so Santa may not leave at exactly 5:30. Once he
-            is on his way, the times will catch up to him.
+            But the elves are still practicing their Christmas logistics and working the bugs out of this map, so Santa
+            may not leave at exactly 5:30 and the map may hiccup. Once he is on his way, the times will catch up to him.
           </p>
         </section>{' '}
         <section>
@@ -106,8 +106,8 @@ export const HelpDialog = observer(() => {
           </p>
         </section>
         <p className={styles.fine}>
-          This is an unofficial, just-for-fun community project. Please follow the police escort and stay safe near the
-          roadway.
+          This is an unofficial, just-for-fun community project. Santa and the Fircrest Police will be driving down the
+          streets on the route, so please watch for the sleigh from a safe spot away from the street.
         </p>
       </div>
       <calcite-button slot='footer-end' width='full' onClick={close}>
