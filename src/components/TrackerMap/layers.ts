@@ -332,6 +332,8 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
 
   let active: string | undefined;
   let heading: number | undefined;
+  /** Whether the current sleigh symbol was built as the 1 m stand-in for the animated Santa. */
+  let builtForModel: boolean | undefined;
   const applySnapshot = () => {
     const snap = tracker.snapshot;
     const night = active ? progress.get(active) : undefined;
@@ -342,8 +344,14 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     if (mode === '3d') {
       const next = routeHeading(night.route, snap.mHigh);
       // Replacing the symbol re-uploads it to the GPU, so only do it when the turn is visible.
-      if (heading === undefined || headingDelta(heading, next) >= HEADING_STEP_DEG) {
+      // Also rebuild when the Santa model fails to load, so the full-size cone replaces the 1 m stand-in at once.
+      if (
+        heading === undefined ||
+        headingDelta(heading, next) >= HEADING_STEP_DEG ||
+        builtForModel !== santaModelRequested()
+      ) {
         heading = next;
+        builtForModel = santaModelRequested();
         sleigh.symbol = sleighSymbol(mode, next) as unknown as typeof sleigh.symbol;
       }
     }
