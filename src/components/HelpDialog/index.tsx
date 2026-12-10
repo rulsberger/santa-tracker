@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import state from '../../stores/state';
 import readiness from '../../stores/readiness';
+import { trackEvent } from '../../analytics';
 import styles from './HelpDialog.module.css';
 
 import '@esri/calcite-components/dist/components/calcite-dialog';
@@ -31,7 +32,10 @@ export const HelpButton = () => (
     type='button'
     className={styles.button}
     aria-label='How to use the Santa Tracker'
-    onClick={() => state.setHelpOpen(true)}
+    onClick={() => {
+      trackEvent('help-open');
+      state.setHelpOpen(true);
+    }}
   >
     ?
   </button>

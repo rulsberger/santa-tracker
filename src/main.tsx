@@ -18,10 +18,12 @@ import esriConfig from '@arcgis/core/config';
 import './main.css';
 import App from './components/App';
 import { AppConfigPromise } from './config';
+import { startAnalytics } from './analytics';
 
 // Optional ArcGIS API key (set VITE_ARCGIS_API_KEY in a .env file) for basemaps, layers and geocoding.
 const apiKey = import.meta.env.VITE_ARCGIS_API_KEY;
 if (apiKey) esriConfig.apiKey = apiKey;
+startAnalytics();
 
 // Resolve config before mounting so all components can call getConfig() synchronously.
 AppConfigPromise.then(() => {

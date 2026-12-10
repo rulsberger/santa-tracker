@@ -8,6 +8,7 @@ import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import state from '../../stores/state';
 import { etaContext } from '../../stores/estimates';
 import { estimateAt } from '../../eta/arrival';
+import { trackEvent } from '../../analytics';
 import { classifyAddress, describeAddress, type AddressResult, type NightRoute } from '../../utils/addressLookup';
 import { BERRY, EVERGREEN, GOLD } from './layers';
 
@@ -97,6 +98,7 @@ export const showAddressResult = (
 ) => {
   const result = classifyAddress({ lon: point.longitude!, lat: point.latitude! }, routes, FIRCREST_BOUNDARY);
   const message = describeAddress(streetOf(name), result, (match) => estimateAt(match.m, etaContext(match.nightId)));
+  trackEvent(`address-`);
   layer.removeAll();
   layer.addMany(resultGraphics(point, result));
   view.openPopup({ title: message.title, content: popupContent(message.lines), location: point });
