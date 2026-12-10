@@ -1,0 +1,56 @@
+.button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  color: #14452f;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The chip stays slim; its hit area grows to 44px. */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.button:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+  box-shadow: var(--focus-halo);
+}
+
+.body {
+  display: grid;
+  gap: 14px;
+  color: #1b2b24;
+}
+
+.body h3 {
+  margin: 0 0 4px;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 1.05rem;
+  color: #14452f;
+}
+
+.body p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.body p + p {
+  margin-top: 8px;
+}
+
+.fine {
+  font-size: 0.875rem;
+  color: #4a5b53;
+}

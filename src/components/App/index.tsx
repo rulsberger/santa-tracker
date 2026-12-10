@@ -43,6 +43,7 @@ import { FollowToggle } from '../FollowToggle';
 import { PauseToggle } from '../PauseToggle';
 import { availableBasemaps, resolveBasemap } from '../TrackerScene/basemaps';
 import { MapChips } from '../MapChips';
+import { HelpButton, HelpDialog } from '../HelpDialog';
 import { WeatherWidget } from '../WeatherWidget';
 import { SnowOverlay } from '../SnowOverlay';
 import effects from '../../stores/effects';
@@ -223,6 +224,7 @@ const App = observer(() => {
     <MapChips>
       <NightSwitcher nights={options} value={showAll ? ALL : night.id} onChange={choose} compact></NightSwitcher>
       {canShow3d && <ViewToggle value={viewMode} onChange={chooseView}></ViewToggle>}
+      <HelpButton></HelpButton>
     </MapChips>
   );
 
@@ -304,6 +306,7 @@ const App = observer(() => {
         </Stage>
         <AppFooter></AppFooter>
         <ErrorAlert></ErrorAlert>
+        <HelpDialog></HelpDialog>
       </calcite-shell>
     </>
   );

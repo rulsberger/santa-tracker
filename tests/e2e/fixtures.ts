@@ -7,6 +7,7 @@ import { test as base, expect } from '@playwright/test';
  */
 export const test = base.extend({
   page: async ({ page }, use) => {
+    await page.addInitScript(() => localStorage.setItem('santa.helpSeen', '1'));
     await page.route('**/sharing/oauth2/authorize**', (route) => route.abort());
     await use(page);
   }
