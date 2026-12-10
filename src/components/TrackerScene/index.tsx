@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { cloneElement, isValidElement, useEffect, type ReactNode, useRef, useState } from 'react';
 import Map from '@arcgis/core/Map';
 import Basemap from '@arcgis/core/Basemap';
 import Ground from '@arcgis/core/Ground';
@@ -22,17 +22,18 @@ import { applySceneLighting, applySceneWeather, setSceneEvening, setSceneFlat } 
 import effects from '../../stores/effects';
 import readiness from '../../stores/readiness';
 import type { TrackerMapProps } from '../TrackerMap';
+import { MapTools } from '../MapTools';
 
 import '@arcgis/map-components/components/arcgis-scene';
-import '@arcgis/map-components/components/arcgis-basemap-gallery';
 import '@arcgis/map-components/components/arcgis-compass';
-import '@arcgis/map-components/components/arcgis-daylight';
-import '@arcgis/map-components/components/arcgis-expand';
 import '@arcgis/map-components/components/arcgis-navigation-toggle';
 import '@arcgis/map-components/components/arcgis-search';
 import '@arcgis/map-components/components/arcgis-zoom';
 
 const TILT_DEGREES = 50;
+
+/** Galleries already given the scene's basemaps; a gallery remounted by a phone/desktop switch is not one of them. */
+const wiredGalleries = new WeakSet<HTMLArcgisBasemapGalleryElement>();
 
 interface SceneParts {
   scene: Map;
@@ -98,6 +99,12 @@ const TrackerScene = ({
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
   }, []);
+  // On phones the Map tools chip joins the chip row (night switcher, 2D | 3D) so it stays above the bottom sheet; on
+  // wider screens it heads the control stack at the bottom-left.
+  const toolsProps = { galleryRef: availableBasemaps().length > 1 ? galleryRef : undefined, showMove: phone };
+  const chips = isValidElement<{ children?: ReactNode }>(viewToggle)
+    ? cloneElement(viewToggle, undefined, viewToggle.props.children, phone ? <MapTools {...toolsProps} /> : null)
+    : viewToggle;
   const contentRef = useRef<ReturnType<typeof buildNightsLayers> | null>(null);
   const sceneRef = useRef<SceneParts | null>(null);
   // Latest framing inputs, read by the view-ready handler without rebuilding the scene when they change.
@@ -105,6 +112,21 @@ const TrackerScene = ({
   useEffect(() => {
     frame.current = { route, showAll, visibleNight, nightId, live, basemap };
   }, [route, showAll, visibleNight, nightId, live, basemap]);
+
+  // Crossing the phone breakpoint moves Map tools, which mounts a fresh gallery.
+  useEffect(() => {
+    const gallery = galleryRef.current;
+    const parts = sceneRef.current;
+    if (!gallery || !parts || wiredGalleries.has(gallery)) return;
+    gallery.source = new LocalBasemapsSource({ basemaps: Object.values(parts.basemaps) as Basemap[] });
+    const onGallery = () => {
+      const id = (gallery.activeBasemap as Basemap | undefined)?.id as SceneBasemap | undefined;
+      if (id && id in parts.basemaps && id !== state.sceneBasemap) state.setSceneBasemap(id);
+    };
+    gallery.addEventListener('arcgisPropertyChange', onGallery);
+    wiredGalleries.add(gallery);
+    return () => gallery.removeEventListener('arcgisPropertyChange', onGallery);
+  }, [phone]);
 
   useEffect(() => {
     if (!sceneRef.current) return;
@@ -157,6 +179,7 @@ const TrackerScene = ({
     if (gallery) {
       gallery.source = new LocalBasemapsSource({ basemaps: Object.values(basemaps) });
       gallery.addEventListener('arcgisPropertyChange', onGallery);
+      wiredGalleries.add(gallery);
     }
     setSceneFlat(undefined, applyBasemap(sceneRef.current, frame.current.basemap) !== 'streets');
     installPopupTheme(el);
@@ -280,27 +303,15 @@ const TrackerScene = ({
         popupDisabled
         resultGraphicDisabled
       ></arcgis-search>
-      {viewToggle}
-      <div
-        slot='bottom-left'
-        style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: phone ? 24 : 90 }}
-      >
-        {availableBasemaps().length > 1 && (
-          <arcgis-expand expandIcon='basemap' collapseTooltip='Close' expandTooltip='3D basemap'>
-            <arcgis-basemap-gallery ref={galleryRef}></arcgis-basemap-gallery>
-          </arcgis-expand>
-        )}
-        <arcgis-expand expandIcon='brightness'>
-          <arcgis-daylight hideDatePicker hidePlayButtons></arcgis-daylight>
-        </arcgis-expand>
-        {!phone && (
-          <>
-            <arcgis-compass></arcgis-compass>
-            <arcgis-navigation-toggle></arcgis-navigation-toggle>
-            <arcgis-zoom></arcgis-zoom>
-          </>
-        )}
-      </div>
+      {chips}
+      {!phone && (
+        <div slot='bottom-left' style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 90 }}>
+          <MapTools {...toolsProps} compact></MapTools>
+          <arcgis-compass></arcgis-compass>
+          <arcgis-navigation-toggle></arcgis-navigation-toggle>
+          <arcgis-zoom></arcgis-zoom>
+        </div>
+      )}
     </arcgis-scene>
   );
 };

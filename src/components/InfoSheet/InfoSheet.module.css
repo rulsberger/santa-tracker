@@ -22,7 +22,8 @@
 }
 .sheet[data-snap='half'] {
   height: auto;
-  max-height: 58%;
+  /* On short phones, stop under the search and chip rows instead of covering them. */
+  max-height: min(58%, calc(100% - 225px));
 }
 .sheet[data-snap='full'] {
   height: 72%;
