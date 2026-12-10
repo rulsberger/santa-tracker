@@ -85,6 +85,7 @@ Set these environment variables in the Netlify site (_Site configuration → Env
 - `VITE_ARCGIS_API_KEY`
 - `VITE_GOOGLE_TILES_API_KEY`
 - `VITE_GOOGLE_TILES_ENABLED` (`true`)
+- `VITE_GOATCOUNTER_CODE` (your GoatCounter site code; cookie-free visit counts in production builds only, skipped when the browser sends Do Not Track; the footer then says visits are counted)
 - `SANTA_MODEL_URL` (optional): where the build downloads the licensed, git-ignored `santa.glb` from (`scripts/fetch-santa-model.mjs`, run after `npm run build`). For example `https://labsdev.esri.com/santa-tracker/models/santa.glb`.
 
 These are bundled into public JS, so restrict both keys by referrer to the production domains and the preview pattern `https://*--fircrestsantatracker.netlify.app/*`.

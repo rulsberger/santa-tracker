@@ -1,4 +1,5 @@
 import { cloneElement, isValidElement, useEffect, type ReactNode, useRef, useState } from 'react';
+import { trackEvent } from '../../analytics';
 import Map from '@arcgis/core/Map';
 import Basemap from '@arcgis/core/Basemap';
 import Ground from '@arcgis/core/Ground';
@@ -121,7 +122,10 @@ const TrackerScene = ({
     gallery.source = new LocalBasemapsSource({ basemaps: Object.values(parts.basemaps) as Basemap[] });
     const onGallery = () => {
       const id = (gallery.activeBasemap as Basemap | undefined)?.id as SceneBasemap | undefined;
-      if (id && id in parts.basemaps && id !== state.sceneBasemap) state.setSceneBasemap(id);
+      if (id && id in parts.basemaps && id !== state.sceneBasemap) {
+        trackEvent(`basemap-${id}`);
+        state.setSceneBasemap(id);
+      }
     };
     gallery.addEventListener('arcgisPropertyChange', onGallery);
     wiredGalleries.add(gallery);
@@ -174,7 +178,10 @@ const TrackerScene = ({
     const gallery = galleryRef.current;
     const onGallery = () => {
       const id = (gallery?.activeBasemap as Basemap | undefined)?.id as SceneBasemap | undefined;
-      if (id && id in basemaps && id !== state.sceneBasemap) state.setSceneBasemap(id);
+      if (id && id in basemaps && id !== state.sceneBasemap) {
+        trackEvent(`basemap-${id}`);
+        state.setSceneBasemap(id);
+      }
     };
     if (gallery) {
       gallery.source = new LocalBasemapsSource({ basemaps: Object.values(basemaps) });

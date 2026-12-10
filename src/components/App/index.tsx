@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { startDwellEvents, trackEvent } from '../../analytics';
 import { observer } from 'mobx-react-lite';
 import { ErrorAlert } from '../ErrorAlert';
 import { TrackerMap } from '../TrackerMap';
@@ -130,6 +131,7 @@ const App = observer(() => {
   }, [canShow3d]);
   const chooseView = (mode: ViewMode) => {
     if (mode === viewMode) return;
+    trackEvent(`view-${mode}`);
     setLeaving(viewMode);
     setSwitchCount((n) => n + 1);
     setSwitchRevealed(false);
@@ -144,6 +146,7 @@ const App = observer(() => {
   const options = useMemo(() => [{ id: ALL, label: 'Fircrest' }, ...demoNights], []);
   const choose = (id: string) => {
     state.setFollowSanta(false);
+    trackEvent(`night-${id}`);
     setShowAll(id === ALL);
     if (id !== ALL) setNightId(id);
     // Choosing Fircrest again acts as a home button and re-frames the view.
@@ -151,6 +154,7 @@ const App = observer(() => {
   };
 
   useEffect(() => effects.startWeather(), []);
+  useEffect(() => startDwellEvents(), []);
   useEffect(() => readiness.startTimeout(readViewMode() === '3d' ? SCENE_READY_TIMEOUT_MS : undefined), []);
 
   const live = state.liveMode;
