@@ -24,8 +24,8 @@ export const createSearchSource = () =>
     // The service metadata advertises "Single Line Input", but the endpoint only honors "SingleLine" (the other
     // returns a country-level "US" match).
     singleLineFieldName: 'SingleLine',
-    // Bias unqualified street addresses to Fircrest; otherwise "115 Ramsdell St" resolves to a country-level match.
-    suffix: ', Fircrest, WA',
+    // No suffix: it is applied to suggestions too and ruins partial input. The widget sends the view centre as the
+    // location bias, which already ranks Fircrest first for unqualified street addresses.
     // No extent filter: the anonymous geocoder returns zero candidates when searchExtent is sent. Addresses outside
     // Fircrest are handled by classifyAddress instead.
     maxResults: 5,
@@ -98,7 +98,7 @@ export const showAddressResult = (
 ) => {
   const result = classifyAddress({ lon: point.longitude!, lat: point.latitude! }, routes, FIRCREST_BOUNDARY);
   const message = describeAddress(streetOf(name), result, (match) => estimateAt(match.m, etaContext(match.nightId)));
-  trackEvent(`address-`);
+  trackEvent(`address-${result.kind}`);
   layer.removeAll();
   layer.addMany(resultGraphics(point, result));
   view.openPopup({ title: message.title, content: popupContent(message.lines), location: point });

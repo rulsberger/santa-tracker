@@ -201,9 +201,12 @@ const TrackerScene = ({
       showAddressResult(el.view, resultLayer, nights, geometry, result.name);
     };
     const onClear = () => clearAddressResult(el.view, resultLayer);
+    // The chase rewrites the camera every frame, which cancels the search's fly-to and its select-result event.
+    const onSearchStart = () => state.setFollowSanta(false);
     if (search) {
       search.sources.removeAll();
       search.sources.add(createSearchSource());
+      search.addEventListener('arcgisSearchStart', onSearchStart);
       search.addEventListener('arcgisSelectResult', onSelect as EventListener);
       search.addEventListener('arcgisSearchClear', onClear);
     }
@@ -256,6 +259,7 @@ const TrackerScene = ({
       unbind();
       gallery?.removeEventListener('arcgisPropertyChange', onGallery);
       el.removeEventListener('arcgisViewReadyChange', onReady);
+      search?.removeEventListener('arcgisSearchStart', onSearchStart);
       search?.removeEventListener('arcgisSelectResult', onSelect as EventListener);
       search?.removeEventListener('arcgisSearchClear', onClear);
       // Destroying a map under a live SceneView breaks its render loop. When the element is being removed the
