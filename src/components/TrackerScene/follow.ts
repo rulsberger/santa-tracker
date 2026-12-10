@@ -6,6 +6,7 @@ import tracker from '../../stores/tracker';
 import { smoothedSleigh } from '../../stores/glide';
 import { routeHeading, santaModelRequested } from '../TrackerMap/layers';
 import type { Route } from '../../eta/route';
+import type { LonLat } from '../../eta/geometry';
 
 /** Looks ahead along the route from behind and above, rather than straight down. */
 export const CHASE_TILT = 65;
@@ -20,6 +21,21 @@ const HEADING_TAU_MS = 1500;
 /** The camera looks this far (meters) each side of the sleigh to pick its heading, so it ignores small wiggles. */
 const CAMERA_HEADING_SPAN_M = 60;
 const M_PER_DEG = 111320;
+/**
+ * The chase camera aims this far ahead of Santa along his heading, as a fraction of its ground distance to him, so he
+ * sits below the middle of the screen with more of the road ahead in view. 0 aims straight at him.
+ */
+export const AIM_AHEAD_FRACTION = 0.3;
+/** Time constant for easing from where the fly-in left the aim point to the chase's aim point. */
+const AIM_EASE_MS = 800;
+
+/** Meters from `from` to `to` measured along compass `heading` (positive when `to` is ahead). */
+export const alongHeading = (from: LonLat, to: LonLat, heading: number) => {
+  const rad = (heading * Math.PI) / 180;
+  const east = (to.lon - from.lon) * M_PER_DEG * Math.cos((from.lat * Math.PI) / 180);
+  const north = (to.lat - from.lat) * M_PER_DEG;
+  return east * Math.sin(rad) + north * Math.cos(rad);
+};
 
 /** The heading equivalent to `target` that is nearest `current`, so the camera never spins the long way past north. */
 export const unwrapHeading = (current: number, target: number) =>
@@ -44,19 +60,25 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
     cancelAnimationFrame(frame);
   };
 
-  const chase = (token: number) => {
+  const chase = (token: number, aim: LonLat) => {
     const first = smoothedSleigh(performance.now());
     if (!first) return;
-    // Hold whatever distance the fly-in settled at, as a ground offset behind the sleigh plus a height.
     const cam = view.camera;
     const cosLat = Math.cos((first.lat * Math.PI) / 180);
+    // Hold the distance the fly-in settled at, measured to the point it aimed at (where Santa was when it started;
+    // he has moved on since), as a ground offset plus a height.
     const back = Math.hypot(
-      (cam.position.latitude! - first.lat) * M_PER_DEG,
-      (cam.position.longitude! - first.lon) * M_PER_DEG * cosLat
+      (cam.position.latitude! - aim.lat) * M_PER_DEG,
+      (cam.position.longitude! - aim.lon) * M_PER_DEG * cosLat
     );
     const z = cam.position.z!;
     let heading = cam.heading;
-    let last = performance.now();
+    // Start from where the fly-in left the aim (behind Santa by however far he moved during it) and ease to the
+    // chase's aim a little ahead of him, so the camera neither jumps nor stays aimed behind him.
+    const lead = back * AIM_AHEAD_FRACTION;
+    const startOffset = alongHeading(first, aim, heading);
+    const startedAt = performance.now();
+    let last = startedAt;
     const step = (now: number) => {
       if (token !== run || !state.followSanta) return;
       const pos = smoothedSleigh(now);
@@ -64,10 +86,11 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
       if (pos && snap) {
         heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh, CAMERA_HEADING_SPAN_M), now - last);
         const rad = (heading * Math.PI) / 180;
+        const ahead = lead + (startOffset - lead) * Math.exp(-(now - startedAt) / AIM_EASE_MS);
         view.camera = new Camera({
           position: new Point({
-            longitude: pos.lon - (back * Math.sin(rad)) / (M_PER_DEG * cosLat),
-            latitude: pos.lat - (back * Math.cos(rad)) / M_PER_DEG,
+            longitude: pos.lon + ((ahead - back) * Math.sin(rad)) / (M_PER_DEG * cosLat),
+            latitude: pos.lat + ((ahead - back) * Math.cos(rad)) / M_PER_DEG,
             z
           }),
           heading,
@@ -96,7 +119,7 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
         },
         { duration: FLY_IN_MS }
       )
-      .then(() => token === run && state.followSanta && chase(token))
+      .then(() => token === run && state.followSanta && chase(token, pos))
       .catch(() => {
         /* superseded by the viewer; nothing to do */
       });
@@ -110,7 +133,9 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
   const dispose = reaction(
     () => [state.followSanta, Boolean(tracker.snapshot?.snapped)],
     ([on]) => (on ? begin() : stopLoop()),
-    { fireImmediately: true }
+    // Compare the values: the array is new on every tracker update, and comparing it by identity restarted the fly-in
+    // about once a second, so the camera eased in and out toward Santa and the per-frame chase never took over.
+    { fireImmediately: true, equals: (a, b) => a[0] === b[0] && a[1] === b[1] }
   );
   const gestures = (['drag', 'mouse-wheel', 'key-down'] as const).map((type) => view.on(type, stopFollow));
   const interacting = view.watch('interacting', (now: boolean) => now && stopFollow());
