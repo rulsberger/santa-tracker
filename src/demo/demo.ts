@@ -4,6 +4,8 @@ import type { DriveOptions } from '../../tools/sim/simulate';
 import { MockSource } from '../source/mock';
 import { wednesdayRoute, wednesdaySegments } from '../data/routes/wednesday';
 import { thursdayRoute, thursdaySegments } from '../data/routes/thursday';
+import { wednesdayGround } from '../data/routes/wednesday.ground';
+import { thursdayGround } from '../data/routes/thursday.ground';
 import type { RouteSegment } from '../data/routes/types';
 
 /** Real sleigh routes digitized from the city's maps (see tools/route-digitizer). */
@@ -13,6 +15,9 @@ export const demoRoute: Route = new Route(wednesdayRoute);
 const at = (route: Route, f: number) => Math.round(route.length * f);
 
 export const southRoute: Route = new Route(thursdayRoute);
+
+demoRoute.ground = wednesdayGround;
+southRoute.ground = thursdayGround;
 
 export interface Night {
   id: 'north' | 'south';

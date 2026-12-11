@@ -3,7 +3,7 @@ import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 import { renderCoordinateTransformAt } from '@arcgis/core/views/3d/webgl';
 import tracker from '../../stores/tracker';
 import readiness from '../../stores/readiness';
-import { smoothedSleigh } from '../../stores/glide';
+import { smoothedGround, smoothedSleigh } from '../../stores/glide';
 import { routeHeading, santaModelRequested, markSantaModelFailed } from '../TrackerMap/layers';
 import { easeHeading } from './follow';
 import { createGroundTracker } from './ground';
@@ -309,7 +309,7 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     const snap = tracker.snapshot;
     if (!pos || !snap) return input;
 
-    const ground = groundUnder.at(pos.lon, pos.lat, now);
+    const ground = smoothedGround(now) ?? groundUnder.at(pos.lon, pos.lat, now);
     if (ground === undefined) return input;
     heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh), now - lastHeadingAt);
     lastHeadingAt = now;

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Route } from '../../../src/eta/route';
 import { wednesdayRoute, wednesdaySegments } from '../../../src/data/routes/wednesday';
 import { thursdayRoute, thursdaySegments } from '../../../src/data/routes/thursday';
+import { wednesdayGround } from '../../../src/data/routes/wednesday.ground';
+import { thursdayGround } from '../../../src/data/routes/thursday.ground';
 
 describe.each([
   ['Wednesday', wednesdayRoute, wednesdaySegments],

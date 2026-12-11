@@ -49,6 +49,14 @@ const glide = new Glide();
 let glideRoute: Route | undefined;
 let held: LonLat | undefined;
 
+/** The baked ground elevation under the smoothed sleigh at `now`, or undefined when pinned or not baked. */
+export const smoothedGround = (now: number): number | undefined => {
+  if (new URLSearchParams(location.search).has('at')) return undefined;
+  const route = tracker.route;
+  const m = route && !state.santaPaused ? glide.at(now) : undefined;
+  return m === undefined ? undefined : route?.groundAt(m);
+};
+
 /** The tracker's sleigh position smoothed for drawing at `now` (performance.now()); frozen while Santa is paused. */
 export const smoothedSleigh = (now: number): LonLat | undefined => {
   const pin = new URLSearchParams(location.search).get('at')?.split(',').map(Number);

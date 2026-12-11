@@ -57,11 +57,14 @@ module after an edit; touch the file's `LastWriteTime` and re-check the served s
 
 - Ground polled every 150 ms with a glide: performance worse, not kept.
 - GPU depth probe nudging a ground offset: overshot ("far off the ground"), now opt-in as `?probe`.
-- Baking mesh height into the route (planned, not done): measurements above show it would not fix burial.
-- Idea not built: query terrain along the next ~50 m of route in one call and interpolate his height by chainage every
-  frame, plus about 1 m lift.
+- Baked terrain heights (`src/data/routes/<night>.ground.ts`, every 5 m of chainage, from `tools/bake-ground/bake.js`)
+  and interpolated by chainage each frame (`Route.groundAt`, `smoothedGround` in `stores/glide.ts`). This removes
+  the query lag; it bakes terrain, not mesh, because the pinned heights already looked right. Needs checking on the
+  four problem spots while he moves.
+- SDK depth is not simple perspective depth, and a plain logarithmic decode did not fit either (raw z about 0.49 at
+  his head and 0.45 at his feet). Encoding still unknown.
 
 ## Open questions
 
-- Why the SDK depth ratio reads nearer than him on open ground.
+- The real encoding of the SDK depth texture (why the ratio reads nearer or farther than him on open ground).
 - Whether burial is polling lag, mesh versus terrain mismatch locally, or the model's foot origin.
