@@ -153,12 +153,56 @@
 
 .attribution {
   grid-column: 2;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 0.5625rem;
   line-height: 1.2;
   opacity: 0.8;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.attributionLine {
+  display: inline-block;
+}
+
+.attribution[data-overflowing] .attributionLine {
+  animation: attribution-glide var(--scroll-time, 10s) ease-in-out infinite alternate;
+}
+
+@keyframes attribution-glide {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(var(--shift, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attribution[data-overflowing] {
+    text-overflow: ellipsis;
+  }
+  .attribution[data-overflowing] .attributionLine {
+    animation: none;
+  }
+}
+
+.attributionFull {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.disclaimerShort {
+  display: none;
 }
 
 .disclaimer {
@@ -167,12 +211,15 @@
   padding-right: 160px;
 }
 @media (max-width: 900px) {
+  .disclaimerFull {
+    display: none;
+  }
+  .disclaimerShort {
+    display: inline;
+  }
   .disclaimer {
     padding-right: 0;
     text-align: left;
-  }
-  .attribution {
-    white-space: normal;
   }
 }
 
