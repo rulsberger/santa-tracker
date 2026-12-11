@@ -27,6 +27,12 @@ export const GOLD = '#d99b26';
 
 /** Height of the placeholder sleigh object in 3D, in meters. */
 const SLEIGH_HEIGHT_M = 45;
+/** Where the badge's leader line starts: just above the animated Santa's head (he is 4.6 m tall). */
+const BADGE_HEIGHT_M = 6;
+/** The badge graphic's `role` attribute, so a click on it can be told apart from other graphics. */
+export const SANTA_BADGE_ROLE = 'santa-badge';
+/** The badge sits on the animated Santa when the model is on, otherwise on top of the fallback cone. */
+const badgeHeight = () => (santaModelRequested() ? BADGE_HEIGHT_M : SLEIGH_HEIGHT_M);
 /** Distance either side of Santa used to read the direction of travel from the route. */
 const HEADING_SPAN_M = 15;
 
@@ -233,8 +239,8 @@ const santaPointerSymbol = () => ({
       font: { weight: 'bold' as const }
     }
   ],
-  // Floats above the cone on a leader line and keeps a constant screen size, so Santa is findable when zoomed out.
-  verticalOffset: { screenLength: 70, maxWorldLength: 600, minWorldLength: 30 },
+  // Floats above Santa on a short leader line and keeps a constant screen size, so he is findable when zoomed out.
+  verticalOffset: { screenLength: 26, maxWorldLength: 600, minWorldLength: 4 },
   callout: { type: 'line' as const, size: 2, color: BERRY }
 });
 
@@ -298,11 +304,12 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     symbol: sleighSymbol(mode),
     visible: false
   });
-  // 3D only: a labeled pointer above the cone, moved and hidden together with the sleigh.
+  // 3D only: a labeled pointer above Santa, moved and hidden together with the sleigh.
   const pointer =
     mode === '3d'
       ? new Graphic({
-          geometry: first ? toPoint(first, SLEIGH_HEIGHT_M) : undefined,
+          geometry: first ? toPoint(first, badgeHeight()) : undefined,
+          attributes: { role: SANTA_BADGE_ROLE },
           symbol: santaPointerSymbol() as unknown as Graphic['symbol'],
           visible: false
         })
@@ -331,6 +338,9 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   };
 
   let active: string | undefined;
+  let snapped = false;
+  /** The cone only draws as the fallback: with the animated Santa it would float above his head. */
+  const showCone = () => mode !== '3d' || !santaModelRequested();
   let heading: number | undefined;
   /** Whether the current sleigh symbol was built as the 1 m stand-in for the animated Santa. */
   let builtForModel: boolean | undefined;
@@ -339,8 +349,9 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     const night = active ? progress.get(active) : undefined;
     if (!night || !snap) return;
     paintSegments(night, snap.mHigh, isShown(active as string));
-    sleigh.visible = Boolean(snap.snapped);
-    if (pointer) pointer.visible = sleigh.visible;
+    snapped = Boolean(snap.snapped);
+    sleigh.visible = snapped && showCone();
+    if (pointer) pointer.visible = snapped;
     if (mode === '3d') {
       const next = routeHeading(night.route, snap.mHigh);
       // Replacing the symbol re-uploads it to the GPU, so only do it when the turn is visible.
@@ -353,16 +364,17 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
         heading = next;
         builtForModel = santaModelRequested();
         sleigh.symbol = sleighSymbol(mode, next) as unknown as typeof sleigh.symbol;
+        sleigh.visible = snapped && showCone();
       }
     }
   };
   /** Moves the sleigh (and pointer) along the smoothed path; runs every frame while live. */
   const moveSleigh = () => {
-    if (!sleigh.visible) return;
+    if (!snapped) return;
     const pos = smoothedSleigh(performance.now());
     if (!pos) return;
     sleigh.geometry = toPoint(pos, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);
-    if (pointer) pointer.geometry = toPoint(pos, SLEIGH_HEIGHT_M);
+    if (pointer) pointer.geometry = toPoint(pos, badgeHeight());
   };
   /** Live: the night the tracker follows. Other nights go back to a full upcoming route and the sleigh is hidden. */
   const setActiveNight = (id: string) => {
@@ -372,6 +384,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
       if (nightId === id) continue;
       paintSegments(p, 0, isShown(nightId));
     }
+    snapped = false;
     sleigh.visible = false;
     if (pointer) pointer.visible = false;
     applySnapshot();
