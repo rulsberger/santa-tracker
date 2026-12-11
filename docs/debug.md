@@ -1,7 +1,8 @@
 # Debugging Santa's placement and occlusion (3D scene)
 
-Status: open. Santa sometimes walks below the street on hills and on Buena Vista, and the SDK-depth occlusion test
-(`?depth=…`) is unreliable. Notes for review.
+Status: open. Santa sometimes walks below the street on hills and on Buena Vista. The SDK-depth occlusion code
+(`?depth=…`, `?probe`) was removed from the app for now (it lives in commit ddaefd3); the notes below stay for review.
+Baked ground heights did not fix the burial, and neither did `LIFT_M` of +1 or -1 m.
 
 ## Reference points (problem spots)
 
@@ -40,7 +41,7 @@ Use `&speed=1` for pinned tests: Santa disappears when the demo replay ends (the
 | Pin one gesture                | add `&clip=<name>`                            |
 | Performance readout            | add `&perf`                                   |
 
-`?depth=…` is read every frame, so `history.replaceState` can change it live. Vite on Windows sometimes serves a stale
+Vite on Windows sometimes serves a stale
 module after an edit; touch the file's `LastWriteTime` and re-check the served source.
 
 ## Occlusion findings
@@ -67,4 +68,4 @@ module after an edit; touch the file's `LastWriteTime` and re-check the served s
 ## Open questions
 
 - The real encoding of the SDK depth texture (why the ratio reads nearer or farther than him on open ground).
-- Whether burial is polling lag, mesh versus terrain mismatch locally, or the model's foot origin.
+- Whether burial is (no longer polling lag, since baked heights match the live queries), mesh versus terrain mismatch locally, or the model's foot origin.
