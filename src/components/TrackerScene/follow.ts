@@ -4,7 +4,7 @@ import { watch } from '@arcgis/core/core/reactiveUtils';
 import { reaction } from 'mobx';
 import state from '../../stores/state';
 import tracker from '../../stores/tracker';
-import { smoothedSleigh } from '../../stores/glide';
+import { smoothedGround, smoothedSleigh } from '../../stores/glide';
 import { routeHeading, santaModelRequested } from '../TrackerMap/layers';
 import { createGroundTracker } from './ground';
 import type { Route } from '../../eta/route';
@@ -99,7 +99,7 @@ export const startFollow = (view: __esri.SceneView, getRoute: () => Route): (() 
       if (pos && snap) {
         const dt = now - last;
         heading = easeHeading(heading, routeHeading(getRoute(), snap.mHigh, CAMERA_HEADING_SPAN_M), dt);
-        const sampled = groundUnder.at(pos.lon, pos.lat, now);
+        const sampled = smoothedGround(now) ?? groundUnder.at(pos.lon, pos.lat, now);
         if (sampled !== undefined) {
           if (ground === undefined || height === undefined) {
             ground = sampled;

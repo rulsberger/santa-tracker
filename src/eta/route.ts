@@ -84,6 +84,19 @@ export class Route {
     return this.plane.toLonLat(this.pointAt(m));
   }
 
+  /** Baked ground elevations (m) along the route, one every `stepM` metres of chainage (tools/bake-ground). */
+  ground?: { stepM: number; z: readonly number[] };
+
+  /** Baked ground elevation at chainage m, linearly interpolated, or undefined when none was baked. */
+  groundAt(m: number): number | undefined {
+    const g = this.ground;
+    if (!g || g.z.length === 0) return undefined;
+    const f = Math.max(0, Math.min(g.z.length - 1, m / g.stepM));
+    const i = Math.min(g.z.length - 2, Math.floor(f));
+    if (i < 0) return g.z[0];
+    return g.z[i] + (g.z[i + 1] - g.z[i]) * (f - i);
+  }
+
   /** Vertices of the sub-line between two chainages, for drawing traveled / upcoming parts. */
   slice(mStart: number, mEnd: number): LonLat[] {
     const a = Math.max(0, Math.min(mStart, mEnd));
