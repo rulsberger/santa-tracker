@@ -76,17 +76,19 @@ export const AppFooter = observer(() => (
         alt='Fircrest Police Department badge'
         data-testid='police-credit'
       />
-      <Attribution />
-      <span className={styles.disclaimer}>
-        <span className={styles.disclaimerFull}>
-          Estimated and unofficial. Thank you to the Fircrest Police Department for putting on the Santa Sleigh Ride!
-          Please watch from a safe spot away from the street.
+      <div className={styles.footerCopy}>
+        <Attribution />
+        <span className={styles.disclaimer}>
+          <span className={styles.disclaimerFull}>
+            Estimated and unofficial. Thank you to the Fircrest Police Department for putting on the Santa Sleigh Ride!
+            Please watch from a safe spot away from the street.
+          </span>
+          <span className={styles.disclaimerShort}>
+            Unofficial times. Thanks, Fircrest Police, for the Sleigh Ride! Please watch from a safe spot.
+          </span>
+          {counting && ' We count visits, nothing personal.'}
         </span>
-        <span className={styles.disclaimerShort}>
-          Unofficial times. Thanks, Fircrest Police, for the Sleigh Ride! Please watch from a safe spot.
-        </span>
-        {counting && ' We count visits, nothing personal.'}
-      </span>
+      </div>
     </div>
   </footer>
 ));

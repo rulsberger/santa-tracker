@@ -145,14 +145,19 @@
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
 }
 
+.footerCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .creditBadge {
-  grid-row: 1 / span 2;
   height: 48px;
   width: auto;
 }
 
 .attribution {
-  grid-column: 2;
   display: block;
   min-width: 0;
   padding: 0;
@@ -160,7 +165,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 0.5625rem;
+  font-size: 0.5rem;
   line-height: 1.2;
   opacity: 0.8;
   text-align: left;
@@ -206,7 +211,6 @@
 }
 
 .disclaimer {
-  grid-column: 2;
   text-align: center;
   padding-right: 160px;
 }
@@ -220,6 +224,8 @@
   .disclaimer {
     padding-right: 0;
     text-align: left;
+    font-size: 0.6875rem;
+    line-height: 1.3;
   }
 }
 
