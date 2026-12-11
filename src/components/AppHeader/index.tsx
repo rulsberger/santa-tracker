@@ -5,8 +5,6 @@ import styles from '../Festive/Festive.module.css';
 // Tiles repeat at natural aspect ratio and are clipped, so they cover ultrawide screens without stretching.
 const TILES = 6;
 
-/** The Fircrest PD badge, shown only once the department has approved it; see app-shell in openspec. */
-const badgeUrl: string | undefined = import.meta.env.VITE_BADGE_URL || undefined;
 const santaUrl = `${import.meta.env.BASE_URL}images/santa-avatar.png`;
 
 export interface AppHeaderProps {
@@ -18,11 +16,7 @@ export interface AppHeaderProps {
 export const AppHeader: React.FC<AppHeaderProps> = ({ statusLabel, children }) => (
   <header className={styles.header} slot='header' data-testid='app-header' data-status={statusLabel ? '' : undefined}>
     <div className={styles.avatar}>
-      {badgeUrl ? (
-        <img className={styles.badge} src={badgeUrl} alt='Fircrest Police Department badge' />
-      ) : (
-        <img className={styles.badge} src={santaUrl} alt='' />
-      )}
+      <img className={styles.badge} src={santaUrl} alt='' />
     </div>
     <div className={styles.titles}>
       <div className={styles.titleRow}>

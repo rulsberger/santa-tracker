@@ -135,18 +135,98 @@
   pointer-events: none;
 }
 
+/* Badge at the far left spanning both rows; the attribution runs on one tiny line above the centered disclaimer.
+   The disclaimer stops short of the right edge, where Netlify's free plan overlays its badge. */
 .footerText {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 16px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+}
+
+.footerCopy {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.creditBadge {
+  height: 48px;
+  width: auto;
 }
 
 .attribution {
-  flex-basis: 100%;
-  font-size: 0.6875rem;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.5rem;
+  line-height: 1.2;
   opacity: 0.8;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.attributionLine {
+  display: inline-block;
+}
+
+.attribution[data-overflowing] .attributionLine {
+  animation: attribution-glide var(--scroll-time, 10s) ease-in-out infinite alternate;
+}
+
+@keyframes attribution-glide {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(var(--shift, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attribution[data-overflowing] {
+    text-overflow: ellipsis;
+  }
+  .attribution[data-overflowing] .attributionLine {
+    animation: none;
+  }
+}
+
+.attributionFull {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.disclaimerShort {
+  display: none;
+}
+
+.disclaimer {
+  text-align: center;
+  padding-right: 160px;
+}
+@media (max-width: 900px) {
+  .disclaimerFull {
+    display: none;
+  }
+  .disclaimerShort {
+    display: inline;
+  }
+  .disclaimer {
+    padding-right: 0;
+    text-align: left;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+  }
 }
 
 @media (max-width: 600px) {

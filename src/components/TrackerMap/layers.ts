@@ -240,7 +240,7 @@ const santaPointerSymbol = () => ({
     }
   ],
   // Floats above Santa on a short leader line and keeps a constant screen size, so he is findable when zoomed out.
-  verticalOffset: { screenLength: 26, maxWorldLength: 600, minWorldLength: 4 },
+  verticalOffset: { screenLength: 64, maxWorldLength: 600, minWorldLength: 10 },
   callout: { type: 'line' as const, size: 2, color: BERRY }
 });
 
@@ -341,6 +341,10 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   let snapped = false;
   /** The cone only draws as the fallback: with the animated Santa it would float above his head. */
   const showCone = () => mode !== '3d' || !santaModelRequested();
+  /** The badge is only a finder, so it goes away while the camera chases Santa. */
+  const syncPointer = () => {
+    if (pointer) pointer.visible = snapped && !state.followSanta;
+  };
   let heading: number | undefined;
   /** Whether the current sleigh symbol was built as the 1 m stand-in for the animated Santa. */
   let builtForModel: boolean | undefined;
@@ -351,7 +355,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     paintSegments(night, snap.mHigh, isShown(active as string));
     snapped = Boolean(snap.snapped);
     sleigh.visible = snapped && showCone();
-    if (pointer) pointer.visible = snapped;
+    syncPointer();
     if (mode === '3d') {
       const next = routeHeading(night.route, snap.mHigh);
       // Replacing the symbol re-uploads it to the GPU, so only do it when the turn is visible.
@@ -394,6 +398,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   const bind = (): (() => void) => {
     if (!live) return () => undefined;
     const disposeSnapshot = reaction(() => tracker.snapshot, applySnapshot, { fireImmediately: true });
+    const disposeFollow = reaction(() => state.followSanta, syncPointer);
     let frame = requestAnimationFrame(function step() {
       moveSleigh();
       frame = requestAnimationFrame(step);
@@ -401,6 +406,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     return () => {
       cancelAnimationFrame(frame);
       disposeSnapshot();
+      disposeFollow();
     };
   };
 
