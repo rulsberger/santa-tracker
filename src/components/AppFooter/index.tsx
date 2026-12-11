@@ -2,6 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { Trees } from '../Festive/Trees';
 import state from '../../stores/state';
+import { policeBadgeUrl } from '../../policeBadge';
 import styles from '../Festive/Festive.module.css';
 
 // Tiles repeat at natural aspect ratio and are clipped, so they cover ultrawide screens without stretching.
@@ -16,17 +17,21 @@ export const AppFooter = observer(() => (
       ))}
     </div>
     <div className={styles.footerText}>
+      <img
+        className={styles.creditBadge}
+        src={policeBadgeUrl}
+        alt='Fircrest Police Department badge'
+        data-testid='police-credit'
+      />
       {state.attribution && (
         <span className={styles.attribution} data-testid='map-attribution'>
           {state.attribution}
         </span>
       )}
-      <span>
-        Estimated and unofficial. Santa and the Fircrest Police will be driving down the streets on the route, so watch
-        from a safe spot away from the street.
+      <span className={styles.disclaimer}>
+        Estimated and unofficial. Thank you to the Fircrest Police Department for putting on the Santa Sleigh Ride!
+        Please watch from a safe spot away from the street.{counting && ' We count visits, nothing personal.'}
       </span>
-      {counting && <span>We count visits, nothing personal.</span>}
-      <span>Powered by Esri • Fircrest, WA</span>
     </div>
   </footer>
 ));

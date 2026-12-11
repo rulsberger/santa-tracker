@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import state from '../../stores/state';
 import readiness from '../../stores/readiness';
 import { trackEvent } from '../../analytics';
+import { policeBadgeUrl } from '../../policeBadge';
 import styles from './HelpDialog.module.css';
 
 import '@esri/calcite-components/dist/components/calcite-dialog';
@@ -64,6 +65,14 @@ export const HelpDialog = observer(() => {
       className={styles.dialog}
     >
       <div className={styles.body}>
+        <section className={styles.partner} data-testid='help-police'>
+          <img className={styles.partnerBadge} src={policeBadgeUrl} alt='Fircrest Police Department badge' />
+          <p>
+            <strong>Thank you, Fircrest Police Department!</strong> Santa comes down our streets because of the Sleigh
+            Ride you put on for the community. This map is an unofficial, just-for-fun way for neighbors to follow
+            along.
+          </p>
+        </section>
         <section>
           <h3>Find your street</h3>
           <p>

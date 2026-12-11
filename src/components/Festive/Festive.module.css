@@ -135,18 +135,45 @@
   pointer-events: none;
 }
 
+/* Badge at the far left spanning both rows; the attribution runs on one tiny line above the centered disclaimer.
+   The disclaimer stops short of the right edge, where Netlify's free plan overlays its badge. */
 .footerText {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 16px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+}
+
+.creditBadge {
+  grid-row: 1 / span 2;
+  height: 48px;
+  width: auto;
 }
 
 .attribution {
-  flex-basis: 100%;
-  font-size: 0.6875rem;
+  grid-column: 2;
+  font-size: 0.5625rem;
+  line-height: 1.2;
   opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.disclaimer {
+  grid-column: 2;
+  text-align: center;
+  padding-right: 160px;
+}
+@media (max-width: 900px) {
+  .disclaimer {
+    padding-right: 0;
+    text-align: left;
+  }
+  .attribution {
+    white-space: normal;
+  }
 }
 
 @media (max-width: 600px) {

@@ -15,7 +15,7 @@ describe('AppHeader', () => {
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows Santa in the avatar, and no badge image, until a badge is approved', () => {
+  it('shows Santa in the avatar, not the police badge', () => {
     const { container } = render(<AppHeader />);
     const img = container.querySelector('img');
     expect(img?.getAttribute('src')).toContain('images/santa-avatar.png');
@@ -31,10 +31,10 @@ describe('AppHeader', () => {
 });
 
 describe('AppFooter', () => {
-  it('renders the disclaimer, Esri credit and decorative trees', () => {
-    const { container, getByText } = render(<AppFooter />);
+  it('renders the disclaimer, police badge and decorative trees', () => {
+    const { container, getByText, getByAltText } = render(<AppFooter />);
     expect(getByText(/Estimated and unofficial/)).toBeTruthy();
-    expect(getByText(/Powered by Esri/)).toBeTruthy();
+    expect(getByAltText('Fircrest Police Department badge')).toBeTruthy();
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
