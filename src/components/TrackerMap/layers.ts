@@ -240,7 +240,7 @@ const santaPointerSymbol = () => ({
     }
   ],
   // Floats above Santa on a short leader line and keeps a constant screen size, so he is findable when zoomed out.
-  verticalOffset: { screenLength: 40, maxWorldLength: 600, minWorldLength: 6 },
+  verticalOffset: { screenLength: 64, maxWorldLength: 600, minWorldLength: 10 },
   callout: { type: 'line' as const, size: 2, color: BERRY }
 });
 
