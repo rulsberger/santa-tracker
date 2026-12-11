@@ -27,7 +27,9 @@ and the frame.
 const Node = RenderNode.createSubclass({
   consumes: { required: ['opaque-color'] },
   produces: 'opaque-color',
-  render(inputs) { return draw(this, inputs); }
+  render(inputs) {
+    return draw(this, inputs);
+  }
 });
 new Node({ view });
 ```
@@ -45,18 +47,18 @@ new Node({ view });
 
 ## Hard-won gotchas
 
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Nothing visible, Three draws over the whole page | Three renders to the canvas by default, not the SDK FBO | `node.bindRenderTarget()`, capture `gl.getParameter(gl.FRAMEBUFFER_BINDING)`, then give a Three `WebGLRenderTarget` that framebuffer via `renderer.properties.get(target).__webglFramebuffer = fbo` |
-| State corruption between SDK and Three | Both change GL state | `renderer.resetState()` before Three draws, `node.resetWebGLState()` after |
-| Santa offset or squashed when the view has padding | `camera.viewport` excludes padding | Use the full drawing buffer (`gl.drawingBufferWidth/Height`) for viewport and offscreen size |
-| Santa sliced in half by terrain | Drawing straight into the SDK framebuffer depth-tests against terrain | Render him to his own offscreen target (own depth, transparent clear, MSAA `samples: 4`), then composite |
-| Mesh "shatters" into shards | float32 bone matrices lose precision about 6 million meters from the globe center | Keep the model matrix at the origin and put the translation in the camera view matrix (`view * T(enu translation)`) |
-| Depth precision / z-fighting | SDK near/far span the whole globe | Overwrite projection entries `[10]` and `[14]` with near/far fit around the model (about 4 body heights each way) |
-| Dark at night | SDK sun drives the scene | Use fixed Three lights (strong ambient plus a directional light) |
-| Santa disappears when shadows are off | The SDK skips custom render nodes when its direct-shadow pass is off | Keep shadows enabled (`environment.lighting.directShadowsEnabled = true`) while the node is active |
-| Floats above or sinks below the ground | `view.groundView.elevationSampler` returns coarse or "no data" (about 3.4e37) values while tiles stream | Use `view.map.ground.queryElevation(point)`, poll about every 500 ms, validate `isFinite` and `abs(z) < 9000`, and don't draw until known |
-| Photorealistic (Google) mesh missing | Env flag not set locally | `VITE_GOOGLE_TILES_ENABLED=true` plus the tiles API key |
+| Symptom                                            | Cause                                                                                                   | Fix                                                                                                                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nothing visible, Three draws over the whole page   | Three renders to the canvas by default, not the SDK FBO                                                 | `node.bindRenderTarget()`, capture `gl.getParameter(gl.FRAMEBUFFER_BINDING)`, then give a Three `WebGLRenderTarget` that framebuffer via `renderer.properties.get(target).__webglFramebuffer = fbo` |
+| State corruption between SDK and Three             | Both change GL state                                                                                    | `renderer.resetState()` before Three draws, `node.resetWebGLState()` after                                                                                                                          |
+| Santa offset or squashed when the view has padding | `camera.viewport` excludes padding                                                                      | Use the full drawing buffer (`gl.drawingBufferWidth/Height`) for viewport and offscreen size                                                                                                        |
+| Santa sliced in half by terrain                    | Drawing straight into the SDK framebuffer depth-tests against terrain                                   | Render him to his own offscreen target (own depth, transparent clear, MSAA `samples: 4`), then composite                                                                                            |
+| Mesh "shatters" into shards                        | float32 bone matrices lose precision about 6 million meters from the globe center                       | Keep the model matrix at the origin and put the translation in the camera view matrix (`view * T(enu translation)`)                                                                                 |
+| Depth precision / z-fighting                       | SDK near/far span the whole globe                                                                       | Overwrite projection entries `[10]` and `[14]` with near/far fit around the model (about 4 body heights each way)                                                                                   |
+| Dark at night                                      | SDK sun drives the scene                                                                                | Use fixed Three lights (strong ambient plus a directional light)                                                                                                                                    |
+| Santa disappears when shadows are off              | The SDK skips custom render nodes when its direct-shadow pass is off                                    | Keep shadows enabled (`environment.lighting.directShadowsEnabled = true`) while the node is active                                                                                                  |
+| Floats above or sinks below the ground             | `view.groundView.elevationSampler` returns coarse or "no data" (about 3.4e37) values while tiles stream | Use `view.map.ground.queryElevation(point)`, poll about every 500 ms, validate `isFinite` and `abs(z) < 9000`, and don't draw until known                                                           |
+| Photorealistic (Google) mesh missing               | Env flag not set locally                                                                                | `VITE_GOOGLE_TILES_ENABLED=true` plus the tiles API key                                                                                                                                             |
 
 ## Animation routine
 
@@ -72,15 +74,29 @@ new Node({ view });
 - **Rendering Three straight into the SDK framebuffer:** terrain depth slices the model.
 - **`composite-color` stage instead of `opaque-color`:** no change; the SDK reports the input as composite-color
   anyway.
-- **Occlusion by trees/buildings in front of him (depth-aware composite):** attempted by reading the SDK depth
-  texture from the bound framebuffer, sampling it in the composite shader, and hiding Santa pixels nearer than his
-  center. Sampling the SDK depth while drawing into the same framebuffer causes a GL feedback loop (fixed with a
-  second framebuffer sharing only the color texture), but after that he vanished completely and it was never made
-  to work. The linearization assumed a standard (non reversed, non log) projection and the injected depth texture
-  hack was never verified. Accepted limitation: he draws on top of anything in front of him. In practice this is
-  mostly visible with the Google photorealistic mesh (blobby trees). OSM 3D buildings (Streets 3D) look fine.
-- Ideas not tried: a custom twin without vegetation, depth via a second `RenderNode` stage that runs before
-  transparent layers, or hiding him with a stencil/mask layer.
+- **Occlusion by compositing against the SDK depth (first attempt):** reading the SDK depth texture from the bound
+  framebuffer and sampling it in the composite shader. Sampling the SDK depth while drawing into the same
+  framebuffer is a GL feedback loop, and the second-framebuffer workaround left him invisible. Superseded by the
+  working approach below.
+
+## Occlusion by trees and buildings (works)
+
+`input.getTexture(gl.DEPTH_STENCIL_ATTACHMENT)` on the `opaque-color` input is a real single-sample depth texture
+the size of the drawing buffer (`_glName` is its WebGL handle). Santa's materials (`onBeforeCompile`) sample it with
+`texelFetch` while Three draws him into its own offscreen target, so the texture is never attached to the
+framebuffer being written and there is no feedback loop. A fragment is dropped when its linear depth is more than
+about 0.4 m (plus 0.2% of the distance) behind the SDK's at the same pixel.
+
+- Both depths are linearized from the projection: the SDK's near/far come from the unrefitted projection
+  (`near = m14 / (m10 - 1)`, `far = m14 / (m10 + 1)`), his from the refitted near/far.
+- Three gets the SDK texture through a stand-in `Texture` whose `__webglTexture` and `__webglInit` are set from the
+  handle each frame (version 0, so Three only binds it).
+- Off by default (solid Santa): with the test on he ghosted even in open streets, because the mesh sits at or above his feet. `?depth=ghost` shows occluded fragments as a pale-blue screen-door ghost, `?depth=hide` drops them entirely, `?depth=show` is a diagnostic (see `debug.md`) (read per
+  frame, so `history.replaceState` flips it live).
+- Perspective views only; the test is skipped for any other projection.
+- Limits: the Google mesh trees are blobby, so he can be clipped by foliage outlines; tune the bias constants in
+  `santaNode.ts` if feet get cut on steep ground.
+- Ideas not tried: a custom twin without vegetation, or hiding him with a stencil/mask layer.
 
 ## Dev tips
 

@@ -51,6 +51,8 @@ let held: LonLat | undefined;
 
 /** The tracker's sleigh position smoothed for drawing at `now` (performance.now()); frozen while Santa is paused. */
 export const smoothedSleigh = (now: number): LonLat | undefined => {
+  const pin = new URLSearchParams(location.search).get('at')?.split(',').map(Number);
+  if (pin && pin.length === 2 && pin.every(Number.isFinite)) return { lon: pin[0], lat: pin[1] };
   const snap = tracker.snapshot;
   const route = tracker.route;
   if (route !== glideRoute) {

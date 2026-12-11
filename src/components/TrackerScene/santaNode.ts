@@ -14,7 +14,28 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/santa.glb`;
 /** His height in meters (15 ft); the model is normalized to one unit tall. */
 const SCALE = 4.6;
 /** Meters above the sampled ground his feet sit at, absorbing small terrain-sample differences. */
-const LIFT_M = 0.3;
+const LIFT_M = 0;
+/** Minimum time between ground probes; each reads one pixel back from the GPU. */
+const PROBE_GAP_MS = 100;
+/** Share of the measured gap closed per probe, so a stray reading cannot jerk him. */
+const PROBE_GAIN = 0.3;
+/** Readings beyond this are a tree, car or roof in front of his feet, not the ground. */
+const PROBE_MAX_RISE_M = 6;
+/** The probe never moves him more than this from the ground service's height. */
+const PROBE_MAX_OFFSET_M = 15;
+/** Reads the SDK depth at his feet and packs the 24-bit value into RGB. */
+const PROBE_FRAGMENT = /* glsl */ `
+uniform highp sampler2D uSdkDepth;
+uniform vec2 uPixel;
+void main() {
+  float z = texelFetch(uSdkDepth, ivec2(uPixel), 0).r;
+  float v = floor(z * 16777215.0 + 0.5);
+  float r = floor(v / 65536.0);
+  float g = floor((v - r * 65536.0) / 256.0);
+  float b = v - r * 65536.0 - g * 256.0;
+  gl_FragColor = vec4(r, g, b, 255.0) / 255.0;
+}
+`;
 /** The model faces +Z; after the Y-up to Z-up turn that is south, so turn half a circle to face north. */
 const FACING_OFFSET_DEG = 180;
 /** Gestures played in turn on the upper body while he keeps walking. `&clip=<name>` pins a single full-body clip. */
@@ -31,6 +52,79 @@ const isUpperTrack = (track: THREE.KeyframeTrack) => UPPER_BODY.test(track.name)
 export { santaModelRequested };
 
 /**
+ * Default is solid (no occlusion by the scene). `?depth=ghost` shows the occluded parts as a screen-door, icy tint,
+ * `?depth=hide` drops them entirely, `?depth=show` is a diagnostic that paints him with the measured depth ratios
+ * (R = scene/his depth, G = the same with the depth texture flipped vertically, B = his distance / 200 m).
+ */
+const OCCLUSION_MODES = { off: 0, hide: 1, show: 2, ghost: 3 } as const;
+const occlusionMode = () => {
+  const q = new URLSearchParams(window.location.search).get('depth');
+  return q && q in OCCLUSION_MODES ? OCCLUSION_MODES[q as keyof typeof OCCLUSION_MODES] : OCCLUSION_MODES.off;
+};
+
+/** Experimental: `?probe` lets a depth probe at his feet adjust his height to the mesh. Off by default (it overshot). */
+const probeEnabled = new URLSearchParams(window.location.search).has('probe');
+
+/** Meters of slack so his feet, which stand on the ground the SDK also drew, are not cut by depth quantization. */
+const OCCLUSION_BIAS_M = 0.4;
+/** The ghost tolerates more: on slopes his feet sink into the mesh a bit, and that should read as standing, not ghosted. */
+const OCCLUSION_GHOST_BIAS_M = 2.0;
+/** Extra slack per meter of distance, as the SDK's 24-bit depth gets coarser far away. */
+const OCCLUSION_BIAS_PER_M = 0.002;
+
+const OCCLUSION_DECLARATIONS = /* glsl */ `
+uniform highp sampler2D uSdkDepth;
+uniform vec2 uSdkNearFar;
+uniform vec2 uOurNearFar;
+uniform int uOcclusion;
+float santaLinearDepth(float z, vec2 nf) {
+  float ndc = z * 2.0 - 1.0;
+  return 2.0 * nf.x * nf.y / ((nf.y + nf.x) - ndc * (nf.y - nf.x));
+}
+`;
+
+/** Drops fragments that lie behind what the SDK already drew (buildings, trees, terrain) at the same pixel. */
+const OCCLUSION_TEST = /* glsl */ `
+bool santaOccluded = false;
+float santaRatio = 3.0;
+float santaFlip = 3.0;
+int santaSizeY = 0;
+float santaDist = 0.0;
+if (uOcclusion != 0) {
+  float sdkZ = texelFetch(uSdkDepth, ivec2(gl_FragCoord.xy), 0).r;
+  if (sdkZ < 1.0) {
+    float sdkLinear = santaLinearDepth(sdkZ, uSdkNearFar);
+    float ourLinear = santaLinearDepth(gl_FragCoord.z, uOurNearFar);
+    santaRatio = sdkLinear / ourLinear;
+    ivec2 sdkSize = textureSize(uSdkDepth, 0);
+    float flipZ = texelFetch(uSdkDepth, ivec2(int(gl_FragCoord.x), sdkSize.y - 1 - int(gl_FragCoord.y)), 0).r;
+    santaFlip = flipZ < 1.0 ? santaLinearDepth(flipZ, uSdkNearFar) / ourLinear : 3.0;
+    santaSizeY = sdkSize.y;
+    santaDist = ourLinear;
+    float bias = uOcclusion == 3 ? ${OCCLUSION_GHOST_BIAS_M.toFixed(2)} : ${OCCLUSION_BIAS_M.toFixed(2)};
+    santaOccluded = ourLinear > sdkLinear + bias + sdkLinear * ${OCCLUSION_BIAS_PER_M};
+  }
+  if (santaOccluded && uOcclusion == 1) discard;
+}
+`;
+
+const OCCLUSION_TINT = /* glsl */ `
+if (uOcclusion == 2) {
+  gl_FragColor.rgb = vec3(clamp(santaRatio / 2.0, 0.0, 1.0), clamp(santaFlip / 2.0, 0.0, 1.0), clamp(santaDist / 200.0, 0.0, 1.0));
+}
+if (santaOccluded) {
+  if (uOcclusion == 2) {
+    // debug colors above
+  } else {
+    // Screen-door transparency: the offscreen target has no blending to rely on.
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    if (((px.x + px.y) & 1) == 1) discard;
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.6, 0.85, 1.0), 0.7);
+  }
+}
+`;
+
+/**
  * Spike: draws the animated Santa glTF with Three.js inside the SceneView's own WebGL context through a RenderNode.
  * Returns a disposer. Position and heading come from the same smoothed sleigh the follow camera uses.
  */
@@ -45,6 +139,27 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
   let offscreen: THREE.WebGLRenderTarget | undefined;
   let quadScene: THREE.Scene | undefined;
   let quadCamera: THREE.OrthographicCamera | undefined;
+  /**
+   * The ground service is a smooth terrain model, while the Google mesh he must stand on can sit several meters
+   * higher (or lower). A 1x1 probe reads the SDK depth at his feet and nudges this offset until they meet.
+   */
+  let groundOffset = 0;
+  let probeTarget: THREE.WebGLRenderTarget | undefined;
+  let probeScene: THREE.Scene | undefined;
+  let probeUniforms: { uSdkDepth: { value: THREE.Texture | null }; uPixel: { value: THREE.Vector2 } } | undefined;
+  let probeAt = 0;
+  /** Uniforms that let his materials test against the SDK's depth; the texture is a stand-in for the SDK's own. */
+  let occlusion:
+    | {
+        texture: THREE.Texture;
+        uniforms: {
+          uSdkDepth: { value: THREE.Texture };
+          uSdkNearFar: { value: THREE.Vector2 };
+          uOurNearFar: { value: THREE.Vector2 };
+          uOcclusion: { value: number };
+        };
+      }
+    | undefined;
 
   type Ready = {
     three: typeof THREE;
@@ -93,6 +208,32 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     const ambient = new three.AmbientLight(0xffffff, 0.5);
     scene.add(group, sun, sun.target, ambient);
     const camera = new three.PerspectiveCamera();
+    const sdkDepth = new three.Texture();
+    occlusion = {
+      texture: sdkDepth,
+      uniforms: {
+        uSdkDepth: { value: sdkDepth },
+        uSdkNearFar: { value: new three.Vector2(1, 2) },
+        uOurNearFar: { value: new three.Vector2(1, 2) },
+        uOcclusion: { value: occlusionMode() }
+      }
+    };
+    const shared = occlusion.uniforms;
+    gltf.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        material.onBeforeCompile = (shader) => {
+          Object.assign(shader.uniforms, shared);
+          shader.fragmentShader = shader.fragmentShader
+            .replace('void main() {', `${OCCLUSION_DECLARATIONS}\nvoid main() {`)
+            .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${OCCLUSION_TEST}`)
+            .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${OCCLUSION_TINT}`);
+        };
+        material.customProgramCacheKey = () => 'santa-occlusion';
+        material.needsUpdate = true;
+      }
+    });
     camera.matrixAutoUpdate = false;
     camera.matrixWorldAutoUpdate = false;
     const mixer = new three.AnimationMixer(gltf.scene);
@@ -196,7 +337,7 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     }
     const enu = renderCoordinateTransformAt(
       view,
-      [pos.lon, pos.lat, ground + LIFT_M],
+      [pos.lon, pos.lat, ground + groundOffset + LIFT_M],
       SpatialReference.WGS84,
       new Array(16)
     );
@@ -220,12 +361,35 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
     camera.matrix.copy(camera.matrixWorld);
     // The SDK's near/far planes span the whole globe, which wrecks depth precision for a 4.6 m model, so fit them to him.
     const pm = camera.projectionMatrix.elements;
+    const sdkDepthHandle = (input.getTexture(gl.DEPTH_STENCIL_ATTACHMENT) as unknown as { _glName?: WebGLTexture })
+      ?._glName;
+    // Where his feet are on screen and in view space, before the near/far refit below, for the ground probe.
+    let probePixel: [number, number] | undefined;
+    const feet = new three.Vector3().setFromMatrixPosition(camera.matrixWorldInverse);
+    if (pm[11] === -1 && feet.z < 0 && sdkDepthHandle && occlusionMode() !== 0) {
+      const nx = (pm[0] * feet.x + pm[8] * feet.z) / -feet.z;
+      const ny = (pm[5] * feet.y + pm[9] * feet.z) / -feet.z;
+      if (Math.abs(nx) < 1 && Math.abs(ny) < 1) {
+        probePixel = [
+          Math.floor((nx * 0.5 + 0.5) * gl.drawingBufferWidth),
+          Math.floor((ny * 0.5 + 0.5) * gl.drawingBufferHeight)
+        ];
+      }
+    }
+    if (occlusion) {
+      const u = occlusion.uniforms;
+      const perspective = pm[11] === -1;
+      // Perspective only; the SDK's near/far come from its own, unrefitted projection.
+      u.uOcclusion.value = perspective && sdkDepthHandle ? occlusionMode() : 0;
+      if (perspective) u.uSdkNearFar.value.set(pm[14] / (pm[10] - 1), pm[14] / (pm[10] + 1));
+    }
     if (pm[11] === -1) {
       const dist = new three.Vector3().setFromMatrixPosition(camera.matrixWorld).length();
       const near = Math.max(0.1, dist - SCALE * 4);
       const far = dist + SCALE * 4;
       pm[10] = -(far + near) / (far - near);
       pm[14] = (-2 * far * near) / (far - near);
+      occlusion?.uniforms.uOurNearFar.value.set(near, far);
     }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 
@@ -271,6 +435,59 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
       quadCamera = new three.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     }
     if (offscreen.width !== w || offscreen.height !== h) offscreen.setSize(w, h);
+    if (!probeEnabled) groundOffset = 0;
+    if (occlusion && sdkDepthHandle) {
+      // Bind the SDK's own depth texture into the stand-in; it is only read while drawing into our offscreen target,
+      // never while it is attached to the framebuffer being drawn to, so there is no feedback loop.
+      const props = renderer.properties.get(occlusion.texture) as {
+        __webglTexture?: WebGLTexture;
+        __webglInit?: boolean;
+      };
+      props.__webglTexture = sdkDepthHandle;
+      props.__webglInit = true;
+    }
+    if (probeEnabled && probePixel && occlusion && quadCamera && now - probeAt > PROBE_GAP_MS) {
+      probeAt = now;
+      if (!probeTarget) {
+        probeTarget = new three.WebGLRenderTarget(1, 1, { depthBuffer: false });
+        probeUniforms = { uSdkDepth: { value: occlusion.texture }, uPixel: { value: new three.Vector2() } };
+        probeScene = new three.Scene();
+        probeScene.add(
+          new three.Mesh(
+            new three.PlaneGeometry(2, 2),
+            new three.ShaderMaterial({
+              uniforms: probeUniforms,
+              vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+              fragmentShader: PROBE_FRAGMENT,
+              blending: three.NoBlending,
+              depthTest: false,
+              depthWrite: false
+            })
+          )
+        );
+      }
+      probeUniforms!.uPixel.value.set(probePixel[0], probePixel[1]);
+      renderer.setRenderTarget(probeTarget);
+      renderer.render(probeScene!, quadCamera);
+      const rgba = new Uint8Array(4);
+      renderer.readRenderTargetPixels(probeTarget, 0, 0, 1, 1, rgba);
+      const depth = (rgba[0] * 65536 + rgba[1] * 256 + rgba[2]) / 16777215;
+      if (depth < 1) {
+        const { x: n, y: f } = occlusion.uniforms.uSdkNearFar.value;
+        const ndc = depth * 2 - 1;
+        const surface = (2 * n * f) / (f + n - ndc * (f - n));
+        const scale = surface / -feet.z;
+        const up = new three.Vector3(enu[8], enu[9], enu[10]).transformDirection(camera.matrixWorldInverse);
+        // Height of the visible surface above his feet along the ray through them; trees or cars in front give big values.
+        const rise = feet
+          .clone()
+          .multiplyScalar(scale - 1)
+          .dot(up);
+        if (Math.abs(rise) < PROBE_MAX_RISE_M) {
+          groundOffset = Math.max(-PROBE_MAX_OFFSET_M, Math.min(PROBE_MAX_OFFSET_M, groundOffset + rise * PROBE_GAIN));
+        }
+      }
+    }
     renderer.setRenderTarget(offscreen);
     renderer.setClearColor(0x000000, 0);
     renderer.clear(true, true, true);
