@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from 'mobx';
 import type { Route } from '../eta/route';
 import { RouteTracker } from '../eta/tracker';
-import type { TrackerSnapshot } from '../eta/tracker';
+import type { TrackerOptions, TrackerSnapshot } from '../eta/tracker';
 import type { PositionSource, SourceStatus } from '../source/types';
 import type { NightId } from '../data/schedule';
 
@@ -41,9 +41,9 @@ export class TrackerStore {
     this.startMs = startMs;
   }
 
-  start(route: Route, source: PositionSource, now?: () => number) {
+  start(route: Route, source: PositionSource, now?: () => number, options?: Partial<TrackerOptions>) {
     this.stop();
-    this.tracker = new RouteTracker(route);
+    this.tracker = new RouteTracker(route, options);
     this.source = source;
     this.now = now ?? Date.now;
     this.setSnapshot(this.tracker.snapshot(this.now()));

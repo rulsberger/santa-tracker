@@ -38,6 +38,7 @@ import { currentPhase } from '../../eta/phase';
 import { EstimatedSource } from '../../source/estimated';
 import type { EstimateParams } from '../../source/estimated';
 import { LiveJsonSource } from '../../source/goLive';
+import { createTrackLayerSource, isStartAnywhere, readTrackConfig } from '../../source/featureLayer';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { FollowToggle } from '../FollowToggle';
@@ -86,6 +87,8 @@ const estimateParams = (nightId: NightId): EstimateParams => {
     positionAt: flag.positionM !== undefined ? clockNow() : undefined
   };
 };
+
+const trackConfig = readTrackConfig();
 
 const App = observer(() => {
   const [nightId, setNightId] = useState<string>(demoNights[0].id);
@@ -195,6 +198,19 @@ const App = observer(() => {
       return () => {
         setClock();
         tracker.stop();
+      };
+    }
+    if (trackConfig) {
+      // Real fixes from the configured layer; the first fix may land anywhere on the route with ?startzone=any.
+      state.setPositionKind('measured');
+      tracker.start(trackedNight.route, createTrackLayerSource(trackConfig), clockNow, {
+        staleAfterMs: trackConfig.staleMs,
+        ...(isStartAnywhere(window.location.search) ? { startZone: Infinity } : {})
+      });
+      tracker.setNight(trackedNight.id, estimateParams(trackedNight.id).startedAt);
+      return () => {
+        tracker.stop();
+        state.setPositionKind('estimated');
       };
     }
     const source = new EstimatedSource(trackedNight.route, estimateParams(trackedNight.id));

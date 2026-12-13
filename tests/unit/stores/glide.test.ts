@@ -84,3 +84,53 @@ describe('Glide', () => {
     expect(g.at(20)).toBeUndefined();
   });
 });
+
+describe('Glide dead reckoning', () => {
+  const motion = (fixT: number, speed = 5, ageMs = 0, maxM = 10_000) => ({ fixT, speed, ageMs, maxM });
+
+  it('keeps moving at the reported speed after reaching the fix', () => {
+    const g = new Glide();
+    g.push(0, 0, motion(1));
+    g.push(100, 10_000, motion(2));
+    expect(g.at(20_000)).toBeCloseTo(100 + 5 * 10, 0);
+    expect(g.at(30_000)).toBeCloseTo(100 + 5 * 20, 0);
+  });
+
+  it('stops advancing after the extrapolation window and never passes the route end', () => {
+    const g = new Glide();
+    g.push(100, 0, motion(1, 5, 0, 400));
+    expect(g.at(70_000)).toBe(400);
+    const h = new Glide();
+    h.push(100, 0, motion(1, 5, 0, 10_000));
+    expect(h.at(70_000)).toBeCloseTo(100 + 5 * 70, 0);
+    expect(h.at(200_000)).toBeCloseTo(100 + 5 * 70, 0);
+  });
+
+  it('does not advance at zero speed', () => {
+    const g = new Glide();
+    g.push(100, 0, motion(1, 0));
+    expect(g.at(30_000)).toBe(100);
+  });
+
+  it('holds instead of moving backward when the next fix lands behind the drawn position', () => {
+    const g = new Glide();
+    g.push(0, 0, motion(1));
+    // Dead reckoning has drawn the sleigh 150 m on after 30 s; the next fix says only 100 m.
+    const drawn = g.at(30_000)!;
+    g.push(100, 30_000, motion(2));
+    expect(g.at(30_000)).toBeCloseTo(drawn);
+    expect(g.at(35_000)).toBeCloseTo(drawn);
+    let prev = 0;
+    for (let t = 30_000; t <= 60_000; t += 1000) {
+      const m = g.at(t)!;
+      expect(m).toBeGreaterThanOrEqual(prev);
+      prev = m;
+    }
+  });
+
+  it('counts the age the fix already had when first seen', () => {
+    const g = new Glide();
+    g.push(100, 0, motion(1, 5, 20_000));
+    expect(g.at(0)).toBeCloseTo(100 + 5 * 20, 0);
+  });
+});

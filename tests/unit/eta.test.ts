@@ -173,3 +173,35 @@ describe('addressStatus', () => {
     expect(addressStatus(route, passes, onSpur, route.length).kind).toBe('passed');
   });
 });
+
+describe('RouteTracker with measured fixes', () => {
+  it('reports the speed of the fix that last moved the sleigh', () => {
+    const t = new RouteTracker(route);
+    t.onFix({ ...route.lonLatAt(10), t: 0, speed: 5 });
+    t.onFix({ ...route.lonLatAt(300), t: 60_000, speed: 5.4 });
+    expect(t.snapshot(60_000)).toMatchObject({ speedMps: 5.4, anchorT: 60_000 });
+  });
+
+  it('has no speed when the source reports none', () => {
+    const t = new RouteTracker(route);
+    t.onFix({ ...route.lonLatAt(10), t: 0 });
+    expect(t.snapshot(0).speedMps).toBeUndefined();
+  });
+
+  it('can start mid-route with an unbounded start zone, and not by default', () => {
+    const mid = { ...route.lonLatAt(1450), t: 0 };
+    const open = new RouteTracker(route, { startZone: Infinity });
+    open.onFix(mid);
+    expect(open.snapshot(0).mHigh).toBeGreaterThan(1000);
+    const strict = new RouteTracker(route);
+    strict.onFix(mid);
+    expect(strict.snapshot(0).mHigh).toBe(0);
+  });
+
+  it('is signal lost only after the configured silence', () => {
+    const t = new RouteTracker(route, { staleAfterMs: 150_000 });
+    t.onFix({ ...route.lonLatAt(10), t: 0 });
+    expect(t.snapshot(120_000).state).toBe('live');
+    expect(t.snapshot(160_000).state).toBe('signal-lost');
+  });
+});

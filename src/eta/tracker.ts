@@ -8,6 +8,8 @@ export interface Fix {
   lat: number;
   /** Horizontal accuracy in metres. */
   acc?: number;
+  /** Device-reported ground speed in m/s, when the source knows it. */
+  speed?: number;
 }
 
 export interface TrackerOptions {
@@ -78,6 +80,10 @@ export interface TrackerSnapshot {
   offRoute: boolean;
   /** Rolling pace in m/s, floored. */
   pace: number;
+  /** Speed (m/s) reported with the fix that last moved the sleigh; undefined when the source does not report one. */
+  speedMps?: number;
+  /** Time of the fix that last moved the sleigh (epoch ms), for dead reckoning from that fix. */
+  anchorT?: number;
 }
 
 interface PaceSample {
@@ -96,6 +102,8 @@ export class RouteTracker {
   private mHigh = 0;
   private lastT = -Infinity;
   private lastGoodT = 0;
+  private curSpeed?: number;
+  private goodSpeed?: number;
   private lastFix?: LonLat;
   private lastFixT?: number;
   private snapped?: LonLat;
@@ -117,6 +125,7 @@ export class RouteTracker {
     this.lastT = fix.t;
     this.lastFix = { lon: fix.lon, lat: fix.lat };
     this.lastFixT = fix.t;
+    this.curSpeed = fix.speed;
 
     const acc = fix.acc ?? 0;
     if (acc > this.opts.maxAccuracy) return true;
@@ -172,6 +181,7 @@ export class RouteTracker {
     if (this.m - snap.m <= Math.max(this.opts.jitterMin, acc)) {
       this.behindCount = 0;
       this.lastGoodT = t;
+      this.goodSpeed = this.curSpeed;
       return;
     }
     this.behindCount++;
@@ -185,6 +195,7 @@ export class RouteTracker {
     this.m = snap.m;
     this.mHigh = Math.max(this.mHigh, snap.m);
     this.lastGoodT = t;
+    this.goodSpeed = this.curSpeed;
     this.snapped = this.route.plane.toLonLat(snap.point);
     this.samples.push({ t, m: this.mHigh });
     const cutoff = t - this.opts.paceWindowMs;
@@ -228,7 +239,9 @@ export class RouteTracker {
       lastFixT: this.lastFixT,
       snapped: this.snapped,
       offRoute,
-      pace: Math.max(this.opts.paceFloor, this.currentPace(now))
+      pace: Math.max(this.opts.paceFloor, this.currentPace(now)),
+      speedMps: this.goodSpeed,
+      anchorT: this.goodSpeed === undefined ? undefined : this.lastGoodT
     };
   }
 }
