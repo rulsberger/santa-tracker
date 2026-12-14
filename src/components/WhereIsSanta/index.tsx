@@ -49,7 +49,7 @@ export const WhereIsSanta = observer(() => {
     );
   }
   // The drawn sleigh runs ahead of the last fix, so name the street under it, not under the fix.
-  const m = Math.max(snap.mHigh, smoothedM(performance.now()) ?? 0);
+  const m = smoothedM(performance.now()) ?? snap.mHigh;
   const street =
     segments.filter((s) => s.startM <= m && s.street.trim()).pop()?.street ??
     runs.filter((r) => r.startM <= m).pop()?.street;

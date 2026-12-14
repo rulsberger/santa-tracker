@@ -352,7 +352,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     const snap = tracker.snapshot;
     const night = active ? progress.get(active) : undefined;
     if (!night || !snap) return;
-    paintSegments(night, Math.max(snap.mHigh, smoothedM(performance.now()) ?? 0), isShown(active as string));
+    paintSegments(night, smoothedM(performance.now()) ?? snap.mHigh, isShown(active as string));
     snapped = Boolean(snap.snapped);
     sleigh.visible = snapped && showCone();
     syncPointer();
@@ -378,7 +378,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     const night = active ? progress.get(active) : undefined;
     const tracked = tracker.snapshot;
     if (night && tracked) {
-      paintSegments(night, Math.max(tracked.mHigh, smoothedM(performance.now()) ?? 0), isShown(active as string));
+      paintSegments(night, smoothedM(performance.now()) ?? tracked.mHigh, isShown(active as string));
     }
     const pos = smoothedSleigh(performance.now());
     if (!pos) return;

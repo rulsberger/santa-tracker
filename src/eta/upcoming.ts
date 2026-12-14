@@ -20,7 +20,7 @@ export interface UpcomingOptions {
   ahead?: number;
   /** Chainage of a searched address; its street stays in the list with the address's own estimate. */
   pinnedM?: number;
-  /** Where the drawn sleigh is; the current street follows it when it is ahead of the last fix. */
+  /** Where the drawn sleigh is; the current street follows it, so it changes as he crosses the corner. */
   shownM?: number;
 }
 
@@ -36,7 +36,7 @@ export const currentRunIndex = (runs: StreetRun[], ctx: EtaContext, shownM?: num
   const snap = ctx.snapshot;
   if (!snap || snap.state === 'not-started') return -1;
   if (snap.state === 'finished') return runs.length;
-  const m = Math.max(snap.mHigh, shownM ?? 0);
+  const m = shownM ?? snap.mHigh;
   let idx = -1;
   runs.forEach((r, i) => {
     if (r.startM <= m) idx = i;
