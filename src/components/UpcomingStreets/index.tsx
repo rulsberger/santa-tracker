@@ -9,6 +9,7 @@ import { streetRuns } from '../../eta/streets';
 import { upcomingList } from '../../eta/upcoming';
 import type { RowStatus, UpcomingRow } from '../../eta/upcoming';
 import { etaContext } from '../../stores/estimates';
+import { smoothedM } from '../../stores/glide';
 import state from '../../stores/state';
 import { useNow } from '../useNow';
 import { useStreetsAhead } from './useStreetsAhead';
@@ -37,10 +38,11 @@ export const UpcomingStreets = observer(({ nightId, segments }: UpcomingStreetsP
 
   const ctx = etaContext(nightId, nowMs);
   const pinned = state.pinnedAddress?.nightId === nightId ? state.pinnedAddress : undefined;
-  const { rows, hiddenAfter } = upcomingList(runs, ctx, { expanded, ahead, pinnedM: pinned?.m });
+  const shownM = state.liveMode ? smoothedM(performance.now()) : undefined;
+  const { rows, hiddenAfter } = upcomingList(runs, ctx, { expanded, ahead, pinnedM: pinned?.m, shownM });
   const passedRows = expanded
     ? []
-    : upcomingList(runs, ctx, { expanded: true }).rows.filter((r) => r.status === 'passed' && !r.pinned);
+    : upcomingList(runs, ctx, { expanded: true, shownM }).rows.filter((r) => r.status === 'passed' && !r.pinned);
   const signalProblem = isUnreliable(ctx.snapshot);
   const night = SCHEDULE.nights[nightId];
 
