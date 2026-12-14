@@ -78,6 +78,9 @@ const glide = new Glide();
 let glideRoute: Route | undefined;
 let held: LonLat | undefined;
 
+/** The smoothed sleigh's chainage at `now`, so things that follow the sleigh (like his facing) turn with the drawn position. */
+export const smoothedM = (now: number): number | undefined => (tracker.route ? glide.at(now) : undefined);
+
 /** The baked ground elevation under the smoothed sleigh at `now`, or undefined when pinned or not baked. */
 export const smoothedGround = (now: number): number | undefined => {
   if (new URLSearchParams(location.search).has('at')) return undefined;
