@@ -2,6 +2,8 @@ import { Route } from '../eta/route';
 import { drive } from '../../tools/sim/simulate';
 import type { DriveOptions } from '../../tools/sim/simulate';
 import { MockSource } from '../source/mock';
+import type { TimedFix } from '../source/mock';
+import { realDriveFixes } from './realDrive';
 import { wednesdayRoute, wednesdaySegments } from '../data/routes/wednesday';
 import { thursdayRoute, thursdaySegments } from '../data/routes/thursday';
 import { wednesdayGround } from '../data/routes/wednesday.ground';
@@ -39,6 +41,22 @@ const replaySpeed = (): number => {
 const simulate = (route: Route, opts: Omit<DriveOptions, 'speed' | 'jitter' | 'seed'>, seed: number) =>
   new MockSource(drive(route, { speed: 6, jitter: 3, seed, ...opts }), { speed: replaySpeed(), tickMs: 1000 });
 
+/** Her recorded fixes (all on the route), then a simulated drive from where they stop, one fix a minute. */
+const realThenSimulated = (): TimedFix[] => {
+  const real = realDriveFixes();
+  const last = real[real.length - 1];
+  const here = demoRoute.plane.toXY(last);
+  const lastM = demoRoute.candidates(here, 0, demoRoute.length).sort((a, b) => a.distance - b.distance)[0].m;
+  const rest = drive(demoRoute, { speed: 5.4, intervalS: 60, jitter: 4, accuracy: 5, seed: 7 }).filter(
+    (f) => f.truthM > lastM
+  );
+  const tail = rest.map(({ truthM: _truthM, ...f }, i) => {
+    const t = last.t + (i + 1) * 60_000;
+    return { ...f, t, arrival: t };
+  });
+  return [...real, ...tail];
+};
+
 /** Replays a simulated night with stop-and-go, a dropout and a short detour. */
 export const demoNights: Night[] = [
   {
@@ -48,18 +66,20 @@ export const demoNights: Night[] = [
     route: demoRoute,
     segments: wednesdaySegments,
     createSource: () =>
-      simulate(
-        demoRoute,
-        {
-          dwells: [
-            { atM: at(demoRoute, 0.3), seconds: 40 },
-            { atM: at(demoRoute, 0.7), seconds: 30 }
-          ],
-          dropouts: [{ fromS: 150, toS: 200 }],
-          detour: { fromM: at(demoRoute, 0.5), toM: at(demoRoute, 0.5) + 150, offset: 80 }
-        },
-        7
-      )
+      new URLSearchParams(window.location.search).has('real')
+        ? new MockSource(realThenSimulated(), { speed: replaySpeed(), tickMs: 1000 })
+        : simulate(
+            demoRoute,
+            {
+              dwells: [
+                { atM: at(demoRoute, 0.3), seconds: 40 },
+                { atM: at(demoRoute, 0.7), seconds: 30 }
+              ],
+              dropouts: [{ fromS: 150, toS: 200 }],
+              detour: { fromM: at(demoRoute, 0.5), toM: at(demoRoute, 0.5) + 150, offset: 80 }
+            },
+            7
+          )
   },
   {
     id: 'south',

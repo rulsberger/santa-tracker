@@ -162,6 +162,8 @@ const App = observer(() => {
 
   const live = state.liveMode;
   const demo = state.positionKind === 'demo';
+  // The feed keeps running while the live view is hidden for lack of a signal, so it can bring the view back.
+  const feedOn = demo || state.goLiveFlag.live;
 
   // Without the demo, the go-live flag decides when live mode starts.
   useEffect(() => {
@@ -173,10 +175,10 @@ const App = observer(() => {
 
   // The night being tracked: the clock's active night when estimating, the viewed night in the demo replay.
   const trackedNight = useMemo(() => {
-    if (demo || !live) return night;
+    if (demo || !feedOn) return night;
     const active = currentPhase(clockNow()).nightId;
     return demoNights.find((n) => n.id === active) ?? night;
-  }, [demo, night, live]);
+  }, [demo, night, feedOn]);
 
   // Follow only exists in live 3D, so it starts off whenever live begins and ends when the view leaves 3D.
   useEffect(() => {
@@ -189,7 +191,7 @@ const App = observer(() => {
   const flagKey = JSON.stringify(state.goLiveFlag);
 
   useEffect(() => {
-    if (!live) return;
+    if (!feedOn) return;
     if (demo) {
       const source = trackedNight.createSource();
       setClock(() => source.virtualNow());
@@ -202,7 +204,6 @@ const App = observer(() => {
     }
     if (trackConfig) {
       // Real fixes from the configured layer; the first fix may land anywhere on the route with ?startzone=any.
-      state.setPositionKind('measured');
       tracker.start(trackedNight.route, createTrackLayerSource(trackConfig), clockNow, {
         staleAfterMs: trackConfig.staleMs,
         ...(isStartAnywhere(window.location.search) ? { startZone: Infinity } : {})
@@ -210,7 +211,7 @@ const App = observer(() => {
       tracker.setNight(trackedNight.id, estimateParams(trackedNight.id).startedAt);
       return () => {
         tracker.stop();
-        state.setPositionKind('estimated');
+        state.setSignal(false);
       };
     }
     const source = new EstimatedSource(trackedNight.route, estimateParams(trackedNight.id));
@@ -221,7 +222,12 @@ const App = observer(() => {
       estimatedRef.current = undefined;
       tracker.stop();
     };
-  }, [trackedNight, live, demo]);
+  }, [trackedNight, feedOn, demo]);
+
+  // A measured feed counts as a signal once a fresh fix has put Santa on the route.
+  const measuredState = state.positionKind === 'measured' ? tracker.snapshot?.state : undefined;
+  const hasSignal = measuredState !== undefined && measuredState !== 'not-started' && measuredState !== 'signal-lost';
+  useEffect(() => state.setSignal(hasSignal), [hasSignal]);
 
   // A corrected start, pace or position applies to the running estimate without restarting it.
   useEffect(() => {

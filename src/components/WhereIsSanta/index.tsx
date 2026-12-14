@@ -14,7 +14,8 @@ import styles from './WhereIsSanta.module.css';
 export const WhereIsSanta = observer(() => {
   const live = state.liveMode;
   const nightId: NightId | undefined = live ? (tracker.nightId ?? undefined) : nextNight();
-  const runs = useMemo(() => streetRuns(demoNights.find((n) => n.id === nightId)?.segments ?? []), [nightId]);
+  const segments = useMemo(() => demoNights.find((n) => n.id === nightId)?.segments ?? [], [nightId]);
+  const runs = useMemo(() => streetRuns(segments), [segments]);
   if (!nightId) return <p className={styles.line}>Thanks for watching, and Merry Christmas!</p>;
 
   const night = SCHEDULE.nights[nightId];
@@ -40,7 +41,9 @@ export const WhereIsSanta = observer(() => {
       </p>
     );
   }
-  const street = runs.filter((r) => r.startM <= snap.mHigh).pop()?.street;
+  const street =
+    segments.filter((s) => s.startM <= snap.mHigh && s.street.trim()).pop()?.street ??
+    runs.filter((r) => r.startM <= snap.mHigh).pop()?.street;
   return (
     <p className={styles.line} data-testid='where-santa'>
       In <strong>{night.neighborhood}</strong>

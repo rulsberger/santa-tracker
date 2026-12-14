@@ -19,6 +19,7 @@ import { NOT_LIVE } from '../source/goLive';
 import type { GoLiveFlag } from '../source/goLive';
 import type { NightId } from '../data/schedule';
 import { mphToMps } from '../eta/constants';
+import { readTrackConfig } from '../source/featureLayer';
 
 export interface PinnedAddress {
   nightId: NightId;
@@ -55,7 +56,9 @@ class State {
   viewLoaded: boolean = false;
   error: Error = null;
   liveMode: boolean = demoAtLoad;
-  positionKind: PositionKind = demoAtLoad ? 'demo' : 'estimated';
+  positionKind: PositionKind = demoAtLoad ? 'demo' : readTrackConfig() ? 'measured' : 'estimated';
+  /** Whether a fresh real fix is arriving; the measured source shows the live view only while it is. */
+  signal: boolean = false;
   /** The latest go-live flag; the estimate's start time and pace corrections come from here. */
   goLiveFlag: GoLiveFlag = NOT_LIVE;
   /** A searched address that stays pinned in the upcoming-streets list: the night and its chainage on the route. */
@@ -88,6 +91,8 @@ class State {
       goLiveFlag: observable,
       applyGoLiveFlag: action,
       setPositionKind: action,
+      signal: observable,
+      setSignal: action,
       error: observable,
       setError: action,
       pinnedAddress: observable,
@@ -121,12 +126,23 @@ class State {
   /** The demo replay stays on while the flag is off; otherwise the flag decides live mode. */
   applyGoLiveFlag(flag: GoLiveFlag) {
     this.goLiveFlag = flag;
-    if (this.positionKind === 'demo') return;
-    this.liveMode = flag.live;
+    this.syncLive();
+  }
+
+  /** With real fixes, no fresh signal means the schedule view rather than a stale Santa. */
+  setSignal(signal: boolean) {
+    this.signal = signal;
+    this.syncLive();
   }
 
   setPositionKind(kind: PositionKind) {
     this.positionKind = kind;
+    this.syncLive();
+  }
+
+  private syncLive() {
+    if (this.positionKind === 'demo') return;
+    this.liveMode = this.goLiveFlag.live && (this.positionKind !== 'measured' || this.signal);
   }
 
   setFollowSanta(follow: boolean) {

@@ -26,7 +26,8 @@ export const Countdown = observer(() => {
   const at = useNow(tick);
   // The demo replay is not tied to the real schedule, so a countdown to it would contradict the replay.
   const next = state.liveMode ? undefined : untilNext(at);
-  const wanted = next ? countdownTickMs(next.ms) : 60_000;
+  // Live demo replays can run faster than real time, so the clock refreshes every second while live.
+  const wanted = next ? countdownTickMs(next.ms) : state.liveMode ? 1000 : 60_000;
   if (wanted !== tick) setTick(wanted);
   const clock = `Now ${clockFormat.format(at)}`;
   const label = !next

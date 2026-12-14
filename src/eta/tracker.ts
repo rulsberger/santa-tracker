@@ -91,6 +91,9 @@ interface PaceSample {
   m: number;
 }
 
+/** Reported speeds at or below this (m/s) are treated as missing, since Field Maps often sends 0 while moving. */
+const MIN_REPORTED_SPEED = 0.5;
+
 /**
  * Pure, deterministic route-progress tracker. Feed fixes in time order with
  * onFix(); replaying a night's points rebuilds the same state as live updates.
@@ -109,6 +112,7 @@ export class RouteTracker {
   private snapped?: LonLat;
   private offCount = 0;
   private behindCount = 0;
+  private pending?: { t: number; cands: RouteProjection[] };
   private finishedSince?: number;
   private samples: PaceSample[] = [];
 
@@ -144,14 +148,51 @@ export class RouteTracker {
       return true;
     }
 
-    const snap = this.snap(p, fix.t);
+    const wasLost = this.lost;
+    const snap = wasLost ? this.reacquire(p, fix.t, offDist) : this.snap(p, fix.t);
     if (!snap || snap.distance > offDist) {
       this.offCount++;
       return true;
     }
     this.offCount = 0;
-    this.advance(snap, acc, fix.t);
+    this.pending = undefined;
+    if (wasLost) this.accept(snap, fix.t);
+    else this.advance(snap, acc, fix.t);
     return true;
+  }
+
+  private get lost(): boolean {
+    return this.offCount >= this.opts.offRouteCount;
+  }
+
+  /**
+   * After a detour the forward window can pick the wrong pass of a street the route drives twice, so a single fix
+   * is not trusted. Two consecutive fixes must lie on the route in driving order, within what the vehicle could
+   * have travelled, and the pair nearest the furthest point reached wins. Sparse feeds need this most.
+   */
+  private reacquire(p: { x: number; y: number }, t: number, offDist: number): RouteProjection | undefined {
+    const reach = (this.opts.vMax * (t - this.lastGoodT)) / 1000 + 30;
+    const cands = this.route
+      .candidates(p, 0, this.route.length)
+      .filter((c) => c.distance <= offDist && c.m >= this.m - this.opts.backAllow && c.m <= this.mHigh + reach);
+    const prev = this.pending;
+    this.pending = { t, cands };
+    if (!prev) return undefined;
+    const between = this.opts.vMax * ((t - prev.t) / 1000) + 30;
+    let best: RouteProjection | undefined;
+    let bestCost = Infinity;
+    for (const c of cands) {
+      for (const q of prev.cands) {
+        const gap = c.m - q.m;
+        if (gap < 0 || gap > between) continue;
+        const cost = c.distance + q.distance + this.opts.lambda * Math.abs(c.m - this.mHigh);
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = c;
+        }
+      }
+    }
+    return best;
   }
 
   private snap(p: { x: number; y: number }, t: number): RouteProjection | undefined {
@@ -191,11 +232,19 @@ export class RouteTracker {
     }
   }
 
+  /** The reported speed, or the speed between this fix and the last accepted one when the phone reports none (often 0). */
+  private speedFor(m: number, t: number, prev?: PaceSample): number | undefined {
+    if (this.curSpeed !== undefined && this.curSpeed > MIN_REPORTED_SPEED) return this.curSpeed;
+    if (!prev || t <= prev.t || m < prev.m) return this.curSpeed;
+    return Math.min(this.opts.vMax, (m - prev.m) / ((t - prev.t) / 1000));
+  }
+
   private accept(snap: RouteProjection, t: number): void {
+    const prev = this.samples[this.samples.length - 1];
     this.m = snap.m;
     this.mHigh = Math.max(this.mHigh, snap.m);
     this.lastGoodT = t;
-    this.goodSpeed = this.curSpeed;
+    this.goodSpeed = this.speedFor(snap.m, t, prev);
     this.snapped = this.route.plane.toLonLat(snap.point);
     this.samples.push({ t, m: this.mHigh });
     const cutoff = t - this.opts.paceWindowMs;

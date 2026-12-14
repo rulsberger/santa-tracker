@@ -19,6 +19,10 @@
 - [x] 4.1 In `App`, start the measured source when live and a layer URL is set (`positionKind: 'measured'`), keep the estimated source otherwise, and never poll while not live
 - [x] 4.2 `StatusCard`: show "last seen N s ago" when signal is lost; update its tests
 - [x] 4.3 Add the `?startzone=any` debug option and document it in `docs/debug.md`
+- [x] 4.4 Fall back to the schedule view while a measured feed has no fresh fix (`state.signal`)
+- [x] 4.5 Harden the tracker for 60 s fixes: `reacquire` after losing the route (two consistent fixes, skipped streets visited), speed derived from fix gaps when the reported speed is 0
+- [x] 4.6 `?debuglog` (fix and tracker log) and `?demo=live&real` (recorded fixes then a simulated drive); tests in `tests/unit/sparseFeed.test.ts`
+- [x] 4.7 `WhereIsSanta` names the real segment street rather than the folded run
 
 ## 5. Docs and test drive
 
