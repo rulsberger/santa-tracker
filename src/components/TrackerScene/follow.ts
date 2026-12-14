@@ -46,8 +46,8 @@ export const unwrapHeading = (current: number, target: number) =>
   current + ((((target - current) % 360) + 540) % 360) - 180;
 
 /** Moves `current` toward `target` by an exponential step for `dtMs`, taking the short way round. */
-export const easeHeading = (current: number, target: number, dtMs: number) =>
-  current + (unwrapHeading(current, target) - current) * (1 - Math.exp(-dtMs / HEADING_TAU_MS));
+export const easeHeading = (current: number, target: number, dtMs: number, tauMs = HEADING_TAU_MS) =>
+  current + (unwrapHeading(current, target) - current) * (1 - Math.exp(-dtMs / tauMs));
 
 /** Moves `current` toward `target` by an exponential step for `dtMs`. */
 export const easeGround = (current: number, target: number, dtMs: number) =>

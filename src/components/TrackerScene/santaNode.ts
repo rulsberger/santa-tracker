@@ -17,6 +17,8 @@ const SCALE = 4.6;
 const LIFT_M = 0.3;
 /** The model faces +Z; after the Y-up to Z-up turn that is south, so turn half a circle to face north. */
 const FACING_OFFSET_DEG = 180;
+/** Santa turns faster than the camera (1500 ms) so he is square to the road at a corner, not swinging round late. */
+const SANTA_TURN_TAU_MS = 300;
 /** Gestures played in turn on the upper body while he keeps walking. `&clip=<name>` pins a single full-body clip. */
 const GESTURES = ['wave_hello', 'thumbs_up', 'wave_hello', 'ho_ho_ho_laugh'];
 /** Seconds of plain walking between gestures. */
@@ -170,7 +172,12 @@ export const startSantaNode = (view: __esri.SceneView, getRoute: () => Route): (
 
     const ground = smoothedGround(now) ?? groundUnder.at(pos.lon, pos.lat, now);
     if (ground === undefined) return input;
-    heading = easeHeading(heading, routeHeading(getRoute(), smoothedM(now) ?? snap.mHigh), now - lastHeadingAt);
+    heading = easeHeading(
+      heading,
+      routeHeading(getRoute(), smoothedM(now) ?? snap.mHigh),
+      now - lastHeadingAt,
+      SANTA_TURN_TAU_MS
+    );
     lastHeadingAt = now;
 
     const { three, renderer, scene, camera, group, sun, ambient, mixer, gestures, walkUpper } = ready;
