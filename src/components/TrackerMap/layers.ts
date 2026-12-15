@@ -10,7 +10,7 @@ import Polygon from '@arcgis/core/geometry/Polygon';
 import { reaction } from 'mobx';
 import { FIRCREST_BOUNDARY } from '../../data/fircrestBoundary';
 import tracker from '../../stores/tracker';
-import { smoothedSleigh } from '../../stores/glide';
+import { smoothedM, smoothedSleigh } from '../../stores/glide';
 import state from '../../stores/state';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightRoute } from '../../utils/addressLookup';
@@ -352,7 +352,7 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
     const snap = tracker.snapshot;
     const night = active ? progress.get(active) : undefined;
     if (!night || !snap) return;
-    paintSegments(night, snap.mHigh, isShown(active as string));
+    paintSegments(night, smoothedM(performance.now()) ?? snap.mHigh, isShown(active as string));
     snapped = Boolean(snap.snapped);
     sleigh.visible = snapped && showCone();
     syncPointer();
@@ -375,6 +375,11 @@ export const buildNightsContent = (nights: NightLayerInput[], mode: ViewMode, li
   /** Moves the sleigh (and pointer) along the smoothed path; runs every frame while live. */
   const moveSleigh = () => {
     if (!snapped) return;
+    const night = active ? progress.get(active) : undefined;
+    const tracked = tracker.snapshot;
+    if (night && tracked) {
+      paintSegments(night, smoothedM(performance.now()) ?? tracked.mHigh, isShown(active as string));
+    }
     const pos = smoothedSleigh(performance.now());
     if (!pos) return;
     sleigh.geometry = toPoint(pos, mode === '3d' ? SLEIGH_HEIGHT_M / 2 : undefined);

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import React from 'react';
-import { formatDistance, nextStreet, StatusCard, STATE_LABEL } from '../../../src/components/StatusCard';
+import { formatAge, formatDistance, nextStreet, StatusCard, STATE_LABEL } from '../../../src/components/StatusCard';
 import tracker from '../../../src/stores/tracker';
 import { MockSource } from '../../../src/source/mock';
 import { drive, routeFromXY } from '../../../tools/sim/simulate';
@@ -53,5 +53,13 @@ describe('TrackerStore + StatusCard', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('formatAge', () => {
+  it('says how long ago in seconds, minutes or hours', () => {
+    expect(formatAge(40_000)).toBe('40 s ago');
+    expect(formatAge(5 * 60_000)).toBe('5 min ago');
+    expect(formatAge(3 * 3_600_000)).toBe('3 h ago');
   });
 });

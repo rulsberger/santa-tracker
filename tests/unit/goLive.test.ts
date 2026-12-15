@@ -117,6 +117,18 @@ describe('state go-live flag', () => {
     expect(state.liveMode).toBe(false);
   });
 
+  it('shows the live view for a measured feed only while a signal is arriving', () => {
+    state.setPositionKind('measured');
+    state.applyGoLiveFlag({ live: true });
+    expect(state.liveMode).toBe(false);
+    state.setSignal(true);
+    expect(state.liveMode).toBe(true);
+    state.setSignal(false);
+    expect(state.liveMode).toBe(false);
+    state.applyGoLiveFlag({ live: false });
+    state.setPositionKind('estimated');
+  });
+
   it('ignores the flag during the demo replay', () => {
     state.setPositionKind('demo');
     state.applyGoLiveFlag({ live: false });

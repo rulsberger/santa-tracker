@@ -20,6 +20,8 @@ export interface UpcomingOptions {
   ahead?: number;
   /** Chainage of a searched address; its street stays in the list with the address's own estimate. */
   pinnedM?: number;
+  /** Where the drawn sleigh is; the current street follows it, so it changes as he crosses the corner. */
+  shownM?: number;
 }
 
 export interface UpcomingList {
@@ -30,13 +32,14 @@ export interface UpcomingList {
 }
 
 /** Index of the run Santa is on, or -1 before he has started. */
-export const currentRunIndex = (runs: StreetRun[], ctx: EtaContext): number => {
+export const currentRunIndex = (runs: StreetRun[], ctx: EtaContext, shownM?: number): number => {
   const snap = ctx.snapshot;
   if (!snap || snap.state === 'not-started') return -1;
   if (snap.state === 'finished') return runs.length;
+  const m = shownM ?? snap.mHigh;
   let idx = -1;
   runs.forEach((r, i) => {
-    if (r.startM <= snap.mHigh) idx = i;
+    if (r.startM <= m) idx = i;
   });
   return idx;
 };
@@ -47,7 +50,7 @@ export const currentRunIndex = (runs: StreetRun[], ctx: EtaContext): number => {
  */
 export const upcomingList = (runs: StreetRun[], ctx: EtaContext, options: UpcomingOptions = {}): UpcomingList => {
   const ahead = options.ahead ?? LIST_AHEAD;
-  const cur = currentRunIndex(runs, ctx);
+  const cur = currentRunIndex(runs, ctx, options.shownM);
   const first = options.expanded ? 0 : Math.max(0, cur);
   const last = options.expanded ? runs.length - 1 : Math.min(runs.length - 1, cur < 0 ? ahead - 1 : cur + ahead);
   const pinnedIdx =
