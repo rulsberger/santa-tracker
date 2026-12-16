@@ -29,6 +29,8 @@ test.describe('App', () => {
   });
 
   test('live view is only shown with ?demo=live', async ({ page }) => {
+    // The deployed go-live flag is flipped on event days; this test is about the default (flag off) state.
+    await page.route('**/live.json', (route) => route.fulfill({ json: { live: false } }));
     await page.goto('/');
     await expect(page.getByText('North End: Wednesday, Dec 16')).toBeVisible({ timeout: 60000 });
     await expect(page.getByRole('heading', { name: /streets/i })).toHaveCount(0);
