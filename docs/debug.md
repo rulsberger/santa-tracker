@@ -34,7 +34,6 @@ Use `&speed=1` for pinned tests: Santa disappears when the demo replay ends (the
 | Pin at Buena Vista (Thursday)                                                                                   | `?demo=live&speed=1&at=-122.5150,47.2230`     |
 | Pin at the -122.514085 spot                                                                                     | `?demo=live&speed=1&at=-122.514085,47.238263` |
 | Pin at Alameda                                                                                                  | `?demo=live&speed=1&at=-122.515908,47.240725` |
-| Live feed test drive: first fix anywhere on the route (needs VITE_TRACK_LAYER_URL and live in public/live.json) | ?startzone=any                                |
 | Log every fix and the tracker state to the console and `window.__trackerLog`                                    | ?debuglog                                     |
 | Occlusion off (solid, default)                                                                                  | add `&depth=off`                              |
 | Occlusion ghost                                                                                                 | add `&depth=ghost`                            |

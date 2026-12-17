@@ -36,9 +36,6 @@ export const readTrackConfig = (env: Env = import.meta.env): TrackLayerConfig | 
   };
 };
 
-/** `?startzone=any` lets the first fix land anywhere on the route, to test with a drive of a few streets. */
-export const isStartAnywhere = (search: string): boolean => new URLSearchParams(search).get('startzone') === 'any';
-
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 interface LayerResponse {
