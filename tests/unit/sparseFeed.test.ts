@@ -75,3 +75,23 @@ describe.each([
     expect(r.finalError).toBeLessThan(40);
   });
 });
+
+describe('first fix with an expected position', () => {
+  const route = new Route(wednesdayRoute);
+  const make = (expected: number) =>
+    new RouteTracker(route, { startZone: Infinity, staleAfterMs: 150_000, expectedM: () => expected });
+
+  it('takes a mid-route first fix at the pass nearest where Santa should be', () => {
+    const t = make(7000);
+    t.onFix({ ...route.lonLatAt(7000), t: 1000 });
+    expect(t.snapshot(1000).mHigh).toBeCloseTo(7000, -2);
+  });
+
+  it('ignores a phone parked on a street the route only reaches much later', () => {
+    const t = make(0);
+    t.onFix({ ...route.lonLatAt(15645), t: 1000 });
+    const s = t.snapshot(1000);
+    expect(s.snapped).toBeUndefined();
+    expect(s.mHigh).toBe(0);
+  });
+});

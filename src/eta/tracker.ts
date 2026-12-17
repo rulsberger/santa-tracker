@@ -1,5 +1,9 @@
-import type { LonLat } from './geometry';
+import type { LonLat, XY } from './geometry';
 import type { Route, RouteProjection } from './route';
+
+/** How far from the expected chainage a first fix may land: this much plus this share of the expected chainage. */
+const EXPECTED_TOLERANCE_M = 1500;
+const EXPECTED_TOLERANCE_SHARE = 0.5;
 
 export interface Fix {
   /** Fix time, epoch ms (device timestamp, not arrival time). */
@@ -43,6 +47,11 @@ export interface TrackerOptions {
   paceWindowMs: number;
   /** Pace floor (m/s) so later ETA maths never divides by zero. */
   paceFloor: number;
+  /**
+   * Where Santa should be at time t (metres). Where the route passes the same spot more than once, the first fix
+   * takes the pass nearest this, so a fix at the start is not mistaken for a later pass of the same street.
+   */
+  expectedM?: (t: number) => number;
 }
 
 export const DEFAULT_OPTIONS: TrackerOptions = {
@@ -123,6 +132,23 @@ export class RouteTracker {
     this.opts = { ...DEFAULT_OPTIONS, ...options };
   }
 
+  /**
+   * The first accepted position: the nearest pass to where Santa should be when told (and within a plausible distance
+   * of it, so a phone parked on a street the route reaches much later is ignored), else the nearest in the start zone.
+   */
+  private firstSnap(p: XY, t: number, offDist: number): RouteProjection | undefined {
+    const expectedM = this.opts.expectedM;
+    if (!expectedM || this.opts.startZone !== Infinity) return this.route.nearest(p, 0, this.opts.startZone);
+    const expected = expectedM(t);
+    const tolerance = EXPECTED_TOLERANCE_M + EXPECTED_TOLERANCE_SHARE * expected;
+    let best: RouteProjection | undefined;
+    for (const c of this.route.candidates(p, 0, this.route.length)) {
+      if (c.distance > offDist || Math.abs(c.m - expected) > tolerance) continue;
+      if (!best || Math.abs(c.m - expected) < Math.abs(best.m - expected)) best = c;
+    }
+    return best;
+  }
+
   /** Returns false when the fix was ignored (out of order or duplicate). */
   onFix(fix: Fix): boolean {
     if (fix.t <= this.lastT) return false;
@@ -138,7 +164,7 @@ export class RouteTracker {
     const offDist = Math.max(this.opts.offRouteMin, this.opts.offRouteAccFactor * acc);
 
     if (!this.initialised) {
-      const start = this.route.nearest(p, 0, this.opts.startZone);
+      const start = this.firstSnap(p, fix.t, offDist);
       if (start && start.distance <= offDist) {
         this.accept(start, fix.t);
         this.initialised = true;

@@ -34,6 +34,7 @@ import { demoNights } from '../../demo/demo';
 import { SCHEDULE } from '../../data/schedule';
 import type { NightId } from '../../data/schedule';
 import { now as clockNow, setClock } from '../../eta/clock';
+import { ASSUMED_PACE_MPS } from '../../eta/constants';
 import { currentPhase } from '../../eta/phase';
 import { EstimatedSource } from '../../source/estimated';
 import type { EstimateParams } from '../../source/estimated';
@@ -205,11 +206,13 @@ const App = observer(() => {
     if (trackConfig) {
       // Real fixes from the configured layer. The first fix may land anywhere on the route, so a visitor who
       // opens the page after Santa has left the start still sees him.
+      const startedAt = estimateParams(trackedNight.id).startedAt;
       tracker.start(trackedNight.route, createTrackLayerSource(trackConfig), clockNow, {
         staleAfterMs: trackConfig.staleMs,
-        startZone: Infinity
+        startZone: Infinity,
+        expectedM: (t) => Math.max(0, ((t - startedAt) / 1000) * ASSUMED_PACE_MPS)
       });
-      tracker.setNight(trackedNight.id, estimateParams(trackedNight.id).startedAt);
+      tracker.setNight(trackedNight.id, startedAt);
       return () => {
         tracker.stop();
         state.setSignal(false);
