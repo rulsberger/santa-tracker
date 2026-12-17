@@ -1,6 +1,6 @@
-/** Pace assumed until real positions say otherwise (miles per hour). */
 export const M_PER_MILE = 1609.344;
-export const ASSUMED_MPH = 12.5;
+/** Pace assumed until real positions say otherwise (miles per hour); the Dec 16 drive averaged 5 mph. */
+export const ASSUMED_MPH = 5;
 export const mphToMps = (mph: number): number => (mph * M_PER_MILE) / 3600;
 export const ASSUMED_PACE_MPS = mphToMps(ASSUMED_MPH);
 
@@ -10,7 +10,7 @@ export const WINDOW_EARLY_SHARE = 1 / 3;
 export const WINDOW_ROUND_MIN = 5;
 
 /** A night is over this long after it starts when no finish is reported. */
-export const NIGHT_MAX_MS = 3 * 60 * 60 * 1000;
+export const NIGHT_MAX_MS = 4 * 60 * 60 * 1000;
 
 /** Distance covered (m) by real fixes before the measured pace is fully trusted over the assumed one. */
 export const PACE_TRUST_M = 1500;

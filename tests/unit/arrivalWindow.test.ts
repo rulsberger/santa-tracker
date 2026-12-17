@@ -23,9 +23,9 @@ describe('currentPhase', () => {
     expect(currentPhase(north.startMs - 9 * 24 * HOUR)).toEqual({ phase: 'before', nightId: 'north' });
   });
 
-  it('is live from the start until three hours later', () => {
+  it('is live from the start until four hours later', () => {
     expect(currentPhase(north.startMs)).toEqual({ phase: 'live', nightId: 'north' });
-    expect(currentPhase(north.startMs + 3 * HOUR - 1).phase).toBe('live');
+    expect(currentPhase(north.startMs + 4 * HOUR - 1).phase).toBe('live');
   });
 
   it('is between once a night ends and before the next starts', () => {

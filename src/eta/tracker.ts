@@ -60,7 +60,7 @@ export const DEFAULT_OPTIONS: TrackerOptions = {
   staleAfterMs: 90_000,
   finishDistance: 40,
   finishHoldMs: 60_000,
-  paceWindowMs: 10 * 60_000,
+  paceWindowMs: 20 * 60_000,
   paceFloor: 0.4
 };
 
