@@ -92,10 +92,10 @@ export const HelpDialog = observer(() => {
         <section>
           <h3>How do the elves guess?</h3>
           <p>
-            They start with the route and the night&rsquo;s start time, then guess that the sleigh travels at an easy
-            parade pace, about 12 miles an hour. Add that up along the road to your street and you get a time, shown as
-            a half-hour window. That is a rough guess from the elves, not from the police or the city, so please
-            don&rsquo;t plan anything important around it.
+            They start with the route and the night&rsquo;s start time, then guess that the sleigh rolls along at a slow
+            parade pace, about 5 miles an hour (a brisk walk), so each night takes around three hours. Add that up along
+            the road to your street and you get a time, shown as a half-hour window. That is a rough guess from the
+            elves, not from the police or the city, so please don&rsquo;t plan anything important around it.
           </p>
         </section>
         <section>
