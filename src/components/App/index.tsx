@@ -38,7 +38,7 @@ import { currentPhase } from '../../eta/phase';
 import { EstimatedSource } from '../../source/estimated';
 import type { EstimateParams } from '../../source/estimated';
 import { LiveJsonSource } from '../../source/goLive';
-import { createTrackLayerSource, isStartAnywhere, readTrackConfig } from '../../source/featureLayer';
+import { createTrackLayerSource, readTrackConfig } from '../../source/featureLayer';
 import { NightSwitcher } from '../NightSwitcher';
 import { ViewToggle } from '../ViewToggle';
 import { FollowToggle } from '../FollowToggle';
@@ -203,10 +203,11 @@ const App = observer(() => {
       };
     }
     if (trackConfig) {
-      // Real fixes from the configured layer; the first fix may land anywhere on the route with ?startzone=any.
+      // Real fixes from the configured layer. The first fix may land anywhere on the route, so a visitor who
+      // opens the page after Santa has left the start still sees him.
       tracker.start(trackedNight.route, createTrackLayerSource(trackConfig), clockNow, {
         staleAfterMs: trackConfig.staleMs,
-        ...(isStartAnywhere(window.location.search) ? { startZone: Infinity } : {})
+        startZone: Infinity
       });
       tracker.setNight(trackedNight.id, estimateParams(trackedNight.id).startedAt);
       return () => {

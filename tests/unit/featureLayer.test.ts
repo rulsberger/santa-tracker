@@ -1,11 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  createTrackLayerSource,
-  fetchNewest,
-  isStartAnywhere,
-  queryUrl,
-  readTrackConfig
-} from '../../src/source/featureLayer';
+import { createTrackLayerSource, fetchNewest, queryUrl, readTrackConfig } from '../../src/source/featureLayer';
 import type { TrackLayerConfig } from '../../src/source/featureLayer';
 import type { Fix } from '../../src/eta/tracker';
 
@@ -131,13 +125,5 @@ describe('createTrackLayerSource', () => {
     await vi.advanceTimersByTimeAsync(10_000);
     src.stop();
     expect(batches.map((b) => b[0].t)).toEqual([1000, 2000]);
-  });
-});
-
-describe('isStartAnywhere', () => {
-  it('is only on for ?startzone=any', () => {
-    expect(isStartAnywhere('?startzone=any')).toBe(true);
-    expect(isStartAnywhere('')).toBe(false);
-    expect(isStartAnywhere('?startzone=1')).toBe(false);
   });
 });
