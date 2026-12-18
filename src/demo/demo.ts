@@ -57,6 +57,14 @@ const realThenSimulated = (): TimedFix[] => {
   return [...real, ...tail];
 };
 
+/** `?from=<minutes>` starts the replay that many minutes in, for recording a mid-route clip. */
+const startedPartWay = (fixes: TimedFix[]): MockSource => {
+  const minutes = Number(new URLSearchParams(window.location.search).get('from'));
+  const first = Math.min(...fixes.map((f) => f.arrival));
+  const startAt = Number.isFinite(minutes) && minutes > 0 ? first + minutes * 60_000 : undefined;
+  return new MockSource(fixes, { speed: replaySpeed(), tickMs: 1000, startAt });
+};
+
 /** Replays a simulated night with stop-and-go, a dropout and a short detour. */
 export const demoNights: Night[] = [
   {
@@ -67,7 +75,7 @@ export const demoNights: Night[] = [
     segments: wednesdaySegments,
     createSource: () =>
       new URLSearchParams(window.location.search).has('real')
-        ? new MockSource(realThenSimulated(), { speed: replaySpeed(), tickMs: 1000 })
+        ? startedPartWay(realThenSimulated())
         : simulate(
             demoRoute,
             {
