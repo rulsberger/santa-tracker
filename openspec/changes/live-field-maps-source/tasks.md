@@ -27,6 +27,6 @@
 ## 5. Docs and test drive
 
 - [x] 5.1 Update `README.md` and `.github/copilot-instructions.md` (architecture: measured source, glide extrapolation, env vars)
-- [ ] 5.2 Run lint, typecheck, unit and e2e tests
-- [ ] 5.3 Test drive: dev server with `VITE_TRACK_LAYER_URL`, `public/live.json` set live (do not commit), `?startzone=any`; drive a couple of streets and check marker motion, current street, stale status; record findings
-- [ ] 5.4 Revert `public/live.json`, commit and open the PR
+- [x] 5.2 Run lint, typecheck, unit and e2e tests
+- [x] 5.3 Test drive: dev server with `VITE_TRACK_LAYER_URL`, `public/live.json` set live (do not commit); drove the real North End (Dec 16) and South End (Dec 17) routes; findings: pace about 5 mph, first fix near the expected position, replayed against the recorded tracks
+- [x] 5.4 Revert `public/live.json`, commit and open the PR

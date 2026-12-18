@@ -24,24 +24,25 @@ with `?at=` he is at the right height, so the error appears while he moves (terr
 
 Use `&speed=1` for pinned tests: Santa disappears when the demo replay ends (the default speed is 12).
 
-| Purpose                                                                                                         | URL (after `http://localhost:3200/`)          |
-| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Live replay, real time                                                                                          | `?demo=live&speed=1`                          |
-| Replay the real Dec 13 test-drive fixes (North End), one a minute                                               | `?demo=live&real`                             |
-| Live replay, faster                                                                                             | `?demo=live&speed=4`                          |
-| Freeze Santa on the route                                                                                       | `?demo=live&pause`                            |
-| Pin Santa at Buena Vista                                                                                        | `?demo=live&speed=1&at=-122.5151,47.2353`     |
-| Pin at Buena Vista (Thursday)                                                                                   | `?demo=live&speed=1&at=-122.5150,47.2230`     |
-| Pin at the -122.514085 spot                                                                                     | `?demo=live&speed=1&at=-122.514085,47.238263` |
-| Pin at Alameda                                                                                                  | `?demo=live&speed=1&at=-122.515908,47.240725` |
-| Log every fix and the tracker state to the console and `window.__trackerLog`                                    | ?debuglog                                     |
-| Occlusion off (solid, default)                                                                                  | add `&depth=off`                              |
-| Occlusion ghost                                                                                                 | add `&depth=ghost`                            |
-| Occlusion hide                                                                                                  | add `&depth=hide`                             |
-| Occlusion diagnostic colors                                                                                     | add `&depth=show`                             |
-| Experimental ground probe                                                                                       | add `&probe` (overshoots; off by default)     |
-| Pin one gesture                                                                                                 | add `&clip=<name>`                            |
-| Performance readout                                                                                             | add `&perf`                                   |
+| Purpose                                                                      | URL (after `http://localhost:3200/`)          |
+| ---------------------------------------------------------------------------- | --------------------------------------------- |
+| Live replay, real time                                                       | `?demo=live&speed=1`                          |
+| Replay the real Dec 13 test-drive fixes (North End), one a minute            | `?demo=live&real`                             |
+| Start the `real` replay N minutes in (for recording a mid-route clip)        | `?demo=live&real&from=40`                     |
+| Live replay, faster                                                          | `?demo=live&speed=4`                          |
+| Freeze Santa on the route                                                    | `?demo=live&pause`                            |
+| Pin Santa at Buena Vista                                                     | `?demo=live&speed=1&at=-122.5151,47.2353`     |
+| Pin at Buena Vista (Thursday)                                                | `?demo=live&speed=1&at=-122.5150,47.2230`     |
+| Pin at the -122.514085 spot                                                  | `?demo=live&speed=1&at=-122.514085,47.238263` |
+| Pin at Alameda                                                               | `?demo=live&speed=1&at=-122.515908,47.240725` |
+| Log every fix and the tracker state to the console and `window.__trackerLog` | ?debuglog                                     |
+| Occlusion off (solid, default)                                               | add `&depth=off`                              |
+| Occlusion ghost                                                              | add `&depth=ghost`                            |
+| Occlusion hide                                                               | add `&depth=hide`                             |
+| Occlusion diagnostic colors                                                  | add `&depth=show`                             |
+| Experimental ground probe                                                    | add `&probe` (overshoots; off by default)     |
+| Pin one gesture                                                              | add `&clip=<name>`                            |
+| Performance readout                                                          | add `&perf`                                   |
 
 Vite on Windows sometimes serves a stale
 module after an edit; touch the file's `LastWriteTime` and re-check the served source.
